@@ -1,8 +1,8 @@
-# Architectural Decision Records — propostas para revisão
+# Architectural Decision Records
 
-Estas propostas técnicas não alteram a Foundation aprovada. Formalizar após revisão; não representam suporte nativo confirmado.
+ADR-001–009 e Context Engineering seguem como propostas técnicas. ADR-010 registra a direção aprovada na Action 046.1. A Foundation aprovada permanece vigente.
 
-| ID | Proposta | Motivação |
+| ID | Decisão ou proposta | Motivação |
 |---|---|---|
 | ADR-001 | Git como fonte canônica de definições versionáveis | Revisão e reprodutibilidade |
 | ADR-002 | OpenBot como runtime | Explorar mecanismos nativos |
@@ -13,6 +13,7 @@ Estas propostas técnicas não alteram a Foundation aprovada. Formalizar após r
 | ADR-007 | Gestão de Skills pelo mecanismo nativo | Evitar divergência das cópias e lockfile |
 | ADR-008 | Estado explícito de workflow | CR-012 |
 | ADR-009 | Separação de design time e runtime | Privacidade e portabilidade |
+| [ADR-010](ADR-010.md) | Execução determinística e verificação semântica independente | Direção aprovada na Action 046.1 |
 
 ## Context Engineering — proposta
 CTX-001: histórico de conversa não é fonte de verdade. CTX-002: novas sessões para atribuições independentes. CTX-003: carregar apenas artefatos necessários. CTX-004: persistir antes de encerrar. CTX-005: transferir por contratos. CTX-006: monitorar janela de contexto separadamente de consumo. CTX-007: dividir tarefas longas em lotes. CTX-008: checkpoints para retomada.

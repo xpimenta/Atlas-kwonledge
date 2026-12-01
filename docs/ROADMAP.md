@@ -103,3 +103,9 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [ ] Criar WF-001 Knowledge Pipeline e executar E2E-001.
 
 Ver [TECHNICAL-DEBT.md](TECHNICAL-DEBT.md) para critérios de correção. A organização e o deployment nativo de workflows ainda precisam de verificação prática.
+
+## Action 046.1 — Arquitetura e planejamento
+
+**Incremento atual em F03.01–F03.02** · Direção aprovada para execução determinística, contratos semânticos e verificação independente baseada em risco. Revisar a especificação de extract-knowledge e a estratégia de avaliação. A documentação antecede a implementação e a aceitação de AC-002. [ADR-010](adr/ADR-010.md) · [Contratos e avaliação](LLM-OPERATIONS.md) · [Especificação](EXTRACT-KNOWLEDGE-SPECIFICATION.md)
+
+**Incrementos futuros** · Avaliar ingestão documental como skills de A01, governança de fontes por objetivo e extensões versionadas do Research Contract mediante aprovação. Integrar tratamento de conflitos curriculares com A02 e transferência automatizada de evidências quando acesso, integridade e recuperação estiverem demonstrados. Em F06, projetar clarify-learning-goal e o Learning Goal Contract com A00 e planejar a aceitação ponta a ponta de solicitações naturais. Agendar os cenários acadêmico e de referência após as respectivas dependências. A ordem de criação e as responsabilidades dos sete agentes continuam vigentes. [Design proposto](LEARNING-GOAL-DESIGN.md) · [Planejamento de aceitação](ACCEPTANCE.md#planejamento-de-aceitação-futura)

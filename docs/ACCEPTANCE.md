@@ -102,3 +102,16 @@ A aprovação na AI-901 é resultado pedagógico posterior, não condição de c
 
 ## Registro de execução (modelo de apoio)
 ID do teste | versão do agente | data | cenário/entrada | esperado | observado | evidência | estado (não executado/aprovado/reprovado/bloqueado) | limitações | próxima ação.
+
+## Planejamento de aceitação futura
+
+Este planejamento complementa a baseline aprovada. Todos os cenários abaixo aguardam execução.
+
+| Cenário | Evidência esperada |
+|---|---|
+| Incremento atual, AC-002 | EX-01–EX-15 cobrem integridade e recuperação determinísticas, teste funcional AI-901 e fidelidade empiricamente avaliada. Registrar configurações, digests, limites, veredictos e resultados adjudicados. O escopo mantém pendentes o DoD integral de A01 e a aceitação de A02 e da integração. |
+| A · Certificação profissional | Comparar “I want to prepare for AI-901” com uma solicitação detalhada equivalente. Avaliar equivalência material da especificação autorizada, das atribuições e da cobertura, além de perguntas necessárias, rastreabilidade e respeito às permissões. Complementa E2E-001 em incremento futuro. |
+| B · Exame acadêmico | Usar PDFs, slides e procedimentos fornecidos pelo professor para um cenário de enfermagem. Verificar tópicos, preservação da terminologia e do currículo, pesquisa complementar autorizada e divergências identificadas sem misturar protocolos. Confirmar que ensino e avaliação respeitam o escopo validado e distinguem expectativas do exame de orientação profissional. |
+| C · Aprendizagem por referência | Selecionar um livro e edição. Verificar proveniência específica da edição, cobertura do escopo autorizado e complementos compatíveis, com divergências rastreáveis. |
+
+[Especificação e cenários EX](EXTRACT-KNOWLEDGE-SPECIFICATION.md#8-proposed-ac-002-acceptance-plan) · [Avaliação semântica](LLM-OPERATIONS.md#evaluation-and-regression) · [Design da clarificação e governança](LEARNING-GOAL-DESIGN.md)
