@@ -77,7 +77,7 @@ A01 → A02 → A03 → A04 → A05 → A06 → A00. Inicialmente coordenação 
 Clarification → Specification → Implementation → Testing → Validation → Integration. Para cada agente: Identity, Mission, Responsibilities, Boundaries, Inputs, Outputs, Tools, Memory, Instructions, Guardrails, Acceptance Criteria e Test Scenarios. Usar DoD em ACCEPTANCE.md.
 
 ## Estado de transição
-F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGPT utilizado. Na baseline v0.1.0, o A01 tinha instruções persistidas e discover-sources instalado na revisão nativa 2. A promoção para v0.2.0 (revisão 3) foi reportada no FIX-002. Duas pesquisas produziram 25 fontes reportadas; recuperação entre sessões demonstrada pelo relatório do agente. A01 ainda não satisfaz o DoD integral. Permissões efetivas, reinício completo, comunicação, eventos e orçamento mensal continuam pendentes; nenhuma despesa adicional autorizada.
+F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGPT utilizado. Na baseline v0.1.0, o A01 tinha instruções persistidas e discover-sources instalado na revisão nativa 2. A promoção para v0.2.0 (revisão 3) foi reportada no FIX-002. Duas pesquisas produziram 25 fontes reportadas; recuperação entre sessões demonstrada pelo relatório do agente. A01 ainda não satisfaz o DoD integral. Para a promoção do A01, o relato confirmou Workspace only e Computer Use desativado. O operador confirmou local scripts desativados, sem confirmação por metadados de runtime. A leitura externa do canário sintético foi possível e a tentativa de escrita externa foi negada. Workspace only permanece insuficiente como barreira de confidencialidade. Reinício completo, comunicação, eventos e orçamento mensal continuam pendentes. Nenhuma despesa adicional foi autorizada.
 
 ## F02/F03 — Incremento operacional e versionamento
 
@@ -89,12 +89,13 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [x] Clonar repositório, preparar diretórios e .gitignore; localizar e comparar cópias da Skill (resultado fornecido pelo utilizador).
 - [x] Record the A01 instructions, Skill, manifest, and sanitized evidence in the versioned baseline.
 - [ ] Organizar pasta Atlas Knowledge no OpenBot.
-- [ ] Confirmar permissões efetivas do A01 e impedir despesas adicionais.
+- [x] Registar as permissões observadas na promoção do A01 e os limites das verificações, com evidência fornecida pelo operador e reportada pelos agentes.
+- [ ] Definir e verificar os controlos de despesas adicionais.
 - [ ] Revisar ADRs e política de Context Engineering.
 - [x] Establish the GitHub implementation baseline. The repository records commit `55cb1f8` on `origin/main` with local tag `v0.1.0`, and the FIX-001 branch tracks `origin/fix/research-contract-v1.1`.
-- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Scoped runtime use of the contract was reported under FIX-002.
+- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is included in Atlas Knowledge v0.2.0. Scoped runtime use of the contract was reported under FIX-002.
 - [x] FIX-002 — Implement discover-sources v0.2.0 and remediate CR-015 publication identity and CR-016 safe CLI diagnostics (47 passing, including all 42 baseline tests).
-- [x] FIX-002 scoped acceptance — [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md). Native staging and promotion, functional research, fresh-session recovery and both historical checks were reported. Release publication remains pending.
+- [x] FIX-002 scoped acceptance — [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md). Native staging and promotion, functional research, fresh-session recovery and both historical checks were reported. Included in Atlas Knowledge v0.2.0.
 - [ ] Criar e testar extract-knowledge e catalog-knowledge.
 - [ ] Validar A01 segundo DoD e AC-001/002.
 - [ ] Criar A02 e testar validação técnica.

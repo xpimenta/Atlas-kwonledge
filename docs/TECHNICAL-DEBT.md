@@ -1,6 +1,6 @@
 # Technical debt — A01
 
-Status as of 2026-12-01. FIX-001 and the FIX-002 producer are implemented and tested offline. Scoped FIX-002 acceptance is complete. Release publication remains pending. See [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md).
+Status as of 2026-12-01. FIX-001 and the FIX-002 producer are implemented and tested offline. Scoped FIX-002 acceptance is complete. Atlas Knowledge v0.2.0 includes this work. See [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md).
 
 | ID | Problema | Prioridade | Estado | Entrega |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Status as of 2026-12-01. FIX-001 and the FIX-002 producer are implemented and te
 ## FIX-001 — Research Contract v1.1.0
 Implemented after the v0.1.0 GitHub baseline and before extraction. See the [contract, design decisions and compatibility profile](../contracts/research/README.md).
 
-- Contract acceptance verified with synthetic assignments, catalogs and a legacy fixture. Coverage includes access and retrieval consistency (CR-013) and structured attempt history with explicit observability (CR-014). Version 1.1.0 is unreleased.
+- Contract acceptance verified with synthetic assignments, catalogs and a legacy fixture. Coverage includes access and retrieval consistency (CR-013) and structured attempt history with explicit observability (CR-014). Version 1.1.0 ships with Atlas Knowledge v0.2.0.
 - FIX-002 reported v1.1.0 publication, read-back and fresh-session recovery. Both real v1.0.0 catalogs passed reported read-only validation with matching before and after hashes.
 
 ## FIX-002 — discover-sources v0.2.0

@@ -1,6 +1,6 @@
 # discover-sources v0.2.0 deployment
 
-The repository is canonical. The reported Atlas Explorer promotion preserved the discover-sources identity and advanced native revision 2 to 3, deploying skill v0.2.0 with Research Contract v1.1.0. See [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md) for the baseline, provenance, outcomes and remaining limitations. Release publication remains pending.
+The repository is canonical. The reported Atlas Explorer promotion preserved the discover-sources identity and advanced native revision 2 to 3, deploying skill v0.2.0 with Research Contract v1.1.0. See [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md) for the baseline, provenance, outcomes and remaining limitations. Atlas Knowledge v0.2.0 includes this deployment scope.
 
 ## Verified upstream mechanism
 

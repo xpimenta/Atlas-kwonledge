@@ -2,7 +2,7 @@
 
 Sistema multiagente de aprendizagem adaptativa. Primeiro caso de uso: preparação para a certificação Microsoft AI-901.
 
-Baseline funcional v1.0 aprovada; baseline de implementação v0.1.0 em preparação. OpenBot 0.81.3 como runtime observado. O FIX-002 (discover-sources v0.2.0, Research Contract v1.1.0) tem implementação e aceitação no escopo concluídas. A publicação da release continua pendente.
+A release Atlas Knowledge v0.2.0 inclui discover-sources v0.2.0 e Research Contract v1.1.0, com implementação e aceitação no escopo do FIX-002 concluídas. O runtime observado foi OpenBot 0.81.3. As permissões reportadas e as limitações da release constam do [registo de aceitação](docs/FIX-002-RELEASE-ACCEPTANCE.md). O manifesto versionado do A01 preserva o estado anterior à promoção.
 
 ## Documentação
 - [Roadmap](docs/ROADMAP.md)
@@ -18,4 +18,4 @@ Baseline funcional v1.0 aprovada; baseline de implementação v0.1.0 em prepara�
 ## Estrutura
 `agents/` contém definições versionáveis. `tests/` contém cenários e evidências sanitizadas. `contracts/`, `workflows/` e `scripts/` serão preenchidos incrementalmente.
 
-A configuração do agente e da Skill deve ser exportada da instalação real. Não há deployment automatizado implementado. Não versionar credenciais, memórias, conversas, catálogos reais, avaliações pessoais nem arquivos internos de runtime.
+A configuração do agente e da Skill deve ser exportada da instalação real. A promoção de v0.2.0 usou o mecanismo nativo do OpenBot. O deployment continua manual. Não versionar credenciais, memórias, conversas, catálogos reais, avaliações pessoais nem arquivos internos de runtime.
