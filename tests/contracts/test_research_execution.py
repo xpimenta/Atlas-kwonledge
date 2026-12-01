@@ -14,7 +14,7 @@ from jsonschema import ValidationError
 
 from contracts.research.execution import begin, build_catalog, validate_for_publication
 from contracts.research.persistence import persist_catalog
-from contracts.research.validation import artifact_path
+from contracts.research.validation import artifact_path, validate_catalog
 from test_research_contract import FIXTURES, fixture
 
 
@@ -250,3 +250,96 @@ class ExecutionTests(unittest.TestCase):
         saved = self.root / json.loads(result.stdout)["artifact_path"]
         self.assertTrue(json.loads(result.stdout)["verified"])
         self.assertEqual(json.loads(saved.read_bytes())["assignment"], self.assignment)
+
+    def test_publication_requires_exact_producer_identity(self):
+        for field, invalid in (
+            ("agent_id", "A02"),
+            ("skill_name", "alternate-discovery"),
+            ("skill_version", "0.2.1"),
+        ):
+            with self.subTest(field=field):
+                catalog = {**self.catalog, field: invalid}
+                validate_catalog(catalog, self.assignment)
+                with self.assertRaises(ValidationError) as rejected:
+                    validate_for_publication(catalog, self.assignment)
+                self.assertEqual(list(rejected.exception.path), [field])
+                with self.assertRaises(ValidationError):
+                    persist_catalog(self.root, catalog, self.assignment)
+                self.assertEqual(list(self.root.iterdir()), [])
+
+    def assert_safe_cli_failure(self, result, code, secret_values, *, status=1):
+        self.assertEqual(result.returncode, status, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(code + ":", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        for value in secret_values:
+            self.assertNotIn(value, result.stderr)
+
+    def test_cli_schema_errors_omit_sensitive_values_and_unknown_keys(self):
+        token = "synthetic-bearer-CR016"
+        private_url = "https://private.example.invalid/path"
+        username = "synthetic-user-CR016"
+        password = "synthetic-password-CR016"
+        assignment = self.root / "assignment.json"
+        for changes, location, rule in (
+            ({"source_policy": f"{private_url}?token={token}"}, "$.source_policy", "const"),
+            ({token: f"{username}:{password}"}, "$", "additionalProperties"),
+            ({"languages": [f"{private_url}/{password}"]}, "$.languages[0]", "pattern"),
+            ({"learning_objective": {"username": username, "password": password}}, "$.learning_objective", "type"),
+        ):
+            with self.subTest(rule=rule):
+                assignment.write_text(json.dumps({**self.assignment, **changes}), encoding="utf-8")
+                result = self.cli("begin", str(assignment))
+                self.assert_safe_cli_failure(result, "E_SCHEMA", (token, private_url, username, password))
+                self.assertIn(f"{location}: failed the {rule} rule", result.stderr)
+
+    def test_cli_domain_errors_omit_identifiers_and_urls(self):
+        identifier = "synthetic-token-as-attempt-id"
+        attempt = {**self.catalog["attempts"][0], "attempt_id": identifier}
+        self.catalog["attempts"] = [attempt, attempt]
+        catalog = self.root / "catalog.json"
+        catalog.write_text(json.dumps(self.catalog), encoding="utf-8")
+        result = self.cli("validate-catalog", str(catalog))
+        self.assert_safe_cli_failure(result, "E_VALIDATION", (identifier,))
+        self.assertIn("$.attempts[1].attempt_id: Duplicate attempt identifier", result.stderr)
+
+        private_url = "https://user:synthetic-password@private.example.invalid/resource"
+        url_input = self.root / "url.json"
+        url_input.write_text(json.dumps(private_url), encoding="utf-8")
+        result = self.cli("identify", str(url_input))
+        self.assert_safe_cli_failure(result, "E_VALIDATION", (private_url, "synthetic-password", "private.example.invalid"))
+        self.assertIn("no userinfo", result.stderr)
+
+    def test_cli_usage_and_input_errors_omit_arguments_paths_and_documents(self):
+        marker = "synthetic-secret-CR016"
+        missing = self.root / marker
+        result = self.cli("begin", str(missing))
+        self.assert_safe_cli_failure(result, "E_INPUT", (marker, str(self.root)))
+        self.assertIn("assignment: Cannot read input", result.stderr)
+
+        malformed = self.root / f"{marker}.json"
+        for content, diagnostic in (
+            (f'{{"{marker}":'.encode(), "well-formed JSON"),
+            (f'{{"{marker}":1,"{marker}":2}}'.encode(), "duplicate keys"),
+            (marker.encode() + b"\xff", "UTF-8"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                malformed.write_bytes(content)
+                result = self.cli("begin", str(malformed))
+                self.assert_safe_cli_failure(result, "E_INPUT", (marker, str(self.root)))
+                self.assertIn(diagnostic, result.stderr)
+
+        for args in ((marker,), ("utc-now", f"--extra={marker}")):
+            result = self.cli(*args)
+            self.assert_safe_cli_failure(result, "E_USAGE", (marker,), status=2)
+
+    def test_cli_publication_io_errors_omit_workspace_path(self):
+        run_file, evidence_file = self.root / "run.json", self.root / "evidence.json"
+        run_file.write_text(json.dumps(self.run), encoding="utf-8")
+        evidence_file.write_text(json.dumps(self.evidence), encoding="utf-8")
+        marker = "synthetic-private-workspace"
+        result = self.cli("publish", "--workspace-root", str(self.root / marker),
+                          "--run", str(run_file), "--assignment", str(FIXTURES / "assignment.json"),
+                          str(evidence_file))
+        self.assert_safe_cli_failure(result, "E_IO", (str(self.root), marker))
+        self.assertIn("Check workspace access", result.stderr)

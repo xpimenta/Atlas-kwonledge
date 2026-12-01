@@ -4,9 +4,8 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from jsonschema import ValidationError
-
 from .validation import (
+    ContractViolation,
     artifact_path,
     effective_preferences,
     source_id,
@@ -15,6 +14,11 @@ from .validation import (
     validate_catalog,
 )
 
+PUBLICATION_IDENTITY = {
+    "agent_id": "A01",
+    "skill_name": "discover-sources",
+    "skill_version": "0.2.0",
+}
 EVIDENCE_FIELDS = {"sources", "coverage_gaps", "limitations", "attempts", "attempt_observability"}
 ACCESS_ISSUES = {"blocked", "unavailable", "sign-in-required", "paywalled"}
 
@@ -34,23 +38,23 @@ def begin(assignment):
 
 def build_catalog(run, evidence):
     if not isinstance(run, dict) or set(run) != {"assignment", "execution_id", "started_at"}:
-        raise ValidationError("Use the original begin output as the run context")
+        raise ContractViolation("Use the original begin output as the run context")
     assignment = run["assignment"]
     validate_assignment(assignment)
     if not isinstance(evidence, dict) or set(evidence) != EVIDENCE_FIELDS:
-        raise ValidationError("Evidence must contain exactly: " + ", ".join(sorted(EVIDENCE_FIELDS)))
+        raise ContractViolation("Evidence must contain exactly: " + ", ".join(sorted(EVIDENCE_FIELDS)))
     evidence = deepcopy(evidence)
     if not isinstance(evidence["sources"], list):
-        raise ValidationError("Evidence sources must be an array", path=["sources"])
+        raise ContractViolation("Evidence sources must be an array", path=["sources"])
     for index, source in enumerate(evidence["sources"]):
         if not isinstance(source, dict) or not isinstance(source.get("verified_url"), str):
-            raise ValidationError("Supply the observed identity URL", path=["sources", index, "verified_url"])
+            raise ContractViolation("Supply the observed identity URL", path=["sources", index, "verified_url"])
         if source.keys() & {"source_id", "validation_status"}:
-            raise ValidationError("Omit generated source_id and validation_status", path=["sources", index])
+            raise ContractViolation("Omit generated source_id and validation_status", path=["sources", index])
         try:
             source["source_id"] = source_id(source["verified_url"])
-        except ValidationError as error:
-            raise ValidationError(error.message, path=["sources", index, "verified_url"]) from error
+        except ContractViolation as error:
+            raise ContractViolation(error.message, path=["sources", index, "verified_url"]) from error
         source["validation_status"] = "pending_technical_validation"
 
     catalog = {
@@ -59,9 +63,7 @@ def build_catalog(run, evidence):
         "schema_version": "1.1.0",
         "assignment_id": assignment["assignment_id"],
         "effective_preferences": effective_preferences(assignment),
-        "agent_id": "A01",
-        "skill_name": "discover-sources",
-        "skill_version": "0.2.0",
+        **PUBLICATION_IDENTITY,
         "completed_at": utc_now(),
         "artifact_path": artifact_path(assignment["assignment_id"], run["execution_id"]),
     }
@@ -72,11 +74,12 @@ def build_catalog(run, evidence):
 def validate_for_publication(catalog, original_assignment):
     validate_assignment(original_assignment)
     validate_catalog(catalog, original_assignment)
-    if catalog["skill_version"] != "0.2.0":
-        raise ValidationError("Publication requires discover-sources 0.2.0", path=["skill_version"])
+    for field, expected in PUBLICATION_IDENTITY.items():
+        if catalog[field] != expected:
+            raise ContractViolation(f"Publication requires {field} to be {expected}", path=[field])
     if catalog["attempt_observability"] != "complete":
         if not catalog["limitations"]:
-            raise ValidationError("Explain incomplete attempt observability", path=["limitations"])
+            raise ContractViolation("Explain incomplete attempt observability", path=["limitations"])
         return
 
     retrievals = {}
@@ -91,11 +94,13 @@ def validate_for_publication(catalog, original_assignment):
         }
         if successes:
             if source["access_status"] != "accessible":
-                raise ValidationError("Successful retrieval requires accessible status",
-                                      path=["sources", index, "access_status"])
+                raise ContractViolation(
+                    "Successful retrieval requires accessible status", path=["sources", index, "access_status"],
+                )
             if timestamp(source["retrieved_at"]) not in successes:
-                raise ValidationError("Match retrieved_at to a successful retrieval completion",
-                                      path=["sources", index, "retrieved_at"])
+                raise ContractViolation(
+                    "Match retrieved_at to a successful retrieval completion", path=["sources", index, "retrieved_at"],
+                )
             continue
 
         conclusive = {}
@@ -107,7 +112,7 @@ def validate_for_publication(catalog, original_assignment):
         latest = conclusive[max(conclusive)] if conclusive else set()
         expected = next(iter(latest)) if len(latest) == 1 else "unverified"
         if source["access_status"] != expected:
-            raise ValidationError(
+            raise ContractViolation(
                 f"Recorded retrievals require access_status {expected!r}",
                 path=["sources", index, "access_status"],
             )

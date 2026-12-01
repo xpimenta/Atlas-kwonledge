@@ -10,6 +10,10 @@ from uuid import uuid4
 from .execution import validate_for_publication
 
 
+class PublicationUnverifiedError(OSError):
+    """The destination may exist after a failed publication verification."""
+
+
 def _open_directory(stack, name, parent=None):
     fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
     stack.callback(os.close, fd)
@@ -123,7 +127,8 @@ def persist_catalog(workspace_root, catalog, original_assignment):
             _verify_chain(workspace_root, parents, chain)
         except OSError as error:
             if published:
-                raise OSError("Publication could not be verified; destination may exist. "
-                              "Inspect it before retrying") from error
+                raise PublicationUnverifiedError(
+                    "Publication could not be verified; destination may exist. Inspect it before retrying"
+                ) from error
             raise
         return catalog["artifact_path"]

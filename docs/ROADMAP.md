@@ -93,8 +93,8 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [ ] Revisar ADRs e política de Context Engineering.
 - [x] Establish the GitHub implementation baseline. The repository records commit `55cb1f8` on `origin/main` with local tag `v0.1.0`, and the FIX-001 branch tracks `origin/fix/research-contract-v1.1`.
 - [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Runtime evidence verification remains pending.
-- [x] FIX-002 — Implement discover-sources v0.2.0 and run offline regression tests before extraction (42 passing, including all 23 FIX-001 tests).
-- [ ] FIX-002 release gates — [native deployment, runtime regression and both historical checks](DISCOVER-SOURCES-DEPLOYMENT.md). POC-OB-001 supports the native packaging route in Atlas Lab. A01 permissions, dependencies and runtime evidence remain pending. Skill v0.2.0 remains unreleased.
+- [x] FIX-002 — Implement discover-sources v0.2.0 and remediate CR-015 publication identity and CR-016 safe CLI diagnostics (47 passing, including all 42 baseline tests).
+- [ ] FIX-002 release gates — [native deployment, runtime regression and both historical checks](DISCOVER-SOURCES-DEPLOYMENT.md). Atlas Lab reported native packaging and revision, isolated provisioning and Workspace-only Read Exposure. A01 acceptance, separate filesystem confidentiality and write isolation checks, and transitive reproducibility remain pending. Skill v0.2.0 remains unreleased.
 - [ ] Criar e testar extract-knowledge e catalog-knowledge.
 - [ ] Validar A01 segundo DoD e AC-001/002.
 - [ ] Criar A02 e testar validação técnica.
