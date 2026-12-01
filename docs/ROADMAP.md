@@ -1,0 +1,88 @@
+# Roadmap — ALAS v1.0
+
+Atualizado em 2026-12-01. Implementação incremental; não presumir capacidades do OpenBot. A fase concluída é apenas documental/funcional.
+
+## F01 — Foundation [CONCLUÍDA]
+- [x] CL-001 Objetivos e escopo
+- [x] CL-002 Autonomia proativa
+- [x] CL-003 Interação e governança
+- [x] CL-004 Conhecimento e memória
+- [x] CL-005 Estratégia e avaliação
+- [x] CL-006 Responsabilidades dos agentes
+- [x] CL-007 Escopo, critérios e DoD
+- [x] Consolidar baseline documental v1.0
+
+## F02 — OpenBot Setup [EM ANDAMENTO]
+- [x] F02.01 Identificar produto/distribuição exata, versão, instalação, ambiente e acesso atual.
+- [ ] F02.02 Verificar documentação e capacidades reais: agentes, ferramentas web, arquivos, memória, comunicação, agendamento, eventos e canais de notificações; mapear limitações e alternativas simples.
+- [ ] F02.03 Configurar ambiente e modelos/provedores; aprovar orçamento adicional mensal e definir limites de execução/custo, sem ativar novas despesas não autorizadas.
+- [ ] F02.04 Executar smoke tests mínimos de ferramentas, persistência e comunicação; preparar workspace, registrar resultados e lacunas. Testes mais completos durante integração.
+
+Saída esperada: ambiente utilizável para A01, capacidades verificadas ou limitações explícitas, orçamento autorizado ou operação sem despesa adicional. Se alguma capacidade obrigatória estiver ausente, documentar alternativa ou impedimento; não alterar escopo unilateralmente.
+
+## F03 — Knowledge Pipeline [EM ANDAMENTO]
+- [ ] F03.01 Clarificar, especificar, implementar e testar A01 Knowledge Explorer (AC-001/002).
+- [ ] F03.02 Definir artefatos e contratos técnicos mínimos para coleta e passagem de dados.
+- [ ] F03.03 Executar pesquisa real AI-901 e revisar fontes vigentes.
+- [ ] F03.04 Clarificar, especificar, implementar e testar A02 Subject Matter Expert (AC-003/004).
+- [ ] F03.05 Integrar A01→A02 e validar base publicada e currículo; preparar E2E-001.
+
+## F04 — Learning Intelligence
+- [ ] F04.01 Criar e validar A03 Learning Analyst (AC-005/006).
+- [ ] F04.02 Preparar diagnóstico inicial e perfil, usando diagnóstico independente quando A06 estiver disponível.
+- [ ] F04.03 Criar e validar A04 Learning Strategist (AC-007/008).
+- [ ] F04.04 Definir métodos, hipóteses e primeiros experimentos.
+- [ ] F04.05 Gerar primeiro plano personalizado; completar diagnóstico e validar E2E-002 após integração com A06.
+
+## F05 — Learning & Assessment
+- [ ] F05.01 Criar e validar A05 Personalized Tutor (AC-009/010).
+- [ ] F05.02 Criar e validar A06 Independent Assessor (AC-011/012).
+- [ ] F05.03 Executar diagnóstico independente real antes da sessão correspondente; atualizar perfil e plano.
+- [ ] F05.04 Executar sessão e avaliação independente; testar retenção conforme intervalos.
+- [ ] F05.05 Validar feedback e adaptação do plano (E2E-002/003/004, inicialmente com coordenação manual quando necessário).
+
+## F06 — Orchestration & Memory
+- [ ] F06.01 Criar e validar A00 Orchestrator (AC-013/014).
+- [ ] F06.02 Integrar memória compartilhada e controles de propriedade/acesso.
+- [ ] F06.03 Implementar comunicação, delegação limitada, eventos e proteções.
+- [ ] F06.04 Validar retomada, falhas e recuperação de estado.
+- [ ] F06.05 Automatizar revisões/notificações, validar cenários E2E aplicáveis e DoD do MVP.
+
+## F07 — Real-world Experiment
+- [ ] F07.01 Executar ciclos reais de preparação AI-901.
+- [ ] F07.02 Medir retenção, domínio, aplicação e consistência em simulados.
+- [ ] F07.03 Comparar pelo menos três métodos e demonstrar pelo menos três ciclos de adaptação.
+- [ ] F07.04 Avaliar tecnologia, custo, autonomia e eficiência separadamente dos resultados pedagógicos.
+- [ ] F07.05 Documentar limitações, resultados, preparação para exame e propostas de evolução.
+
+## Ordem de criação
+A01 → A02 → A03 → A04 → A05 → A06 → A00. Inicialmente coordenação humana; não tratar diagnóstico provisório como avaliação independente. O roadmap preserva essa ordem e completa dependências de A06 em F05; se necessário, testar antecipadamente uma interface mínima do avaliador sem alterar os papéis aprovados.
+
+## Ciclo reutilizável de implementação
+Clarification → Specification → Implementation → Testing → Validation → Integration. Para cada agente: Identity, Mission, Responsibilities, Boundaries, Inputs, Outputs, Tools, Memory, Instructions, Guardrails, Acceptance Criteria e Test Scenarios. Usar DoD em ACCEPTANCE.md.
+
+## Estado de transição
+F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGPT utilizado. A01 criado, instruções persistidas, discover-sources v0.1.0 (revisão nativa 2) instalada. Duas pesquisas produziram 25 fontes reportadas; recuperação entre sessões demonstrada pelo relatório do agente. A01 ainda não satisfaz o DoD integral. Permissões efetivas, reinício completo, comunicação, eventos e orçamento mensal continuam pendentes; nenhuma despesa adicional autorizada.
+
+## F02/F03 — Incremento operacional e versionamento
+
+- [x] Identificar ambiente e provider; criar A01 e persistir AGENTS.md.
+- [x] Criar e revisar discover-sources v0.1.0.
+- [x] Testar descoberta oficial (aceita com ressalvas) e complementar (evidência reportada).
+- [x] Testar recuperação em nova sessão (evidência reportada).
+- [x] Registrar dívida técnica.
+- [x] Clonar repositório, preparar diretórios e .gitignore; localizar e comparar cópias da Skill (resultado fornecido pelo utilizador).
+- [ ] Exportar instruções e Skill instaladas; incorporar documentação e manifesto; revisar privacidade antes do primeiro commit.
+- [ ] Organizar pasta Atlas Knowledge no OpenBot.
+- [ ] Confirmar permissões efetivas do A01 e impedir despesas adicionais.
+- [ ] Revisar ADRs e política de Context Engineering.
+- [ ] Publicar baseline de implementação v0.1.0 após revisão.
+- [ ] FIX-001 — Research Contract v1.1.0 (antes de extract-knowledge).
+- [ ] FIX-002 — discover-sources v0.2.0 e testes de regressão (antes de extract-knowledge).
+- [ ] Criar e testar extract-knowledge e catalog-knowledge.
+- [ ] Validar A01 segundo DoD e AC-001/002.
+- [ ] Criar A02 e testar validação técnica.
+- [ ] FIX-003 — Workflow State Management: checkpoints, retomada, teste após reinício do OpenBot.
+- [ ] Criar WF-001 Knowledge Pipeline e executar E2E-001.
+
+Ver [TECHNICAL-DEBT.md](TECHNICAL-DEBT.md) para critérios de correção. A organização e o deployment nativo de workflows ainda precisam de verificação prática.

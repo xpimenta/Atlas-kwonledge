@@ -1,0 +1,38 @@
+# Operating system
+.DS_Store
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+auth.json
+
+# OpenBot internal runtime
+.openbot/
+.agents/
+.claude/
+
+# Runtime data
+runtime/
+artifacts/
+memories/
+conversations/
+downloads/
+logs/
+*.log
+
+# Local configuration
+*.local.json
+*.local.yaml
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+.venv/

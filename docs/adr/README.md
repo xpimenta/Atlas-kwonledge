@@ -1,0 +1,20 @@
+# Architectural Decision Records — propostas para revisão
+
+Estas propostas técnicas não alteram a Foundation aprovada. Formalizar após revisão; não representam suporte nativo confirmado.
+
+| ID | Proposta | Motivação |
+|---|---|---|
+| ADR-001 | Git como fonte canônica de definições versionáveis | Revisão e reprodutibilidade |
+| ADR-002 | OpenBot como runtime | Explorar mecanismos nativos |
+| ADR-003 | Agent as Code | Manifestos e instruções declarativas |
+| ADR-004 | Stateful Agent, Stateless Session | Recuperação de estado e controle de contexto |
+| ADR-005 | Contratos e artefatos persistentes | Evitar depender de conversas |
+| ADR-006 | Preservar contexto original das atribuições | CR-011 |
+| ADR-007 | Gestão de Skills pelo mecanismo nativo | Evitar divergência das cópias e lockfile |
+| ADR-008 | Estado explícito de workflow | CR-012 |
+| ADR-009 | Separação de design time e runtime | Privacidade e portabilidade |
+
+## Context Engineering — proposta
+CTX-001: histórico de conversa não é fonte de verdade. CTX-002: novas sessões para atribuições independentes. CTX-003: carregar apenas artefatos necessários. CTX-004: persistir antes de encerrar. CTX-005: transferir por contratos. CTX-006: monitorar janela de contexto separadamente de consumo. CTX-007: dividir tarefas longas em lotes. CTX-008: checkpoints para retomada.
+
+Ainda pendem teste após reinício e isolamento de sessões em workflows/routines.

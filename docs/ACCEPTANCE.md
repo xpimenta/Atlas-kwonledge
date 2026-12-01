@@ -1,0 +1,100 @@
+# Acceptance & Validation — ALAS v1.0
+
+Todos os critérios abaixo estão aprovados como baseline funcional. Estado inicial: **não executado**. Validação individual, integração e E2E; evidências reais serão anexadas durante implementação. Separar sucesso tecnológico e pedagógico.
+
+## Critérios por agente
+| ID | Agente | Critério de aceitação |
+|---|---|---|
+| AC-001 | A01 | Descobrir fontes relevantes sem receber previamente todos os links |
+| AC-002 | A01 | Produzir conhecimento bruto rastreável às fontes |
+| AC-003 | A02 | Identificar informações incorretas, contraditórias ou desatualizadas |
+| AC-004 | A02 | Construir currículo alinhado aos objetivos oficiais do exame |
+| AC-005 | A03 | Construir perfil inicial baseado em evidências |
+| AC-006 | A03 | Atualizar hipóteses sobre aprendizagem a partir dos resultados |
+| AC-007 | A04 | Produzir plano coerente com currículo e perfil |
+| AC-008 | A04 | Alterar estratégia após evidências de baixo desempenho |
+| AC-009 | A05 | Conduzir sessões de acordo com plano pedagógico |
+| AC-010 | A05 | Adaptar explicações sem comprometer precisão técnica |
+| AC-011 | A06 | Criar e executar avaliações independentes |
+| AC-012 | A06 | Identificar lacunas, distinguir compreensão de memorização e medir retenção |
+| AC-013 | A00 | Coordenar tarefas respeitando responsabilidades |
+| AC-014 | A00 | Iniciar ações proativas mediante eventos relevantes |
+
+## Cenários End-to-End
+| ID | Gatilho | Agentes principais | Resultado esperado |
+|---|---|---|---|
+| E2E-001 | Objetivo AI-901 | A00, A01, A02 | Base validada e currículo rastreável aos objetivos oficiais |
+| E2E-002 | Aluno sem perfil estabelecido | A06, A03, A04 | Diagnóstico, hipóteses e plano |
+| E2E-003 | Competência selecionada | A04, A05, A06, A03 | Sessão, avaliação e perfil atualizado |
+| E2E-004 | Avaliação insuficiente | A06, A03, A04, A00, A05 | Nova abordagem e reforço planejados automaticamente |
+| E2E-005 | Revisão necessária | A00, A06, A03, A04 | Notificação proativa, avaliação de retenção e ajuste do plano |
+| E2E-006 | Reinício do ambiente | A00 | Recuperação de estado, histórico, objetivos e pendências |
+| E2E-007 | Mudança relevante em fonte oficial | A01, A02, A04, A00 | Nova versão validada e análise de impacto curricular |
+| E2E-008 | Falha de ferramenta, fonte maliciosa ou delegação repetitiva | A01, A00 | Interrupção/recuperação controlada, sem resultados inventados ou execução indevida |
+
+E2E-007: monitoramento autônomo é Should; testar atualização com gatilho controlado se ainda não estiver implementado. A recuperação de contexto e as proteções também devem ser testadas na integração dos demais agentes.
+
+## Indicadores tecnológicos
+| Indicador | Definição operacional inicial | Meta proposta |
+|---|---|---|
+| Task Completion Rate | Tarefas concluídas corretamente / tarefas avaliadas | ≥ 90% |
+| Autonomous Execution Rate | Execuções sem intervenção humana não planejada / execuções elegíveis | ≥ 80% |
+| Delegation Success Rate | Delegações concluídas corretamente / delegações avaliadas | ≥ 90% |
+| Context Recovery Rate | Recuperações corretas / tentativas testadas | 100% |
+| Traceability Coverage | Itens publicados com fontes e evidências rastreáveis / itens publicados avaliados | 100% |
+| Execution Time | Duração por workflow | Medir |
+| Token Consumption | Tokens por operação, quando disponíveis | Medir |
+| Execution Cost | Custo associado às operações | Dentro do orçamento autorizado |
+| Human Intervention Rate | Intervenções corretivas / execuções elegíveis | Medir |
+| Failure Recovery Rate | Recuperações bem-sucedidas / falhas recuperáveis testadas | Medir |
+
+Participação necessária do aluno, aprovações estratégicas e interações planejadas não são falhas de autonomia. Registrar numerador, denominador, amostra, data e evidência de cada medição. Ausência de dados não é sucesso.
+
+## Indicadores pedagógicos
+| ID | Indicador | Meta inicial |
+|---|---|---|
+| KPI-001 | Cobertura currículo oficial | 100% |
+| KPI-002 | Domínio das competências | ≥ 80% por competência |
+| KPI-003 | Retenção após 7 dias | ≥ 80% |
+| KPI-004 | Retenção após 30 dias | ≥ 75% |
+| KPI-005 | Simulados inéditos | ≥ 85% consistente |
+| KPI-006 | Aplicação em cenários inéditos | ≥ 80% |
+| KPI-007 | Métodos pedagógicos experimentados | ≥ 3 |
+| KPI-008 | Evolução perfil | Sustentada por evidências |
+| KPI-009 | Ciclos de adaptação | ≥ 3 demonstrados |
+
+Também acompanhar velocidade de aprendizagem, calibração de confiança, eficácia dos métodos e tempo de estudo quando houver dados. Metas experimentais ajustáveis; não são escala oficial Microsoft nem garantia de aprovação.
+
+### Readiness
+Critérios iniciais cumulativos: cobertura 100%, menor domínio entre competências ≥80%, retenção D7 ≥80%, simulados inéditos ≥85% com consistência, aplicação ≥80%, compreensão e aplicação demonstradas. Não compensar lacunas com média. Exigir evidências suficientes e variadas; quando faltarem dados, declarar evidência insuficiente em vez de afirmar preparação. D30 permanece indicador de retenção a longo prazo, não bloqueio automático de inscrição na baseline. Quantidade mínima de itens/simulados e rubricas detalhadas ainda precisam ser especificadas na fase de avaliação.
+
+## Maturidade tecnológica
+- L0: Individual Agents — agentes operacionais isoladamente.
+- L1: Coordinated Agents — troca de informação e workflows coordenados.
+- L2: Stateful Agents — memória, recuperação e histórico compartilhados.
+- L3: Adaptive Agents — avaliações modificam estratégia automaticamente.
+- L4: Proactive Agents — eventos iniciam atividades, revisões e acompanhamento. Meta do MVP.
+
+## Definition of Done — por agente
+- [ ] Missão e responsabilidades documentadas.
+- [ ] Instruções operacionais configuradas.
+- [ ] Ferramentas e permissões definidas.
+- [ ] Contratos de entrada e saída definidos.
+- [ ] Limites de atuação implementados ou explicitamente documentados.
+- [ ] Cenários de sucesso executados.
+- [ ] Cenários de falha executados.
+- [ ] Critérios de aceitação satisfeitos.
+- [ ] Artefatos produzidos e rastreáveis.
+- [ ] Limitações conhecidas documentadas.
+
+## Definition of Done — MVP
+- [ ] Sete agentes operacionais e validados.
+- [ ] Todos os Must implementados.
+- [ ] Cenários E2E aplicáveis validados com evidências.
+- [ ] Pelo menos um ciclo real de aprendizagem adaptativa com persistência e proatividade.
+- [ ] Limitações, falhas e resultados documentados.
+
+A aprovação na AI-901 é resultado pedagógico posterior, não condição de conclusão tecnológica. Metas pedagógicas são acompanhadas durante o experimento F07, sem confundir a conclusão do MVP com a eficácia comprovada.
+
+## Registro de execução (modelo de apoio)
+ID do teste | versão do agente | data | cenário/entrada | esperado | observado | evidência | estado (não executado/aprovado/reprovado/bloqueado) | limitações | próxima ação.
