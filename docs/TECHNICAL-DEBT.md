@@ -1,21 +1,21 @@
 # Technical debt — A01
 
-Status as of 2026-12-01. FIX-001 is implemented and tested offline. Runtime validation remains open.
+Status as of 2026-12-01. FIX-001 and the FIX-002 producer are implemented and tested offline. Native deployment, runtime acceptance, real historical validation and release remain open.
 
 | ID | Problema | Prioridade | Estado | Entrega |
 |---|---|---|---|---|
-| CR-001 | Destino de artefatos indefinido na Skill | Alta | Workspace-relative path and no-overwrite policy specified. Runtime persistence pending | FIX-001/002 |
+| CR-001 | Destino de artefatos indefinido na Skill | Alta | Atomic no-replace publisher and read-back tested locally. Effective workspace permissions and runtime persistence pending | FIX-001/002 |
 | CR-002 | Ausência de JSON Schema formal | Média | Draft 2020-12 schemas and offline tests implemented | FIX-001 |
-| CR-003 / CR-009 | Identidade de fonte instável entre execuções | Média | Stable identity and version semantics specified and tested. Producer adoption pending | FIX-001/002 |
-| CR-004 / CR-007 | Datas de publicação, atualização e vigência confundidas | Alta | Date meanings and format validation implemented. Runtime evidence pending | FIX-001/002 |
-| CR-005 | Parâmetro pode contrariar official-first | Média | Pendente | FIX-002 |
-| CR-006 | Descoberta concentrada em fontes oficiais | Média | Segunda pesquisa demonstrou diversidade segundo relatório | Regressão FIX-002 |
-| CR-008 | Timestamps individuais imprecisos | Média | Pendente | FIX-002 |
-| CR-010 | Missing structured tool and attempt evidence | Low | Contract defined by CR-014. Runtime collection and verification pending | FIX-001/002 |
-| CR-011 | Contrato de saída não preserva contexto da atribuição | Alta | Assignment snapshot and effective defaults implemented. New-session runtime recovery pending | FIX-001/002 |
+| CR-003 / CR-009 | Identidade de fonte instável entre execuções | Média | Producer generates stable identities with shared contract code. Runtime provenance and version evidence pending | FIX-001/002 |
+| CR-004 / CR-007 | Datas de publicação, atualização e vigência confundidas | Alta | Separate date fields required by the producer. Runtime provenance pending | FIX-001/002 |
+| CR-005 | Parâmetro pode contrariar official-first | Média | Structured conflicts rejected offline. Free-text governance and official-first ordering require runtime acceptance | FIX-002 |
+| CR-006 | Descoberta concentrada em fontes oficiais | Média | Skill requires official-first discovery and legitimate complements with demonstrated relevance. Runtime regression pending | Regressão FIX-002 |
+| CR-008 | Timestamps individuais imprecisos | Média | UTC execution clock and attempt/retrieval consistency tested offline. Actual timestamp attribution pending | FIX-002 |
+| CR-010 | Missing structured tool and attempt evidence | Low | Skill records observed attempt fields and declares incomplete observability. Runtime collection and verification pending | FIX-001/002 |
+| CR-011 | Contrato de saída não preserva contexto da atribuição | Alta | Original assignment and run context independently compared at publication. New-session runtime recovery pending | FIX-001/002 |
 | CR-012 | Estado do workflow não explícito | Alta | Pendente | FIX-003 |
-| CR-013 | Inconsistent source access status and retrieval timestamp | High | Schema rules and mixed-attempt summary policy implemented and tested offline. Producer adoption pending | FIX-001/002 |
-| CR-014 | Missing structured execution attempt history | High | Attempt history, observability states and semantic validation implemented and tested offline. Real telemetry pending | FIX-001/002 |
+| CR-013 | Inconsistent source access status and retrieval timestamp | High | Producer enforces retrieval consistency for complete histories. Runtime access evidence pending | FIX-001/002 |
+| CR-014 | Missing structured execution attempt history | High | Producer handles complete, partial and unavailable observability. Real telemetry pending | FIX-001/002 |
 
 ## FIX-001 — Research Contract v1.1.0
 Implemented after the v0.1.0 GitHub baseline and before extraction. See the [contract, design decisions and compatibility profile](../contracts/research/README.md).
@@ -24,10 +24,9 @@ Implemented after the v0.1.0 GitHub baseline and before extraction. See the [con
 - Runtime acceptance remains open. FIX-002 must produce v1.1.0 catalogs, verify persistence and recover the original objective and policy in a fresh session. Historical v1.0.0 artifacts remain intact.
 
 ## FIX-002 — discover-sources v0.2.0
-Após FIX-001, antes da extração.
-- Adotar contrato novo, impor official-first dentro da governança, registrar início/fim e acessos reais, ferramentas e falhas.
-- Usar instalação/revisão nativa de Skill e conferir cópias instaladas.
-- Aceitação: regressões de descoberta oficial e complementar, limites, acesso bloqueado, segurança, persistência e recuperação passam; nenhuma fonte anterior sobrescrita; ausência de gastos não autorizados.
+Implemented before extraction. All 42 offline tests pass, including the original 23 contract tests. The synthetic legacy fixture passed read-only validation. The two real catalogs remain pending and are excluded from Git.
+
+POC-OB-001 supports nested native bundles, installed Python execution and basic JSON read-back in Atlas Lab. The Lab lacked the validation dependencies and precise native attempt telemetry. A01 installation, virtual environment validation, filesystem isolation and secure concurrent publication remain open. Follow the [deployment and acceptance procedure](DISCOVER-SOURCES-DEPLOYMENT.md) to verify official and complementary discovery, access and telemetry limits, governance conflicts, filesystem boundaries, persistence and recovery in a fresh session. Record effective permissions and verify no unauthorized costs before release.
 
 ## FIX-003 — Workflow State Management
 Antes da aceitação de WF-001.

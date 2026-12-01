@@ -2,7 +2,7 @@
 
 FIX-001 defines an offline contract for A01 research assignments and source catalogs. A catalog records discovery evidence for later technical validation by A02. Every source enters the catalog with `validation_status: pending_technical_validation`. The current OpenBot skill still follows its v1.0.0 output contract.
 
-CR-013 and CR-014 are implemented and tested offline with synthetic fixtures. Version 1.1.0 is unreleased. Runtime adoption and verification remain pending in FIX-002.
+CR-013 and CR-014 are implemented and tested offline with synthetic fixtures. FIX-002 adopts the contract in the repository's v0.2.0 producer. Native deployment and verification remain pending. Version 1.1.0 is unreleased.
 
 ## Assignment and execution
 
@@ -60,7 +60,7 @@ The required `attempt_observability` field states the coverage of the history.
 | `partial` | At least one call was recorded and some attempt evidence is missing. |
 | `unavailable` | No valid attempt records could be observed. The array must be empty. |
 
-Report the reason for incomplete observability in `limitations` using a sanitized summary. Include only observed tool identities, timestamps and outcomes. Omit a call that cannot be represented from observed fields and report the gap. Source observations may come from independently available evidence even when call telemetry is missing. The offline validator checks the shape, IDs, references and chronology. Runtime verification must establish that the history reflects real calls and supports the source summary.
+Report the reason for incomplete observability in `limitations` using a sanitized summary. Include only observed tool identities, timestamps and outcomes. Omit a call that cannot be represented from observed fields and report the gap. Source observations may come from independently available evidence even when call telemetry is missing. The base validator checks shape, IDs, references and chronology. The v0.2.0 producer additionally checks complete histories against linked retrieval summaries and requires limitations for incomplete histories. Runtime verification must establish that the supplied evidence reflects real calls and accurately describes access.
 
 Record only the defined attempt fields. Keep credentials, authentication tokens, private URLs, arguments, headers and raw tool responses out of the history and its limitations. The schema uses controlled issue codes and rejects extra attempt fields. Producers must also ensure that identifiers and any free-text catalog evidence are safe to store. The synthetic fixture illustrates the format and supplies no runtime evidence.
 
@@ -72,7 +72,7 @@ Use the authorized workspace root and the following workspace-relative path for 
 artifacts/research/assignment-{assignment_id}/{execution_id}.json
 ```
 
-The path is derived from validated identifiers. The semantic validator requires the stored path to equal the derived path exactly. Preserve identifier spelling and treat any existing filesystem target, including a case alias, as a conflict. The runtime producer must use a trusted workspace root, open or create the directory chain without following symlinks or reparse points, and ensure the resolved parent stays inside the workspace. Directory access must guard against concurrent replacement where the platform allows it. Publish the validated UTF-8 JSON with an atomic no-replace operation so readers see a complete file and existing artifacts survive collisions or retries. Existing paths must never be replaced. If safe persistence is unavailable, report the limitation. The contract validator performs lexical checks only. Runtime I/O and workspace checks belong to FIX-002.
+The path is derived from validated identifiers. The semantic validator requires the stored path to equal the derived path exactly. Preserve identifier spelling and treat any existing filesystem target, including a case alias, as a conflict. The runtime producer must use a trusted workspace root, open or create the directory chain without following symlinks or reparse points, and ensure the resolved parent stays inside the workspace. Directory access must guard against concurrent replacement where the platform allows it. Publish the validated UTF-8 JSON with an atomic no-replace operation so readers see a complete file and existing artifacts survive collisions or retries. Existing paths must never be replaced. If safe persistence is unavailable, report the limitation. The contract validator performs lexical path checks. The FIX-002 publisher adds descriptor-relative filesystem checks and read-back verification. The operator must supply an isolated, authorized workspace.
 
 ## Compatibility and dispatch
 

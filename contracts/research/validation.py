@@ -1,5 +1,6 @@
 """Offline validation for the Atlas Knowledge research contracts."""
 
+from copy import deepcopy
 import hashlib
 import json
 import re
@@ -10,19 +11,21 @@ from urllib.parse import urlsplit
 from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 
-SCHEMAS = {}
-for path in Path(__file__).parent.glob("*.schema.json"):
-    schema = json.loads(path.read_text(encoding="utf-8"))
-    Draft202012Validator.check_schema(schema)
-    SCHEMAS[path.name] = schema
-
-REGISTRY = Registry().with_resources(
-    (schema["$id"], Resource.from_contents(schema)) for schema in SCHEMAS.values()
-)
+ASSIGNMENT_SCHEMA = "research-assignment-1.1.0.schema.json"
 CATALOG_SCHEMAS = {
     "1.0.0": "source-catalog-1.0.0-read-profile.schema.json",
     "1.1.0": "source-catalog-1.1.0.schema.json",
 }
+SCHEMAS = {}
+for name in (ASSIGNMENT_SCHEMA, *CATALOG_SCHEMAS.values()):
+    path = Path(__file__).with_name(name)
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    SCHEMAS[name] = schema
+
+REGISTRY = Registry().with_resources(
+    (schema["$id"], Resource.from_contents(schema)) for schema in SCHEMAS.values()
+)
 DEFAULTS = {
     "source_policy": "official-first",
     "languages": [],
@@ -41,7 +44,7 @@ def _validate(document, schema_name):
 
 
 def validate_assignment(assignment):
-    _validate(assignment, "research-assignment-1.1.0.schema.json")
+    _validate(assignment, ASSIGNMENT_SCHEMA)
 
 
 def normalize_url(url):
@@ -84,6 +87,23 @@ def source_id(verified_url):
     return "sha256:" + hashlib.sha256(normalized).hexdigest()
 
 
+def effective_preferences(assignment):
+    return {key: deepcopy(assignment.get(key, default)) for key, default in DEFAULTS.items()}
+
+
+def artifact_path(assignment_id, execution_id):
+    schema = SCHEMAS[CATALOG_SCHEMAS["1.1.0"]]
+    for field, value in (("assignment_id", assignment_id), ("execution_id", execution_id)):
+        Draft202012Validator(schema["properties"][field], format_checker=FORMAT_CHECKER).validate(value)
+    return f"artifacts/research/assignment-{assignment_id}/{execution_id}.json"
+
+
+def timestamp(value):
+    # Python 3.9 expects three or six fractional digits in fromisoformat.
+    value = re.sub(r"\.(\d+)", lambda match: "." + match[1].ljust(6, "0"), value)
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
 def validate_catalog(catalog, original_assignment=None):
     """Dispatch by stored version, then check v1.1.0 cross-field invariants."""
     version = catalog.get("schema_version") if isinstance(catalog, dict) else None
@@ -104,17 +124,17 @@ def validate_catalog(catalog, original_assignment=None):
         if assignment != original_assignment:
             raise ValidationError("Embedded assignment differs from the original assignment")
 
-    effective = {key: assignment.get(key, default) for key, default in DEFAULTS.items()}
+    effective = effective_preferences(assignment)
     if catalog["effective_preferences"] != effective:
         raise ValidationError("Effective preferences differ from supplied values and defaults")
 
     execution_id = catalog["execution_id"]
-    expected_path = f"artifacts/research/assignment-{assignment_id}/{execution_id}.json"
+    expected_path = artifact_path(assignment_id, execution_id)
     if catalog["artifact_path"] != expected_path:
         raise ValidationError("Artifact path must match the assignment and execution identifiers")
 
-    started = datetime.fromisoformat(catalog["started_at"].replace("Z", "+00:00"))
-    completed = datetime.fromisoformat(catalog["completed_at"].replace("Z", "+00:00"))
+    started = timestamp(catalog["started_at"])
+    completed = timestamp(catalog["completed_at"])
     if completed < started:
         raise ValidationError("Execution completion precedes start")
 
@@ -128,7 +148,7 @@ def validate_catalog(catalog, original_assignment=None):
             raise ValidationError(f"Duplicate source identifier: {identifier}")
         seen.add(identifier)
         if source["retrieved_at"] is not None:
-            retrieved = datetime.fromisoformat(source["retrieved_at"].replace("Z", "+00:00"))
+            retrieved = timestamp(source["retrieved_at"])
             if not started <= retrieved <= completed:
                 raise ValidationError("Retrieval timestamp falls outside the execution interval")
 
@@ -139,8 +159,8 @@ def validate_catalog(catalog, original_assignment=None):
             raise ValidationError(f"Duplicate attempt identifier: {identifier}")
         attempt_ids.add(identifier)
 
-        attempt_start = datetime.fromisoformat(attempt["started_at"].replace("Z", "+00:00"))
-        attempt_end = datetime.fromisoformat(attempt["completed_at"].replace("Z", "+00:00"))
+        attempt_start = timestamp(attempt["started_at"])
+        attempt_end = timestamp(attempt["completed_at"])
         if attempt_end < attempt_start:
             raise ValidationError(f"Attempt {identifier} completion precedes start")
         if not started <= attempt_start <= attempt_end <= completed:

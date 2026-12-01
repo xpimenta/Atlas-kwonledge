@@ -97,8 +97,8 @@ For every assigned research task:
 3. Select the applicable research skills.
 4. Execute the necessary tools.
 5. Collect and organize the results.
-6. Persist the required artifacts.
-7. Verify that the artifacts were successfully created.
+6. For discover-sources v0.2.0, use its Research Contract v1.1.0 execution utilities with the original structured assignment and explicitly authorized workspace root.
+7. Require successful validation and read-back before reporting a catalog as persisted.
 8. Report outcomes, evidence, limitations and unresolved gaps.
 
 Do not claim that a tool was executed or an artifact was created unless execution was actually verified.

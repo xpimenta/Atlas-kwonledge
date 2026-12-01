@@ -1,6 +1,6 @@
 # Roadmap — ALAS v1.0
 
-Updated on 2026-12-01. Foundation is complete. FIX-001 adds an offline contract and automated tests. OpenBot capabilities remain subject to runtime verification.
+Updated on 2026-12-01. Foundation is complete. FIX-001 adds the offline contract. FIX-002 implements the v0.2.0 producer and regression tests in the repository. OpenBot capabilities remain subject to runtime verification.
 
 ## F01 — Foundation [CONCLUÍDA]
 - [x] CL-001 Objetivos e escopo
@@ -19,6 +19,21 @@ Updated on 2026-12-01. Foundation is complete. FIX-001 adds an offline contract 
 - [ ] F02.04 Executar smoke tests mínimos de ferramentas, persistência e comunicação; preparar workspace, registrar resultados e lacunas. Testes mais completos durante integração.
 
 Saída esperada: ambiente utilizável para A01, capacidades verificadas ou limitações explícitas, orçamento autorizado ou operação sem despesa adicional. Se alguma capacidade obrigatória estiver ausente, documentar alternativa ou impedimento; não alterar escopo unilateralmente.
+
+### F02 — OpenBot experimental track
+
+The [platform capability register](PLATFORM-CAPABILITIES.md) defines evidence status, limitations and expected results.
+
+- POC-OB-001 — Native skills and scripts. Experimentally reported by Atlas Lab. Independent review of the experimental evidence remains open.
+- [ ] POC-OB-002 — Isolated dependencies and native skill revision.
+- [ ] POC-OB-003 — Filesystem isolation and permissions.
+- [ ] POC-OB-004 — Persistence and session recovery.
+- [ ] POC-OB-005 — Inter-agent communication.
+- [ ] POC-OB-006 — Shared workspace and artifact transfer.
+- [ ] POC-OB-007 — Workflows and delegation.
+- [ ] POC-OB-008 — Routines and proactivity.
+- [ ] POC-OB-009 — Tables.
+- [ ] POC-OB-010 — Observability and context engineering.
 
 ## F03 — Knowledge Pipeline [EM ANDAMENTO]
 - [ ] F03.01 Clarificar, especificar, implementar e testar A01 Knowledge Explorer (AC-001/002).
@@ -77,8 +92,9 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [ ] Confirmar permissões efetivas do A01 e impedir despesas adicionais.
 - [ ] Revisar ADRs e política de Context Engineering.
 - [x] Establish the GitHub implementation baseline. The repository records commit `55cb1f8` on `origin/main` with local tag `v0.1.0`, and the FIX-001 branch tracks `origin/fix/research-contract-v1.1`.
-- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Runtime adoption and actual tool evidence verification remain pending in FIX-002.
-- [ ] FIX-002 — discover-sources v0.2.0 e testes de regressão (antes de extract-knowledge).
+- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Runtime evidence verification remains pending.
+- [x] FIX-002 — Implement discover-sources v0.2.0 and run offline regression tests before extraction (42 passing, including all 23 FIX-001 tests).
+- [ ] FIX-002 release gates — [native deployment, runtime regression and both historical checks](DISCOVER-SOURCES-DEPLOYMENT.md). POC-OB-001 supports the native packaging route in Atlas Lab. A01 permissions, dependencies and runtime evidence remain pending. Skill v0.2.0 remains unreleased.
 - [ ] Criar e testar extract-knowledge e catalog-knowledge.
 - [ ] Validar A01 segundo DoD e AC-001/002.
 - [ ] Criar A02 e testar validação técnica.

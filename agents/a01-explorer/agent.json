@@ -17,8 +17,13 @@
   "skills": [
     {
       "name": "discover-sources",
-      "version": "0.1.0",
-      "native_revision_observed": 2,
+      "version": "0.2.0",
+      "research_contract_version": "1.1.0",
+      "deployment_status": "pending_native_deployment_and_runtime_validation",
+      "observed_installation": {
+        "version": "0.1.0",
+        "native_revision": 2
+      },
       "path": "skills/discover-sources"
     }
   ],
