@@ -15,11 +15,11 @@ The Atlas Lab supplied reports from isolated OpenBot experiments. POC-OB-002 and
 | Default Python environment | `jsonschema` and `referencing` were absent. |
 | Native tool observability | Native tool-call identifiers and precise call start and completion times were unavailable in the observed telemetry. |
 
-Effective filesystem isolation and secure concurrent publication through OpenBot remain unverified. The simple collision check establishes only the reported behavior for that case. A01 virtual environment access and deployment of the reviewed FIX-002 bundle remain open.
+The simple collision check covers the original probe. Actions 035–038 subsequently reported installed FIX-002 staging, concurrent publication and promotion results. See the [release acceptance record](FIX-002-RELEASE-ACCEPTANCE.md).
 
 ## LIM-OB-001 — Python dependency management
 
-The reported system Python could execute scripts, but lacked the dependencies required by the deterministic contract validator. Prefer an isolated Python virtual environment with the repository's pinned dependency input. POC-OB-002 reports successful isolated provisioning in Atlas Lab. A01 acceptance still requires environment creation, imports of `jsonschema` and `referencing`, loading of all three schemas and execution of the installed CLI under the intended permissions. If those checks fail, deployment remains blocked until the approved interpreter can run the existing validator. [Deployment guide](DISCOVER-SOURCES-DEPLOYMENT.md)
+The reported system Python could execute scripts, but lacked the dependencies required by the deterministic contract validator. Prefer an isolated Python virtual environment with the repository's pinned dependency input. POC-OB-002 reports successful isolated provisioning in Atlas Lab. Action 038 subsequently reported successful locked provisioning and installed CLI smoke tests on A01. [Deployment guide](DISCOVER-SOURCES-DEPLOYMENT.md)
 
 ## LIM-OB-002 — Limited native observability
 
@@ -27,9 +27,9 @@ The Lab did not observe native call identifiers or precise call timestamps. Scri
 
 ## POC-OB-002 — Isolated dependencies and native skill revision
 
-Atlas Lab reported successful installation of `jsonschema[format-nongpl]==4.25.1` in a workspace virtual environment, a successful `pip check` and execution of the installed probe with validation and artifact read-back. The native skill advanced from revision 2 to 3 while retaining its identifier and active status. These results cover the Lab probe and its configuration. Accept the reviewed FIX-002 bundle separately on A01 by checking the interpreter, native revision, installed hashes and synthetic smoke tests.
+Atlas Lab reported successful installation of `jsonschema[format-nongpl]==4.25.1` in a workspace virtual environment, a successful `pip check` and execution of the installed probe with validation and artifact read-back. The native skill advanced from revision 2 to 3 while retaining its identifier and active status. These results cover the Lab probe and its configuration. Actions 035–038 subsequently reported those deployment outcomes for the reviewed FIX-002 bundle under separate staging and promotion identities.
 
-**LIM-OB-003 — Dependency reproducibility.** The direct pin and successful dependency check leave transitive versions and hashes incompletely specified. For reproducible provisioning, resolve the full dependency graph for the target, verify distribution hashes and rebuild in a clean environment.
+**LIM-OB-003 — Dependency reproducibility.** The earlier probe used a direct pin. FIX-002 addresses this limitation for CPython 3.9.6 on macOS arm64 with a resolved, hashed lock. Atlas Lab reported hash-enforced installation of all 20 dependencies. Other targets require their own locks or verification.
 
 ## POC-OB-003 — Workspace-only filesystem access
 
@@ -37,14 +37,22 @@ Atlas Lab reported that, on macOS with **Workspace only** selected and Seatbelt 
 
 **LIM-OB-004 — Workspace-only Read Exposure.** Assess filesystem confidentiality separately from write isolation. The reported denial covers one external write attempt, while the successful reads demonstrate that Workspace only is insufficient as a confidentiality boundary. Confirm effective settings on A01 and use explicitly authorized synthetic canaries, least privilege and controlled data in experimental deployments. Preserve application-level path validation and secure persistence regardless of runtime policy. If the deployment requires filesystem confidentiality, independently establish and verify a boundary that enforces it. [Deployment guide](DISCOVER-SOURCES-DEPLOYMENT.md)
 
+## Actions 035–040 — FIX-002 deployment and acceptance
+
+The [Action 041 record](FIX-002-RELEASE-ACCEPTANCE.md) consolidates operator-provided and agent-reported observations from Atlas Lab and Atlas Explorer without independent audit. Individual observation dates were not supplied.
+
+**LIM-OB-005 — Shared native skill lifecycle.** Independent revision behavior across agents using the same native skill identity remains unverified. Separate native identities demonstrated a viable staging strategy: the Lab staging identity stayed at revision 1 while Explorer retained the canonical identity and advanced from revision 2 to 3. Explicitly transfer staging integrity, validation and promotion evidence across agents. POC-OB-002 remains open for shared-identity revision behavior.
+
+Explorer's synthetic external canary read and denied write provide another scoped observation for LIM-OB-004. Workspace only remains insufficient as a confidentiality boundary. Runtime metadata did not expose the operator-confirmed local scripts setting. The functional research run reported partial attempt observability under LIM-OB-002. Synthetic partial and unavailable observability passed in Lab.
+
 ## Experimental roadmap
 
 | Experiment | Status | Evidence to collect |
 |---|---|---|
 | POC-OB-001 — Native skills and scripts | Experimentally reported | Registration, native revision, installed copies, hashes, Python invocation and basic artifact I/O. |
-| POC-OB-002 — Isolated dependencies and native skill revision | Experimentally reported | A01 clean provisioning, resolved dependency hashes, schema availability, native revision and installed hashes of the reviewed bundle. |
-| POC-OB-003 — Filesystem isolation and permissions | Experimentally reported | Revalidate read confidentiality and write isolation separately under A01 settings with authorized synthetic canaries. |
-| POC-OB-004 — Persistence and session recovery | Planned | Read-back, concurrent no-replace publication through the installed producer and recovery in a fresh session. |
+| POC-OB-002 — Isolated dependencies and native skill revision | Experimentally reported | Locked target provisioning and installed hashes reported for FIX-002. Verify shared-identity revision behavior and exercise rollback separately. |
+| POC-OB-003 — Filesystem isolation and permissions | Experimentally reported | A01 synthetic external read and denied write reported. Verify any stronger isolation boundary independently. |
+| POC-OB-004 — Persistence and session recovery | Partially reported | FIX-002 read-back, Lab concurrency and fresh-session recovery reported. Full restart and interruption recovery remain open. |
 | POC-OB-005 — Inter-agent communication | Planned | Authorized delivery, acknowledgement and handling of failed delivery. |
 | POC-OB-006 — Shared workspace and artifact transfer | Planned | Approved shared access, integrity and artifact provenance across agents. |
 | POC-OB-007 — Workflows and delegation | Planned | Delegation boundaries, prevention of duplicate effects and failure handling. |

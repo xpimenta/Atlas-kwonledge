@@ -2,6 +2,10 @@
 
 Todos os critérios abaixo estão aprovados como baseline funcional. Estado inicial: **não executado**. Validação individual, integração e E2E; evidências reais serão anexadas durante implementação. Separar sucesso tecnológico e pedagógico.
 
+## Aceitação da release FIX-002
+
+O [registro de aceitação do FIX-002](FIX-002-RELEASE-ACCEPTANCE.md) documenta a conclusão no escopo de descoberta do A01 (AC-001), com evidência de runtime fornecida pelo operador e reportada pelos agentes, sem auditoria independente. AC-002, o DoD integral de A01 e a validação técnica pelo A02 seguem pendentes.
+
 ## Critérios por agente
 | ID | Agente | Critério de aceitação |
 |---|---|---|

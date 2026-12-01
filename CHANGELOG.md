@@ -8,7 +8,8 @@
 - Prepare the native OpenBot bundle and integrity checks. The agent manifest records the intended skill version and previously observed installation separately.
 - Require A01 / discover-sources / 0.2.0 for publication (CR-015) and sanitize CLI failure diagnostics (CR-016).
 - Record Atlas Lab reports on isolated provisioning, native revision and Workspace-only Read Exposure. Document deployment implications for dependency reproducibility, filesystem isolation and secure persistence.
-- Pass all 47 offline tests, including the 42 baseline tests. Native deployment, runtime acceptance, real historical validation and release remain pending.
+- Pass all 47 offline tests, including the 42 baseline tests.
+- Complete scoped FIX-002 acceptance for v0.2.0 based on operator-provided and agent-reported staging, promotion, functional research and regression evidence. See the [release acceptance record](docs/FIX-002-RELEASE-ACCEPTANCE.md) for limitations and provenance.
 
 ## v0.1.0 — baseline in preparation
 - Foundation v1.0 approved.

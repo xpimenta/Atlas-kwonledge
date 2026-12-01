@@ -1,6 +1,6 @@
 # Roadmap — ALAS v1.0
 
-Updated on 2026-12-01. Foundation is complete. FIX-001 adds the offline contract. FIX-002 implements the v0.2.0 producer and regression tests in the repository. OpenBot capabilities remain subject to runtime verification.
+Updated on 2026-12-01. Foundation is complete. FIX-001 adds the offline contract. FIX-002 implementation and scoped acceptance for discover-sources v0.2.0 are complete. OpenBot capabilities remain subject to runtime verification.
 
 ## F01 — Foundation [CONCLUÍDA]
 - [x] CL-001 Objetivos e escopo
@@ -77,7 +77,7 @@ A01 → A02 → A03 → A04 → A05 → A06 → A00. Inicialmente coordenação 
 Clarification → Specification → Implementation → Testing → Validation → Integration. Para cada agente: Identity, Mission, Responsibilities, Boundaries, Inputs, Outputs, Tools, Memory, Instructions, Guardrails, Acceptance Criteria e Test Scenarios. Usar DoD em ACCEPTANCE.md.
 
 ## Estado de transição
-F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGPT utilizado. A01 criado, instruções persistidas, discover-sources v0.1.0 (revisão nativa 2) instalada. Duas pesquisas produziram 25 fontes reportadas; recuperação entre sessões demonstrada pelo relatório do agente. A01 ainda não satisfaz o DoD integral. Permissões efetivas, reinício completo, comunicação, eventos e orçamento mensal continuam pendentes; nenhuma despesa adicional autorizada.
+F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGPT utilizado. Na baseline v0.1.0, o A01 tinha instruções persistidas e discover-sources instalado na revisão nativa 2. A promoção para v0.2.0 (revisão 3) foi reportada no FIX-002. Duas pesquisas produziram 25 fontes reportadas; recuperação entre sessões demonstrada pelo relatório do agente. A01 ainda não satisfaz o DoD integral. Permissões efetivas, reinício completo, comunicação, eventos e orçamento mensal continuam pendentes; nenhuma despesa adicional autorizada.
 
 ## F02/F03 — Incremento operacional e versionamento
 
@@ -92,9 +92,9 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [ ] Confirmar permissões efetivas do A01 e impedir despesas adicionais.
 - [ ] Revisar ADRs e política de Context Engineering.
 - [x] Establish the GitHub implementation baseline. The repository records commit `55cb1f8` on `origin/main` with local tag `v0.1.0`, and the FIX-001 branch tracks `origin/fix/research-contract-v1.1`.
-- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Runtime evidence verification remains pending.
+- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Scoped runtime use of the contract was reported under FIX-002.
 - [x] FIX-002 — Implement discover-sources v0.2.0 and remediate CR-015 publication identity and CR-016 safe CLI diagnostics (47 passing, including all 42 baseline tests).
-- [ ] FIX-002 release gates — [native deployment, runtime regression and both historical checks](DISCOVER-SOURCES-DEPLOYMENT.md). Atlas Lab reported native packaging and revision, isolated provisioning and Workspace-only Read Exposure. A01 acceptance, separate filesystem confidentiality and write isolation checks, and transitive reproducibility remain pending. Skill v0.2.0 remains unreleased.
+- [x] FIX-002 scoped acceptance — [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md). Native staging and promotion, functional research, fresh-session recovery and both historical checks were reported. Release publication remains pending.
 - [ ] Criar e testar extract-knowledge e catalog-knowledge.
 - [ ] Validar A01 segundo DoD e AC-001/002.
 - [ ] Criar A02 e testar validação técnica.
