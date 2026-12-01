@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-knowledge.invalid/contracts/research/source-catalog-1.1.0.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "assignment_id",
+    "assignment",
+    "effective_preferences",
+    "execution_id",
+    "agent_id",
+    "skill_name",
+    "skill_version",
+    "started_at",
+    "completed_at",
+    "artifact_path",
+    "sources",
+    "coverage_gaps",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "assignment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}(?![\\s\\S])"
+    },
+    "assignment": {
+      "$ref": "research-assignment-1.1.0.schema.json"
+    },
+    "effective_preferences": {
+      "type": "object",
+      "required": [
+        "source_policy",
+        "languages",
+        "source_types",
+        "research_constraints"
+      ],
+      "properties": {
+        "source_policy": {
+          "const": "official-first"
+        },
+        "languages": {
+          "$ref": "research-assignment-1.1.0.schema.json#/$defs/languages"
+        },
+        "source_types": {
+          "$ref": "research-assignment-1.1.0.schema.json#/$defs/stringList"
+        },
+        "research_constraints": {
+          "$ref": "research-assignment-1.1.0.schema.json#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "agent_id": {
+      "$ref": "#/$defs/text"
+    },
+    "skill_name": {
+      "$ref": "#/$defs/text"
+    },
+    "skill_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?![\\s\\S])"
+    },
+    "started_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "completed_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "artifact_path": {
+      "type": "string",
+      "pattern": "^artifacts/research/assignment-[A-Za-z0-9][A-Za-z0-9_-]{0,63}/[0-9a-f-]{36}\\.json(?![\\s\\S])"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "coverage_gaps": {
+      "$ref": "research-assignment-1.1.0.schema.json#/$defs/stringList"
+    },
+    "limitations": {
+      "$ref": "research-assignment-1.1.0.schema.json#/$defs/stringList"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "title",
+        "url",
+        "verified_url",
+        "identity_evidence",
+        "content_version",
+        "publisher",
+        "source_type",
+        "authority",
+        "published_at",
+        "last_updated_at",
+        "content_effective_at",
+        "retrieved_at",
+        "access_status",
+        "relevance",
+        "validation_status"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+        },
+        "verified_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+        },
+        "identity_evidence": {
+          "$ref": "#/$defs/text"
+        },
+        "content_version": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "sha256"
+                    },
+                    "value": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "publisher-version"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/text"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_updated_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_effective_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "access_status": {
+          "enum": [
+            "accessible",
+            "sign-in-required",
+            "paywalled",
+            "blocked",
+            "unavailable",
+            "unverified"
+          ]
+        },
+        "relevance": {
+          "$ref": "#/$defs/text"
+        },
+        "validation_status": {
+          "const": "pending_technical_validation"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "potential_conflict": {
+          "type": "boolean"
+        },
+        "possibly_outdated": {
+          "type": "boolean"
+        },
+        "access_notes": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

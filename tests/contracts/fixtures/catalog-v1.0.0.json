@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "assignment_id": "RES-SYNTHETIC-LEGACY",
+  "agent_id": "A01",
+  "skill_name": "discover-sources",
+  "execution_timestamp": "2026-03-01T10:00:00Z",
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "title": null,
+      "url": null,
+      "publisher": null,
+      "source_type": null,
+      "authority": null,
+      "retrieved_at": null,
+      "last_updated_at": "2026-02-01",
+      "access_status": "unverified",
+      "relevance": "Possible introduction to rainfall measurements.",
+      "validation_status": "pending_technical_validation",
+      "access_notes": "The search result URL was not confirmed."
+    }
+  ],
+  "coverage_gaps": [],
+  "limitations": []
+}

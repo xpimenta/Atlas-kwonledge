@@ -1,6 +1,6 @@
 # Roadmap — ALAS v1.0
 
-Atualizado em 2026-12-01. Implementação incremental; não presumir capacidades do OpenBot. A fase concluída é apenas documental/funcional.
+Updated on 2026-12-01. Foundation is complete. FIX-001 adds an offline contract and automated tests. OpenBot capabilities remain subject to runtime verification.
 
 ## F01 — Foundation [CONCLUÍDA]
 - [x] CL-001 Objetivos e escopo
@@ -72,12 +72,12 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [x] Testar recuperação em nova sessão (evidência reportada).
 - [x] Registrar dívida técnica.
 - [x] Clonar repositório, preparar diretórios e .gitignore; localizar e comparar cópias da Skill (resultado fornecido pelo utilizador).
-- [ ] Exportar instruções e Skill instaladas; incorporar documentação e manifesto; revisar privacidade antes do primeiro commit.
+- [x] Record the A01 instructions, Skill, manifest, and sanitized evidence in the versioned baseline.
 - [ ] Organizar pasta Atlas Knowledge no OpenBot.
 - [ ] Confirmar permissões efetivas do A01 e impedir despesas adicionais.
 - [ ] Revisar ADRs e política de Context Engineering.
-- [ ] Publicar baseline de implementação v0.1.0 após revisão.
-- [ ] FIX-001 — Research Contract v1.1.0 (antes de extract-knowledge).
+- [x] Establish the GitHub implementation baseline. The repository records commit `55cb1f8` on `origin/main` with local tag `v0.1.0`, and the FIX-001 branch tracks `origin/fix/research-contract-v1.1`.
+- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures. Runtime adoption and validation remain pending in FIX-002.
 - [ ] FIX-002 — discover-sources v0.2.0 e testes de regressão (antes de extract-knowledge).
 - [ ] Criar e testar extract-knowledge e catalog-knowledge.
 - [ ] Validar A01 segundo DoD e AC-001/002.

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.1.0",
+  "assignment_id": "RES-SYNTHETIC-001",
+  "assignment": {
+    "schema_version": "1.1.0",
+    "assignment_id": "RES-SYNTHETIC-001",
+    "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
+    "languages": [
+      "en",
+      "pt-PT"
+    ],
+    "source_types": [
+      "documentation"
+    ],
+    "research_constraints": []
+  },
+  "effective_preferences": {
+    "source_policy": "official-first",
+    "languages": [
+      "en",
+      "pt-PT"
+    ],
+    "source_types": [
+      "documentation"
+    ],
+    "research_constraints": []
+  },
+  "execution_id": "11111111-1111-4111-8111-111111111111",
+  "agent_id": "A01",
+  "skill_name": "discover-sources",
+  "skill_version": "0.2.0",
+  "started_at": "2026-04-01T10:00:00Z",
+  "completed_at": "2026-04-01T10:10:00Z",
+  "artifact_path": "artifacts/research/assignment-RES-SYNTHETIC-001/11111111-1111-4111-8111-111111111111.json",
+  "sources": [
+    {
+      "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb",
+      "url": "https://example.test/rain",
+      "verified_url": "https://example.test/guides/rain?edition=2&locale=en",
+      "identity_evidence": "The synthetic redirect resolves to the publisher's guide URL.",
+      "content_version": {
+        "kind": "publisher-version",
+        "value": "2.0"
+      },
+      "title": "Synthetic Rainfall Guide",
+      "publisher": "Example Learning Lab",
+      "source_type": "documentation",
+      "authority": "primary",
+      "published_at": "2026-01-03",
+      "last_updated_at": null,
+      "content_effective_at": "2026-02-01",
+      "retrieved_at": "2026-04-01T10:04:00Z",
+      "access_status": "accessible",
+      "relevance": "Describes rainfall measurement units.",
+      "validation_status": "pending_technical_validation"
+    }
+  ],
+  "coverage_gaps": [],
+  "limitations": [
+    "Usage examples were unavailable."
+  ]
+}

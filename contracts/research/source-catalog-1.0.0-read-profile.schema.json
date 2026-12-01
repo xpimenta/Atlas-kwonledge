@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-knowledge.invalid/contracts/research/source-catalog-1.0.0-read-profile.schema.json",
+  "type": "object",
+  "required": [
+    "assignment_id",
+    "agent_id",
+    "skill_name",
+    "schema_version",
+    "execution_timestamp",
+    "sources",
+    "coverage_gaps",
+    "limitations"
+  ],
+  "properties": {
+    "assignment_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "skill_name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "execution_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "title",
+          "url",
+          "publisher",
+          "source_type",
+          "authority",
+          "retrieved_at",
+          "last_updated_at",
+          "access_status",
+          "relevance",
+          "validation_status"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authority": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_updated_at": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access_status": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "relevance": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "validation_status": {
+            "const": "pending_technical_validation"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "coverage_gaps": {
+      "type": "array"
+    },
+    "limitations": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": true
+}

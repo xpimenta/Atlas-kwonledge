@@ -1,27 +1,25 @@
 # Technical debt — A01
 
-Estado: 2026-12-01. Nenhuma correção abaixo foi implementada por este pacote.
+Status as of 2026-12-01. FIX-001 is implemented and tested offline. Runtime validation remains open.
 
 | ID | Problema | Prioridade | Estado | Entrega |
 |---|---|---|---|---|
-| CR-001 | Destino de artefatos indefinido na Skill | Alta | Workaround por atribuição | FIX-001/002 |
-| CR-002 | Ausência de JSON Schema formal | Média | Pendente | FIX-001 |
-| CR-003 / CR-009 | Identidade de fonte instável entre execuções | Média | Pendente | FIX-001 |
-| CR-004 / CR-007 | Datas de publicação, atualização e vigência confundidas | Alta | Melhoria reportada, não verificada integralmente | FIX-001/002 |
+| CR-001 | Destino de artefatos indefinido na Skill | Alta | Workspace-relative path and no-overwrite policy specified. Runtime persistence pending | FIX-001/002 |
+| CR-002 | Ausência de JSON Schema formal | Média | Draft 2020-12 schemas and offline tests implemented | FIX-001 |
+| CR-003 / CR-009 | Identidade de fonte instável entre execuções | Média | Stable identity and version semantics specified and tested. Producer adoption pending | FIX-001/002 |
+| CR-004 / CR-007 | Datas de publicação, atualização e vigência confundidas | Alta | Date meanings and format validation implemented. Runtime evidence pending | FIX-001/002 |
 | CR-005 | Parâmetro pode contrariar official-first | Média | Pendente | FIX-002 |
 | CR-006 | Descoberta concentrada em fontes oficiais | Média | Segunda pesquisa demonstrou diversidade segundo relatório | Regressão FIX-002 |
 | CR-008 | Timestamps individuais imprecisos | Média | Pendente | FIX-002 |
 | CR-010 | Falta de evidência estruturada de ferramentas e tentativas | Baixa | Pendente | FIX-002 |
-| CR-011 | Contrato de saída não preserva contexto da atribuição | Alta | Pendente | FIX-001 |
+| CR-011 | Contrato de saída não preserva contexto da atribuição | Alta | Assignment snapshot and effective defaults implemented. New-session runtime recovery pending | FIX-001/002 |
 | CR-012 | Estado do workflow não explícito | Alta | Pendente | FIX-003 |
 
 ## FIX-001 — Research Contract v1.1.0
-Após baseline v0.1.0, antes da extração.
-- Preservar objetivo, política, idiomas, tipos e restrições da atribuição original; metadados de execução e versão.
-- Definir identidade estável de fonte e distinguir identidade de versão/retrieval.
-- Separar published_at, last_updated_at, content_effective_at e retrieved_at; usar null sem evidência.
-- Definir destino autorizado e JSON Schema formal.
-- Aceitação: schema valida exemplo válido, rejeita campo obrigatório ausente; recuperação em nova sessão comprova objetivo e política; catálogos v1.0.0 permanecem intactos e compatibilidade é documentada sem inventar metadados.
+Implemented after the v0.1.0 GitHub baseline and before extraction. See the [contract, design decisions and compatibility profile](../contracts/research/README.md).
+
+- Contract acceptance verified with synthetic assignments, catalogs and a legacy fixture. The tests cover required context, date and timestamp formats, source identity, content versions, validation status and output path rules.
+- Runtime acceptance remains open. FIX-002 must produce v1.1.0 catalogs, verify persistence and recover the original objective and policy in a fresh session. Historical v1.0.0 artifacts remain intact.
 
 ## FIX-002 — discover-sources v0.2.0
 Após FIX-001, antes da extração.
