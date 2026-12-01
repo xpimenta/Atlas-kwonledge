@@ -14,6 +14,8 @@
     "started_at",
     "completed_at",
     "artifact_path",
+    "attempt_observability",
+    "attempts",
     "sources",
     "coverage_gaps",
     "limitations"
@@ -78,6 +80,19 @@
       "type": "string",
       "pattern": "^artifacts/research/assignment-[A-Za-z0-9][A-Za-z0-9_-]{0,63}/[0-9a-f-]{36}\\.json(?![\\s\\S])"
     },
+    "attempt_observability": {
+      "enum": [
+        "complete",
+        "partial",
+        "unavailable"
+      ]
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attempt"
+      }
+    },
     "sources": {
       "type": "array",
       "items": {
@@ -106,6 +121,79 @@
       "format": "date-time",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
     },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "attempt": {
+      "type": "object",
+      "required": [
+        "attempt_id",
+        "tool",
+        "operation",
+        "started_at",
+        "completed_at",
+        "outcome"
+      ],
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}(?![\\s\\S])"
+        },
+        "tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}(?![\\s\\S])"
+        },
+        "operation": {
+          "enum": [
+            "search",
+            "verify-identity",
+            "retrieve",
+            "other"
+          ]
+        },
+        "started_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "limited"
+          ]
+        },
+        "issue_code": {
+          "enum": [
+            "blocked",
+            "unavailable",
+            "unverified",
+            "sign-in-required",
+            "paywalled",
+            "timeout",
+            "rate-limited",
+            "tool-error",
+            "other"
+          ]
+        },
+        "source_id": {
+          "$ref": "#/$defs/sourceId"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": ["failed", "limited"]
+          }
+        }
+      },
+      "then": {
+        "required": ["issue_code"]
+      }
+    },
     "source": {
       "type": "object",
       "required": [
@@ -128,8 +216,7 @@
       ],
       "properties": {
         "source_id": {
-          "type": "string",
-          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+          "$ref": "#/$defs/sourceId"
         },
         "title": {
           "anyOf": [
@@ -304,7 +391,62 @@
           "$ref": "#/$defs/text"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "access_status": {
+            "const": "accessible"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "retrieved_at": {
+            "$ref": "#/$defs/timestamp"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "retrieved_at": {
+            "type": "null"
+          }
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "attempt_observability": {
+            "const": "unavailable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attempts": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attempt_observability": {
+            "const": "partial"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attempts": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }

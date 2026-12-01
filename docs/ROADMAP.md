@@ -77,7 +77,7 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [ ] Confirmar permissões efetivas do A01 e impedir despesas adicionais.
 - [ ] Revisar ADRs e política de Context Engineering.
 - [x] Establish the GitHub implementation baseline. The repository records commit `55cb1f8` on `origin/main` with local tag `v0.1.0`, and the FIX-001 branch tracks `origin/fix/research-contract-v1.1`.
-- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures. Runtime adoption and validation remain pending in FIX-002.
+- [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is unreleased. Runtime adoption and actual tool evidence verification remain pending in FIX-002.
 - [ ] FIX-002 — discover-sources v0.2.0 e testes de regressão (antes de extract-knowledge).
 - [ ] Criar e testar extract-knowledge e catalog-knowledge.
 - [ ] Validar A01 segundo DoD e AC-001/002.

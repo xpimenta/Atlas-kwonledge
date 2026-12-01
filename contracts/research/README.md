@@ -2,6 +2,8 @@
 
 FIX-001 defines an offline contract for A01 research assignments and source catalogs. A catalog records discovery evidence for later technical validation by A02. Every source enters the catalog with `validation_status: pending_technical_validation`. The current OpenBot skill still follows its v1.0.0 output contract.
 
+CR-013 and CR-014 are implemented and tested offline with synthetic fixtures. Version 1.1.0 is unreleased. Runtime adoption and verification remain pending in FIX-002.
+
 ## Assignment and execution
 
 A [Research Assignment](research-assignment-1.1.0.schema.json) requires `schema_version`, `assignment_id` and `learning_objective`. The identifier is a case-sensitive portable token of up to 64 characters. Its first character must be alphanumeric, with letters, digits, underscores and hyphens allowed thereafter. Include the approved objective and its scope verbatim.
@@ -15,7 +17,7 @@ The [Source Catalog](source-catalog-1.1.0.schema.json) embeds the original assig
 | `source_types` | `[]`, no assignment-specific source type filter |
 | `research_constraints` | `[]`, no additional assignment-specific constraints |
 
-Language requests use hyphenated ASCII language tags such as `en` or `pt-PT`. The schema checks their shape. Source type requests and additional constraints are lists of nonblank strings. Project governance and approved scope always apply. An unsupported or conflicting policy makes an assignment invalid.
+Language requests use hyphenated ASCII language tags such as `en` or `pt-PT`. The schema checks their shape. Source type requests and additional constraints are lists of nonblank strings. The schema accepts only `official-first` as a structured source policy. Free-text `research_constraints` require runtime checks against project governance, the approved scope and the source policy before they are applied.
 
 A producer generates a fresh lowercase UUIDv4 as `execution_id` for each independent run and preserves it when referencing that run. It records `agent_id`, `skill_name`, the skill's numeric `skill_version`, `started_at`, `completed_at`, `coverage_gaps` and `limitations`. Completion records the end of research and precedes serialization. Record access or tool limitations and unverified candidates that lack a verified identity URL in `limitations` or `coverage_gaps`. Identity verification and successful content retrieval are separate observations.
 
@@ -38,7 +40,29 @@ Every source includes the four fields below. Use `null` where evidence is unavai
 | `content_effective_at` | Date the documented content, such as an exam outline or policy, takes effect |
 | `retrieved_at` | Actual successful content retrieval instant within this execution |
 
-An exam effective date belongs in `content_effective_at`. Each publication and revision date needs its own evidence. Failed or unverified retrieval leaves `retrieved_at` null. Execution and retrieval timestamps use RFC 3339 with uppercase `T` and `Z`, an explicit UTC offset or `Z`, and up to six fractional digits. The validator compares instants across offsets. Leap seconds are outside this profile.
+An exam effective date belongs in `content_effective_at`. Each publication and revision date needs its own evidence. An `accessible` source requires a retrieval timestamp within the execution interval. The `blocked`, `unavailable`, `unverified`, `sign-in-required` and `paywalled` statuses require `retrieved_at: null`.
+
+The final source row summarizes the evidence for that resource in the run. When any attempt successfully retrieves the content represented by the row, use `accessible` and the timestamp of that retrieval. Earlier or later failures remain in the attempt history where observed. If no attempt retrieves content, use the most recent conclusive access outcome for the verified resource. Equally timed conflicting outcomes without known ordering, inconclusive tool failures and identity-only observations yield `unverified` when no conclusive outcome can be selected. A successful search or identity check alone does not establish access to content.
+
+Execution, retrieval and attempt timestamps use RFC 3339 with uppercase `T` and `Z`, an explicit UTC offset or `Z`, and up to six fractional digits. The validator compares instants across offsets. Leap seconds are outside this profile.
+
+## Execution attempts
+
+The required `attempts` array records observable tool calls within the execution. Each entry has an execution-scoped `attempt_id`, the actual tool's stable identifier or name in `tool`, an `operation` category (`search`, `verify-identity`, `retrieve` or `other`), `started_at`, `completed_at` and an `outcome` (`succeeded`, `failed` or `limited`). Use a portable tool identifier consisting of letters, digits, underscores, dots or hyphens, beginning with a letter or digit. The contract is independent of the runtime's tool inventory.
+
+Attempt IDs are unique within the execution. Both timestamps must fall inside the inclusive execution interval, and completion must be at or after start. Supply `source_id` only when the attempt can be linked to a source row in this catalog. Failed searches and attempts without an established catalog source omit it. Failed or limited attempts require a controlled `issue_code`. Use `other` when an observed issue has no specific code.
+
+The required `attempt_observability` field states the coverage of the history.
+
+| Value | Meaning |
+|---|---|
+| `complete` | All in-scope tool calls were observable and recorded. An empty array indicates an observed run with zero tool calls. |
+| `partial` | At least one call was recorded and some attempt evidence is missing. |
+| `unavailable` | No valid attempt records could be observed. The array must be empty. |
+
+Report the reason for incomplete observability in `limitations` using a sanitized summary. Include only observed tool identities, timestamps and outcomes. Omit a call that cannot be represented from observed fields and report the gap. Source observations may come from independently available evidence even when call telemetry is missing. The offline validator checks the shape, IDs, references and chronology. Runtime verification must establish that the history reflects real calls and supports the source summary.
+
+Record only the defined attempt fields. Keep credentials, authentication tokens, private URLs, arguments, headers and raw tool responses out of the history and its limitations. The schema uses controlled issue codes and rejects extra attempt fields. Producers must also ensure that identifiers and any free-text catalog evidence are safe to store. The synthetic fixture illustrates the format and supplies no runtime evidence.
 
 ## Persistence
 
@@ -56,7 +80,7 @@ Read `schema_version` before interpreting an artifact. Register both v1.1.0 sche
 
 | Version | Consumer behavior |
 |---|---|
-| `1.1.0` | Validate assignments and catalogs with their respective schemas. Apply semantic checks for snapshot consistency, defaults, paths, execution chronology and source identifiers. |
+| `1.1.0` | Validate assignments and catalogs with their respective schemas. Apply semantic checks for snapshot consistency, defaults, paths, execution and attempt chronology, source identifiers and attempt references. |
 | `1.0.0` | Read catalogs through the [legacy structural profile](source-catalog-1.0.0-read-profile.schema.json), derived from the documented Skill v0.1.0 shape. Keep legacy IDs scoped to their original catalog and preserve original field values and timestamps. |
 | Missing or unrecognized | Report an unsupported version. |
 

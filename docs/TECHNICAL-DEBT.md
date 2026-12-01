@@ -11,14 +11,16 @@ Status as of 2026-12-01. FIX-001 is implemented and tested offline. Runtime vali
 | CR-005 | Parâmetro pode contrariar official-first | Média | Pendente | FIX-002 |
 | CR-006 | Descoberta concentrada em fontes oficiais | Média | Segunda pesquisa demonstrou diversidade segundo relatório | Regressão FIX-002 |
 | CR-008 | Timestamps individuais imprecisos | Média | Pendente | FIX-002 |
-| CR-010 | Falta de evidência estruturada de ferramentas e tentativas | Baixa | Pendente | FIX-002 |
+| CR-010 | Missing structured tool and attempt evidence | Low | Contract defined by CR-014. Runtime collection and verification pending | FIX-001/002 |
 | CR-011 | Contrato de saída não preserva contexto da atribuição | Alta | Assignment snapshot and effective defaults implemented. New-session runtime recovery pending | FIX-001/002 |
 | CR-012 | Estado do workflow não explícito | Alta | Pendente | FIX-003 |
+| CR-013 | Inconsistent source access status and retrieval timestamp | High | Schema rules and mixed-attempt summary policy implemented and tested offline. Producer adoption pending | FIX-001/002 |
+| CR-014 | Missing structured execution attempt history | High | Attempt history, observability states and semantic validation implemented and tested offline. Real telemetry pending | FIX-001/002 |
 
 ## FIX-001 — Research Contract v1.1.0
 Implemented after the v0.1.0 GitHub baseline and before extraction. See the [contract, design decisions and compatibility profile](../contracts/research/README.md).
 
-- Contract acceptance verified with synthetic assignments, catalogs and a legacy fixture. The tests cover required context, date and timestamp formats, source identity, content versions, validation status and output path rules.
+- Contract acceptance verified with synthetic assignments, catalogs and a legacy fixture. Coverage includes access and retrieval consistency (CR-013) and structured attempt history with explicit observability (CR-014). Version 1.1.0 is unreleased.
 - Runtime acceptance remains open. FIX-002 must produce v1.1.0 catalogs, verify persistence and recover the original objective and policy in a fresh session. Historical v1.0.0 artifacts remain intact.
 
 ## FIX-002 — discover-sources v0.2.0

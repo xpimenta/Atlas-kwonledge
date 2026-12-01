@@ -131,3 +131,19 @@ def validate_catalog(catalog, original_assignment=None):
             retrieved = datetime.fromisoformat(source["retrieved_at"].replace("Z", "+00:00"))
             if not started <= retrieved <= completed:
                 raise ValidationError("Retrieval timestamp falls outside the execution interval")
+
+    attempt_ids = set()
+    for attempt in catalog["attempts"]:
+        identifier = attempt["attempt_id"]
+        if identifier in attempt_ids:
+            raise ValidationError(f"Duplicate attempt identifier: {identifier}")
+        attempt_ids.add(identifier)
+
+        attempt_start = datetime.fromisoformat(attempt["started_at"].replace("Z", "+00:00"))
+        attempt_end = datetime.fromisoformat(attempt["completed_at"].replace("Z", "+00:00"))
+        if attempt_end < attempt_start:
+            raise ValidationError(f"Attempt {identifier} completion precedes start")
+        if not started <= attempt_start <= attempt_end <= completed:
+            raise ValidationError(f"Attempt {identifier} falls outside the execution interval")
+        if "source_id" in attempt and attempt["source_id"] not in seen:
+            raise ValidationError(f"Attempt {identifier} references an unknown source")

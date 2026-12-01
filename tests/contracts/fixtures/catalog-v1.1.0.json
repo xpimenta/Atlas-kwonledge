@@ -58,5 +58,36 @@
   "coverage_gaps": [],
   "limitations": [
     "Usage examples were unavailable."
+  ],
+  "attempt_observability": "complete",
+  "attempts": [
+    {
+      "attempt_id": "search-1",
+      "tool": "synthetic.search",
+      "operation": "search",
+      "started_at": "2026-04-01T10:00:00Z",
+      "completed_at": "2026-04-01T10:01:00Z",
+      "outcome": "failed",
+      "issue_code": "timeout"
+    },
+    {
+      "attempt_id": "retrieve-1",
+      "tool": "synthetic.fetch",
+      "operation": "retrieve",
+      "started_at": "2026-04-01T10:02:00Z",
+      "completed_at": "2026-04-01T10:03:00Z",
+      "outcome": "limited",
+      "issue_code": "blocked",
+      "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb"
+    },
+    {
+      "attempt_id": "retrieve-2",
+      "tool": "synthetic.fetch",
+      "operation": "retrieve",
+      "started_at": "2026-04-01T10:03:00Z",
+      "completed_at": "2026-04-01T10:04:00Z",
+      "outcome": "succeeded",
+      "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb"
+    }
   ]
 }

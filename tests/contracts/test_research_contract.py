@@ -57,9 +57,96 @@ class ResearchContractTests(unittest.TestCase):
             validate_catalog(self.catalog)
 
     def test_conflicting_policy_invalid(self):
-        self.assignment["source_policy"] = "complementary-first"
-        with self.assertRaises(ValidationError):
-            validate_assignment(self.assignment)
+        for policy in ("complementary-first", ["official-first", "complementary-first"]):
+            with self.subTest(policy=policy):
+                self.assignment["source_policy"] = policy
+                with self.assertRaisesRegex(ValidationError, "'official-first' was expected"):
+                    validate_assignment(self.assignment)
+                for field in ("assignment", "effective_preferences"):
+                    with self.subTest(field=field):
+                        catalog = copy.deepcopy(self.catalog)
+                        catalog[field]["source_policy"] = policy
+                        with self.assertRaisesRegex(ValidationError, "'official-first' was expected"):
+                            validate_catalog(catalog)
+
+    def test_access_status_requires_matching_retrieval_timestamp(self):
+        retrieved = self.source["retrieved_at"]
+        self.catalog.update(attempt_observability="unavailable", attempts=[])
+        for status in ("accessible", "blocked", "unavailable", "unverified",
+                       "sign-in-required", "paywalled"):
+            for timestamp in (retrieved, None):
+                with self.subTest(status=status, timestamp=timestamp):
+                    self.source.update(access_status=status, retrieved_at=timestamp)
+                    if (status == "accessible") == (timestamp is not None):
+                        validate_catalog(self.catalog)
+                    else:
+                        with self.assertRaises(ValidationError) as failure:
+                            validate_catalog(self.catalog)
+                        self.assertEqual(list(failure.exception.path), ["sources", 0, "retrieved_at"])
+
+    def test_attempt_observability(self):
+        attempts = self.catalog["attempts"]
+        for status, history, valid in (
+            ("complete", [], True),
+            ("partial", attempts[:1], True),
+            ("partial", [], False),
+            ("unavailable", [], True),
+            ("unavailable", attempts, False),
+        ):
+            with self.subTest(status=status, attempt_count=len(history)):
+                self.catalog.update(attempt_observability=status, attempts=history)
+                if valid:
+                    validate_catalog(self.catalog)
+                else:
+                    with self.assertRaises(ValidationError):
+                        validate_catalog(self.catalog)
+        for field in ("attempt_observability", "attempts"):
+            with self.subTest(field=field), self.assertRaises(ValidationError):
+                catalog = fixture("catalog-v1.1.0.json")
+                del catalog[field]
+                validate_catalog(catalog)
+
+    def test_attempt_identifiers_are_unique_even_with_different_details(self):
+        attempt = self.catalog["attempts"][0]
+        self.catalog["attempts"].append(dict(attempt, tool="another.tool"))
+        with self.assertRaisesRegex(ValidationError, "Duplicate attempt identifier"):
+            validate_catalog(self.catalog)
+
+    def test_attempt_times_use_instants_and_inclusive_execution_bounds(self):
+        attempt = self.catalog["attempts"][0]
+        attempt.update(started_at="2026-04-01T11:00:00+01:00",
+                       completed_at="2026-04-01T09:10:00-01:00")
+        validate_catalog(self.catalog)
+        for start, end, message in (
+            ("09:59:59", "10:01:00", "outside the execution interval"),
+            ("10:00:00", "10:10:01", "outside the execution interval"),
+            ("10:02:00", "10:01:00", "completion precedes start"),
+        ):
+            with self.subTest(start=start, end=end), self.assertRaisesRegex(ValidationError, message):
+                attempt.update(started_at=f"2026-04-01T{start}Z",
+                               completed_at=f"2026-04-01T{end}Z")
+                validate_catalog(self.catalog)
+
+    def test_attempt_source_reference_must_resolve_when_present(self):
+        self.catalog["attempts"][0]["source_id"] = "sha256:" + "0" * 64
+        with self.assertRaisesRegex(ValidationError, "references an unknown source"):
+            validate_catalog(self.catalog)
+
+    def test_attempt_schema_rejects_raw_details_and_invalid_fields(self):
+        for field, value in (
+            ("raw_response", {"body": "opaque"}),
+            ("issue_code", "See https://private.example/path"),
+            ("tool", "https://private.example/tool"),
+            ("started_at", "2026-04-01T10:00:00"),
+            ("source_id", None),
+        ):
+            with self.subTest(field=field), self.assertRaises(ValidationError):
+                catalog = copy.deepcopy(self.catalog)
+                catalog["attempts"][0][field] = value
+                validate_catalog(catalog)
+        del self.catalog["attempts"][0]["issue_code"]
+        with self.assertRaisesRegex(ValidationError, "'issue_code' is a required property"):
+            validate_catalog(self.catalog)
 
     def test_invalid_calendar_dates(self):
         for field in ("published_at", "last_updated_at", "content_effective_at"):
