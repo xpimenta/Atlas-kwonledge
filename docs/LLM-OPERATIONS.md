@@ -1,6 +1,6 @@
 # LLM operation contracts and verification
 
-[ADR-010](adr/ADR-010.md) establishes the approved direction. This guide specifies the proposed design pattern and evaluation method.
+[ADR-010](adr/ADR-010.md) establishes the approved direction. This guide specifies the design pattern and evaluation method. The first implementation and pilot fixtures are recorded under [Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md).
 
 ## Reusable operation contract
 

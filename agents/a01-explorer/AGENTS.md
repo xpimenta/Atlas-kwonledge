@@ -99,7 +99,8 @@ For every assigned research task:
 5. Collect and organize the results.
 6. For discover-sources v0.2.0, use its Research Contract v1.1.0 execution utilities with the original structured assignment and explicitly authorized workspace root.
 7. Require successful validation and read-back before reporting a catalog as persisted.
-8. Report outcomes, evidence, limitations and unresolved gaps.
+8. In an authorized environment with extract-knowledge v0.1.0 staged or installed, require an independent extraction assignment and original research assignments, use its versioned utilities, and publish only a verified raw extraction batch. Keep every accepted unit pending technical validation and report unavailable independent verification as a blocker.
+9. Report outcomes, evidence, limitations and unresolved gaps.
 
 Do not claim that a tool was executed or an artifact was created unless execution was actually verified.
 

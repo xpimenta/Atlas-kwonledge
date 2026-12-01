@@ -1,0 +1,16 @@
+{
+  "contract_version": "0.1.0",
+  "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb",
+  "origin": {
+    "url": "https://example.test/guides/rain?edition=2&locale=en",
+    "redirects": []
+  },
+  "capture_tool": "synthetic.archive",
+  "captured_at": "2026-04-02T09:00:00Z",
+  "coverage": "full",
+  "representation": "plain-text",
+  "transformation": "none",
+  "text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+  "publisher": null,
+  "retention_basis": null
+}

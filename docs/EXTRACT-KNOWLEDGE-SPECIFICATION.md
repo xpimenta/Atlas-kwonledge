@@ -1,10 +1,12 @@
 # Action 046.1 — extract-knowledge functional and technical specification
 
-**Status** · Operator-approved architectural direction. Implementation details and acceptance plan proposed.
+**Status** · OD-001–OD-006 approved in Action 047. Source implementation v0.1.0 and offline checks are recorded separately from native and empirical acceptance.
 
 **Baseline** · Atlas Knowledge v0.2.0, `f91ee362e8000371df267c0cbe042b73ca7b5dfd`
 
 **Reviewed specification** · `3419b72ffad20f0e838567bf9ad37190908f2b48`
+
+**Approved implementation baseline** · `ceaf95db458ae9d379748c912a5813403cd2abc7`
 
 **Engineering guidance** · openbot-engineering v0.4.0
 
@@ -20,7 +22,7 @@
 | Released implementation | Research Contract v1.1.0 and FIX-002 | Discovery establishes source identity and records access and discovery observations. The v0.2.0 producer verifies its catalog against an independent assignment and persists it with read-back. FIX-002 acceptance covers AC-001. |
 | Architectural proposals | ADR-001–009, CTX-001–008 and FIX-003 | Follow versioned definitions, native packaging and artifact-based recovery. Workflow-level state and full restart recovery remain open. |
 | Operator-approved direction | [ADR-010](adr/ADR-010.md), KD-001–006 | Apply deterministic-first acquisition and independently verified semantic extraction within existing role boundaries. |
-| Proposed implementation | Sections 2–9 | Approve contract details, tooling, limits and tests before implementation. |
+| Approved implementation profile | Action 047 and OD-001–OD-006 | The [Extraction Contract](../contracts/extraction/README.md) defines implemented fields, limits and binding rules. |
 
 [Requirements](REQUIREMENTS.md) · [Constitution](CONSTITUTION.md) · [Agent contracts](AGENTS.md) · [A01 instructions](../agents/a01-explorer/AGENTS.md) · [Decision log](DECISIONS.md) · [ADR index](adr/README.md) · [Acceptance](ACCEPTANCE.md) · [Roadmap](ROADMAP.md) · [Technical debt](TECHNICAL-DEBT.md)
 
@@ -54,14 +56,14 @@ Prefer units small enough to review, cite, compare and supersede independently. 
 
 Record source-level limitations (access, excerpt coverage, license, representation fidelity), unit-level ambiguity and assignment-level coverage gaps separately. Candidate conflicts require attributable competing statements. Absence of a statement or differences in edition and scope are grounds for recording uncertainty, with explicit context for A02.
 
-## 4. Input contract proposal
+## 4. Input contract
 
 | Required input | Rule |
 |---|---|
-| `contract_version`, `assignment_id` | Separate extraction contract version and case-sensitive portable extraction assignment identifier. Proposed initial version `0.1.0`. |
+| `contract_version`, `assignment_id` | Separate extraction contract version and case-sensitive portable extraction assignment identifier. Initial version `0.1.0`. |
 | `learning_objective`, `scope` | Preserve the approved objective and authorize a bounded extraction scope. Check selected catalogs against independent discovery assignments and the approved objective. Any cross-objective reuse requires explicit authority. |
 | `sources[]` | Nonempty explicit selection. Each entry supplies catalog path, catalog exact-byte SHA-256, discovery execution ID and source ID. The trusted caller supplies the corresponding original discovery assignment or a trusted reference to it. |
-| `policy` | Specify version mode, evidence retention and allowed acquisition methods, plus finite bounds on sources, bytes and attempts, a duration target and any authorized spend. Defaults shown in examples require approval before use. |
+| `policy` | Specify version mode, evidence retention and allowed acquisition methods, plus finite bounds on sources, bytes and attempts, a duration target and any authorized spend. Action 047 approved the initial defaults. |
 | Runtime authorization | The trusted caller supplies the authorized workspace root, approved retrieval capabilities and any explicit authorized evidence references. Credentials and absolute personal paths stay out of artifacts. |
 
 Optional selectors narrow a row to authorized sections or editions. An evidence reference identifies an authorized immutable local record, expected digest, source attribution and observed scope. Validate assignment and catalog before any acquisition. For v1.1.0, reuse the offline schema registry and semantic validator, comparing with the independent original assignment and checking v0.2.0 publication invariants for the released producer. Check selected rows, digest and execution ID. Keep catalog bytes intact. v1.0.0 catalogs remain readable through the historical profile for inspection. For first-scope extraction, rediscover those sources into a fresh v1.1.0 catalog before selecting them. Missing or unsupported versions fail closed.
@@ -70,14 +72,14 @@ Optional selectors narrow a row to authorized sections or editions. An evidence 
 
 1. Re-fetch the selected verified URL using authorized retrieval, or recover an authorized evidence record whose integrity, source, scope and acquisition provenance can be verified. Treat discovery access status as historical. Review current permissions and verify redirects against the approved resource and scope before following them. If identity equivalence cannot be established, record the mismatch and request fresh discovery instead of silently assigning a new URL to the old identity.
 2. Record current access, coverage and representation. For an exact response/entity byte sequence available to the acquisition tool, hash that sequence before decoding or reserialization. A tool-returned text excerpt or normalized view has its own representation digest and explicit transformation or tool provenance. Its digest cannot substitute for the original-byte `content_version`. An observed publisher version and observed byte digest may coexist. Document which byte layer was captured and preserve any verified publisher version independently.
-3. Default proposal `current-observed` extracts the authorized version actually observed. Compare discovery version and current evidence as `match`, `changed` or `unknown`. Compare like-for-like digests over equivalent byte layers, or verified publisher versions of the same kind. A verified difference in comparable bytes takes precedence over an unchanged release label. Without comparable bytes, a matching release label establishes label equality only and leaves exact byte equality unknown. Changed evidence triggers a version notice and retains the original catalog and historical units. `pinned` requires explicit kind and value per selected source and access to a matching authorized representation with known coverage. If a pinned hash cannot be independently verified or the input is a different edition, record a mismatch or unverifiable pin and emit no units for that source.
+3. Default mode `current-observed` extracts the authorized version actually observed. Compare discovery version and current evidence as `match`, `changed` or `unknown`. Compare like-for-like digests over equivalent byte layers, or verified publisher versions of the same kind. A verified difference in comparable bytes takes precedence over an unchanged release label. Without comparable bytes, a matching release label establishes label equality only and leaves exact byte equality unknown. Changed evidence triggers a version notice and retains the original catalog and historical units. `pinned` requires explicit kind and value per selected source and access to a matching authorized representation with known coverage. If a pinned hash cannot be independently verified or the input is a different edition, record a mismatch or unverifiable pin and emit no units for that source.
 4. For unavailable, blocked or authentication-required content, record the actual disposition and retry only transient errors within approved limits. A permissible archived observation can support extraction with its original acquisition time, current recovery time and historical status made explicit. Verify authorized evidence integrity and its capture provenance before use. For paywalls, login prompts or unavailable tooling, stop that source and request authorized evidence or operator intervention only if needed. No credentials in the assignment. A permitted partial representation can support units within its observed coverage, with gaps recorded. Never fill gaps from memory.
 
-## 5. Output contract proposal
+## 5. Output contract
 
-One immutable UTF-8 JSON batch per logical attempt at `artifacts/extraction/assignment-{assignment_id}/{execution_id}.json`. Keep discovery artifacts in their existing namespace. Required fields:
+One immutable UTF-8 JSON batch per logical attempt at `artifacts/extraction/assignment-{assignment_id}/{execution_id}.json`. Keep discovery artifacts in their existing namespace. Required artifact groups are summarized below. The versioned schema defines their exact layout.
 
-| Group | Proposed fields and invariants |
+| Group | Fields and invariants |
 |---|---|
 | Assignment and run | Independent assignment snapshot, effective policy, contract version, A01 and skill version, extraction profile version (prompt and representation rules), fresh UUIDv4 per independent attempt, timestamps in UTC, artifact path, optional prior execution reference for continuation. |
 | Source dispositions | Exactly one disposition for every selected row, linked to any accepted observation. Record inspected coverage, version comparison, controlled issue codes and limitations. First scope accepts at most one observation per selection in a batch. |
@@ -91,102 +93,13 @@ Execution status and persistence status are independent. A safe, validated `fail
 
 - **Source identity** is Research Contract `source_id`, derived from the verified URL. The tuple of catalog digest, discovery execution ID and source ID pins the discovery occurrence.
 - **Content version** uses the Research Contract typed evidence kinds `publisher-version` and `sha256`. Bind the exact observed representation separately with a representation kind/profile and byte digest. A missing version records unknown evidence. A representation digest can prove equality of those observed bytes only. Publishers can revise bytes without changing a release label.
-- **Extracted knowledge identity** uses the batch occurrence `(execution_id, unit_id)` and a proposed exact duplicate key. Compute the key from a versioned deterministic encoding of source ID, observed version evidence, representation profile and digest, sorted unique evidence locators, unit kind, language, text and structured qualifiers. Exclude run identifiers, timestamps and evidence storage paths. Use UTF-8, Unicode NFC for unit text and keys, sorted object keys, stable arrays by field semantics and no non-finite numbers. Freeze serialization and add reference vectors before implementation. Dedupe equal tuples within a batch. Verify the tuple when comparing equal digests and surface a collision when unequal. Cross-batch exact duplicates can share keys while retaining occurrence provenance. Rephrasing and changed content produce separate keys. Semantic equivalence and supersession belong to cataloging and review.
+- **Extracted knowledge identity** uses the batch occurrence `(execution_id, unit_id)` and an exact duplicate key. Compute the key from a versioned deterministic encoding of source ID, observed version evidence, representation profile and digest, sorted unique evidence locators, unit kind, language, text and structured qualifiers. Exclude run identifiers, timestamps and evidence storage paths. Use UTF-8, Unicode NFC for unit text and keys, sorted object keys, stable arrays by field semantics and no non-finite numbers. Use the versioned encoding and checked reference vectors. Dedupe equal tuples within a batch. Verify the tuple when comparing equal digests and surface a collision when unequal. Cross-batch exact duplicates can share keys while retaining occurrence provenance. Rephrasing and changed content produce separate keys. Semantic equivalence and supersession belong to cataloging and review.
 - Every unit resolves through its evidence to one observed representation, selected source and verified catalog occurrence. Reject dangling references, version or digest mismatches, unusable locators, and units carrying technically validated states. Use section anchors and documented text spans for the initial text profile, with offsets measured as zero-based Unicode code points and end exclusive in the digest-bound text. For a table, use a stable section and row/column coordinates where the representation supports them. Future profiles can use page and time ranges. Never synthesize offsets, quotations, links or timestamps.
 - For durable verification, require either authorization to retain a minimal, attributable evidence record or a permitted durable evidence reference that a reviewer can resolve to the observed representation. A public URL and digest alone allow a verification attempt; they cannot recover the earlier version after drift. If evidence cannot be retained or durably reaccessed within policy, record a gap and withhold the affected unit. A permitted evidence excerpt binds its own digest and range to the recorded capture and locator; it only proves that captured span. Missing native attempt telemetry is compatible with independent authorized capture evidence, with limitations.
 
-### Illustrative JSON
+### Complete validated examples
 
-Synthetic examples use the repository rainfall fixture for source selection. The trusted invocation also supplies its independently stored discovery assignment and approved workspace. The output shows selected fields and omits the repeated assignment and policy, attempt metadata and other empty lists for readability. Unit key stands for the proposed digest once its encoding is frozen.
-
-```json
-{
-  "contract_version": "0.1.0",
-  "assignment_id": "EXT-RAIN-001",
-  "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
-  "scope": "Rainfall measurement units",
-  "sources": [
-    {
-      "catalog_path": "artifacts/research/assignment-RES-SYNTHETIC-001/11111111-1111-4111-8111-111111111111.json",
-      "catalog_sha256": "19344b9b95653e7aa9cc7d64c68b8a584550ae67be2d309db68c18259c075393",
-      "discovery_execution_id": "11111111-1111-4111-8111-111111111111",
-      "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb"
-    }
-  ],
-  "policy": {
-    "version_mode": "current-observed",
-    "evidence_retention": "minimal-permitted-excerpt",
-    "allowed_acquisition_methods": ["public-fetch", "authorized-evidence"],
-    "max_sources": 3,
-    "max_bytes_total": 250000,
-    "max_attempts_total": 4,
-    "target_duration_seconds": 120,
-    "allow_additional_spend": false
-  }
-}
-```
-
-```json
-{
-  "contract_version": "0.1.0",
-  "assignment_id": "EXT-RAIN-001",
-  "execution_id": "22222222-2222-4222-8222-222222222222",
-  "agent_id": "A01",
-  "skill_name": "extract-knowledge",
-  "skill_version": "0.1.0",
-  "extraction_profile_version": "0.1.0",
-  "started_at": "2026-04-02T10:00:00Z",
-  "completed_at": "2026-04-02T10:00:12Z",
-  "artifact_path": "artifacts/extraction/assignment-EXT-RAIN-001/22222222-2222-4222-8222-222222222222.json",
-  "outcome": "complete",
-  "source_dispositions": [
-    {
-      "source_selection_index": 0,
-      "status": "retrieved",
-      "version_comparison": "unknown",
-      "observation_id": "obs-1",
-      "coverage": "Complete for the assigned synthetic section"
-    }
-  ],
-  "observations": [
-    {
-      "observation_id": "obs-1",
-      "method": "public-fetch",
-      "origin": "https://example.test/guides/rain?edition=2&locale=en",
-      "observed_at": "2026-04-02T10:00:04Z",
-      "representation_profile": "tool-text-v1",
-      "representation_provenance": "Synthetic tool returned the section as UTF-8 text",
-      "representation_sha256": "03dc3f97c01f2fa3972ec6e070a6e9e64bbcf0c24c034219c9122be0d36c88f8",
-      "content_version": null
-    }
-  ],
-  "evidence": [
-    {
-      "evidence_id": "ev-1",
-      "observation_id": "obs-1",
-      "locator": {"profile": "text-span-v1", "start": 0, "end": 42},
-      "excerpt": "Rainfall depth is measured in millimeters.",
-      "excerpt_sha256": "03dc3f97c01f2fa3972ec6e070a6e9e64bbcf0c24c034219c9122be0d36c88f8",
-      "retention_basis": "Synthetic fixture content authorized for retention"
-    }
-  ],
-  "units": [
-    {
-      "unit_id": "unit-1",
-      "unit_key": "sha256:<illustrative-unit-digest>",
-      "kind": "claim",
-      "language": "en",
-      "text": "The guide expresses rainfall depth in millimeters.",
-      "qualifiers": [],
-      "evidence_ids": ["ev-1"],
-      "extracted_at": "2026-04-02T10:00:09Z",
-      "validation_status": "pending_technical_validation"
-    }
-  ]
-}
-```
-
-Here the discovery row reports a publisher version. The extraction tool provides a text representation with no comparable publisher release or exact content byte evidence, so the version comparison remains unknown. The synthetic observed representation consists of the single quoted line.
+The synthetic rainfall example uses the released [catalog fixture](../tests/contracts/fixtures/catalog-v1.1.0.json) and its [independent research assignment](../tests/contracts/fixtures/assignment.json). The [extraction assignment](../tests/extraction/fixtures/assignment.json) binds the catalog and the [authorized historical text capture](../tests/extraction/fixtures/authorized-capture.json) by exact digest. The [operation fixtures](../tests/extraction/fixtures/operations.json) include full bounded requests and responses. The [complete batch](../tests/extraction/fixtures/batch.json) and [golden vectors](../tests/extraction/fixtures/golden-vectors.json) are checked offline. The discovery row reports a publisher version. The historical textual observation has no comparable publisher or original-byte evidence, so the comparison remains unknown.
 
 ## 6. Hybrid execution and recovery
 
@@ -215,7 +128,7 @@ Derive output from validated identifiers under an authorized, isolated workspace
 
 ### Bounded semantic operation profiles
 
-All initial IDs and versions below are proposals. Apply the [standard operation contract](LLM-OPERATIONS.md#reusable-operation-contract), including versioned prompts, observable configuration, failure dispositions and evaluation fixtures.
+The initial operation profiles below are approved at v0.1.0. Apply the [standard operation contract](LLM-OPERATIONS.md#reusable-operation-contract), including versioned prompts, observable configuration, failure dispositions and evaluation fixtures.
 
 | Operation | Input | Output and authority | Gate |
 |---|---|---|---|
@@ -227,16 +140,16 @@ Each operation is confined to its supplied evidence and listed decisions. Models
 
 Withhold rejected candidates and preserve sanitized candidate identifiers/digests, reason codes, evidence references, verdicts and dispositions within retention policy. Record a gap for unresolved eligible or unassessed content. Continue only independent chunks whose authorization and evidence integrity remain intact. Missing critical verdicts or exhaustion yield `partial` with independently accepted units, or `failed` without them. Trusted input or artifact integrity failure blocks publication. Treat `no_units` as a fully assessed scope with no eligible units and no unresolved gap.
 
-### Proposed execution limits
+### Approved execution limits
 
-| Limit | Proposed value and enforcement boundary |
+| Limit | Approved value and enforcement boundary |
 |---|---|
 | Selected sources | 3 per execution, checked before acquisition. |
 | Acquired content | 250,000 bytes total. Account for observed bytes at the exposed layer through controlled acquisition. Reject oversized responses before model processing. Upstream transfers need a verified native cap or a controlled streaming path before claiming a transfer bound. |
 | Acquisition attempts | 4 total, including retries, across the execution. Count at the dispatch boundary and do not claim hidden native attempts. Use a controlled route or block when the budget cannot be enforced. |
 | Duration | 120-second target. Record observed duration. Claim hard deadlines only for supported timeouts with verified interruption semantics. |
 | Emitted units and evidence | 30 units per execution, up to 3 spans per unit, each up to 2,000 UTF-8 bytes, with up to 60,000 bytes of distinct retained excerpt text total. Limit each evidence view sent to a model call to 24,000 UTF-8 bytes including context. Check bounds before dispatch and persistence. Preserve necessary context or withhold and record a gap. Rights may require less retention. |
-| Model retries | One retry per logical operation, including verifier operations, and at most 4 retries total per execution. Persist counters before dispatch and count revised candidates and repeated verdict attempts against the run retry budget. Each revision needs a fresh verdict. Approve bounded chunking and initial-call budgets before implementation. |
+| Model retries | One retry per logical operation, including verifier operations, and at most 4 retries total per execution. Persist counters before dispatch and count revised candidates and repeated verdict attempts against the run retry budget. Each revision needs a fresh verdict. Reserve verification capacity before generation. The defaults are 16 initial and 20 total semantic calls. Configuration details are in the Extraction Contract. |
 | Artifact | 512 KiB per serialized batch. Measure before publication, preserving outcome and coverage diagnostics. Omitted units create a gap. |
 | Expenditure | No additional authorized expenditure. Only use preauthorized configurations and stop if incremental spend cannot be ruled out. |
 
@@ -250,7 +163,7 @@ Withhold rejected candidates and preserve sanitized candidate identifiers/digest
 
 ## 8. Proposed AC-002 acceptance plan
 
-All scenarios below are proposed and unexecuted. Use deterministic synthetic fixtures first, then an installed Atlas Lab smoke test with authorized content. Retain sanitized inputs, case identifiers, expected and actual outcomes, artifact digests, validator/read-back results and limitations. Assess 100% traceability across emitted fixture units and inspect substantive support independently. A batch that merely validates structurally or reports no eligible units cannot establish successful extraction on its own.
+The [Action 047 acceptance record](EXTRACT-KNOWLEDGE-ACCEPTANCE.md) records the software checks completed against these scenarios. Atlas Lab smoke tests and acceptance with authorized content remain scheduled for a separate stage. Retain sanitized inputs, case identifiers, expected and actual outcomes, artifact digests, validator/read-back results and limitations. Assess 100% traceability across emitted fixture units and inspect substantive support independently. A batch that merely validates structurally or reports no eligible units cannot establish successful extraction on its own.
 
 | Case | Scenario and observable pass condition | AC-002 contribution |
 |---|---|---|
@@ -279,15 +192,26 @@ AC-002 should be closed only after the positive, negative, integrity and recover
 
 ## 9. Alternatives and approval decisions
 
-| Decision | Approved direction | Remaining operator decision |
+| Decision | Approved direction | Staging or follow-on verification |
 |---|---|---|
 | KD-001 | Separate extraction from cataloging. | Confirm handoff artifact access and scope of the later catalog contract. |
-| KD-002 | Default to current-observed, with optional verifiable pinning. | Approve eligible pin types, historical evidence and capture profiles. |
-| KD-003 | Retain minimal permitted evidence and durable references. | Approve retention and rights policy, authorized evidence views and reviewer access. |
-| KD-004 | Use six reviewable typed units and exact deterministic duplicate keys. | Approve granularity edge cases, locator profile, canonical encoding and reference vectors. |
-| KD-005 | Start with public text/HTML and explicitly authorized text evidence. | Approve retrieval tools, representation coverage, effective permissions and deployment isolation. |
+| KD-002 | Default to current-observed, with optional verifiable pinning. | Verify the approved byte-layer and publisher-pin profiles in Atlas Lab. |
+| KD-003 | Retain minimal permitted evidence and durable references. | Verify the effective rights grants and reviewer access for the staging evidence. |
+| KD-004 | Use six reviewable typed units and exact deterministic duplicate keys. | Review extraction granularity and qualifier fidelity in the empirical pilot. |
+| KD-005 | Start with public text/HTML and explicitly authorized text evidence. | Verify retrieval tool behavior, representation coverage, effective permissions and deployment isolation. |
 | KD-006 | Secure persistence and fresh-session recovery per execution. | Confirm target filesystem prerequisites and recovery acceptance. Scope workflow recovery separately under FIX-003. |
 
-Approve effective limit values and enforcement boundaries, model/provider configuration and independent verifier availability or review route, evaluation datasets and acceptance thresholds, and staging scope. Keep expenses within existing authorization. If no eligible verifier is available, critical extraction remains blocked.
+## 10. Approved implementation decisions
 
-**Recommended implementation after approval** · One A01 skill with an independent extraction assignment and versioned batch contract, v1.1.0 catalog validation, bounded public text acquisition and authorized text evidence recovery, six unit kinds, within-batch exact duplicate control, potential conflict reporting and secure publication. Test synthetic inputs offline and verify the installed package in staging. Defer authenticated acquisition, PDFs and media, broad monitoring, cross-run semantic consolidation, automated inter-agent transfer and workflow orchestration. Production deployment, new expenses and external publication remain operator decisions.
+| ID | Decision approved in Action 047 |
+|---|---|
+| OD-001 | Acquire authorized public text and HTML or explicitly authorized textual evidence. Identify tool-returned text as the representation actually supplied. |
+| OD-002 | Retain minimal permitted evidence or durable authorized references. Assess byte integrity, exact location and semantic support as separate properties. |
+| OD-003 | Use deterministic SHA-256 identities, versioned canonical UTF-8 encoding, NFC for eligible identity fields and zero-based, end-exclusive Unicode code-point offsets into captured text. |
+| OD-004 | Enforce bounded execution at observable application boundaries and distinguish verified native controls and advisory targets. |
+| OD-005 | Require independent semantic verification for every accepted extraction candidate. Bind the verdict and authorized route to the exact candidate revision. |
+| OD-006 | Separate deterministic tests from empirical semantic evaluation. Apply the approved pilot thresholds and report denominators, blocked cases and coverage. |
+
+KD-001–KD-006 and DR-001–DR-004 remain in force. Staging confirms target permissions, capture and verification routes, granted scopes and recovery. Critical extraction stays blocked when the eligible verifier is unavailable.
+
+Production deployment, new expenses and external publication remain operator decisions.

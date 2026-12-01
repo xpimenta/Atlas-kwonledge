@@ -1,0 +1,32 @@
+{
+  "profile": "atlas-extraction-identity-v1",
+  "canonical": {
+    "domain": "golden",
+    "fields": {
+      "z": [
+        "Café",
+        "🧪",
+        {
+          "b": null,
+          "a": true
+        }
+      ],
+      "é": "NFC"
+    },
+    "utf8_hex": "5b2261746c61732d65787472616374696f6e2d6964656e746974792d7631222c22676f6c64656e222c7b227a223a5b22436166c3a9222c22f09fa7aa222c7b2261223a747275652c2262223a6e756c6c7d5d2c22c3a9223a224e4643227d5d",
+    "sha256": "dc49137e05d00590a011e132f0d2c4f78b15d7d6fa6da648595bb55105e13448"
+  },
+  "locator": {
+    "text": "A\r\nCafé 🧪\nZ",
+    "locator": {
+      "profile": "unicode-code-point-v1",
+      "start": 6,
+      "end": 10
+    },
+    "literal": "é 🧪",
+    "representation_sha256": "93fee988d623e2aeb36989846de2e7ed0d7c9b2a356bb5b5ff06fe313040a40d",
+    "excerpt_sha256": "7c1f0dc7f8cf469c72c5a619d8d16550dafa4918ba8b75c11a571681fa8e084c",
+    "evidence_id": "71f54b6ed48d14a732a6bac24ea2d731bd3fc457d9c915b78a1461d0b7790041",
+    "unit_occurrence": "7d5944a228fab22d0ccb4dfe767a56b89f9af8361f30656365a3571c947e3510"
+  }
+}

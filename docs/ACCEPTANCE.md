@@ -6,6 +6,10 @@ Todos os critérios abaixo estão aprovados como baseline funcional. Estado inic
 
 O [registro de aceitação do FIX-002](FIX-002-RELEASE-ACCEPTANCE.md) documenta a conclusão no escopo de descoberta do A01 (AC-001), com evidência de runtime fornecida pelo operador e reportada pelos agentes, sem auditoria independente. AC-002, o DoD integral de A01 e a validação técnica pelo A02 seguem pendentes.
 
+## Implementação de AC-002
+
+A Action 047 registra os testes offline do contrato e do pacote extract-knowledge v0.1.0. O critério AC-002 aguarda Atlas Lab, execução funcional AI-901 e adjudicação independente. [Registo da Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
+
 ## Critérios por agente
 | ID | Agente | Critério de aceitação |
 |---|---|---|
@@ -105,7 +109,7 @@ ID do teste | versão do agente | data | cenário/entrada | esperado | observado
 
 ## Planejamento de aceitação futura
 
-Este planejamento complementa a baseline aprovada. Todos os cenários abaixo aguardam execução.
+Este planejamento complementa a baseline aprovada. Os cenários de aceitação em runtime abaixo aguardam execução.
 
 | Cenário | Evidência esperada |
 |---|---|

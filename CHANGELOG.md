@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Implement extract-knowledge v0.1.0 and Extraction Contract v0.1.0 for A01.
+- Bind selected Research Contract v1.1.0 occurrences to observed representations, durable evidence, exact candidate revisions and independent verification.
+- Add bounded extraction, conflict comparison, immutable publication, per-execution recovery and a reproducible staging source bundle.
+- Add deterministic offline coverage, golden vectors, 36 annotated semantic pilot cases and an independent adjudication harness. Native execution and the semantic pilot remain pending. [Action 047 acceptance record](docs/EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
+
 ## v0.2.0 — 2026-12-01
 
 - Release discover-sources v0.2.0 (FIX-002) with scoped acceptance.

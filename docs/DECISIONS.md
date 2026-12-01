@@ -39,6 +39,10 @@ Estado: aprovado pelo utilizador durante as sete clarificações; consolidação
 | CL-007.6 | Indicadores e metas aprovados | Metas iniciais experimentais, não resultados |
 | CL-007.7 | AC, E2E e DoD aprovados | Ver ACCEPTANCE.md |
 
+## Action 047
+
+OD-001–OD-006 estão aprovadas na baseline `ceaf95db458ae9d379748c912a5813403cd2abc7`. KD-001–KD-006 e DR-001–DR-004 seguem em vigor. [Decisões de implementação](EXTRACT-KNOWLEDGE-SPECIFICATION.md#10-approved-implementation-decisions)
+
 ## Decisões em aberto
 - F02: identificação exata do OpenBot, versão, ambiente de execução, modelos/provedores, orçamento mensal, capacidades nativas e lacunas, limites concretos de execução e canais de notificações.
 - F03 em diante: contratos técnicos, formatos de dados, armazenamento, mecanismos de integração, critérios operacionais detalhados e corpus vigente da AI-901.

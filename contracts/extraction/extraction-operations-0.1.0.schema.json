@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-knowledge.local/contracts/extraction/extraction-operations-0.1.0.schema.json",
+  "$defs": {
+    "extract-content-input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "extract-content"
+          ]
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "scope": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/scope"
+        },
+        "view": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/view"
+        },
+        "allowed_kinds": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "claim",
+              "concept",
+              "definition",
+              "relationship",
+              "procedure",
+              "example"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "max_candidates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "max_spans": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "operation",
+        "version",
+        "scope",
+        "view",
+        "allowed_kinds",
+        "max_candidates",
+        "max_spans"
+      ]
+    },
+    "extract-content-output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relevance": {
+          "enum": [
+            "relevant",
+            "irrelevant",
+            "uncertain"
+          ]
+        },
+        "coverage": {
+          "enum": [
+            "assessed",
+            "partial",
+            "unassessed"
+          ]
+        },
+        "issue": {
+          "anyOf": [
+            {
+              "enum": [
+                "policy-unresolved",
+                "unassessed-content"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/candidate"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "relevance",
+        "coverage",
+        "issue",
+        "candidates"
+      ]
+    },
+    "verify-extraction-fidelity-input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "verify-extraction-fidelity"
+          ]
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "scope": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/scope"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/candidate"
+        },
+        "view": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/view"
+        },
+        "criteria": {
+          "enum": [
+            "source-fidelity-v1"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "version",
+        "scope",
+        "revision",
+        "candidate",
+        "view",
+        "criteria"
+      ]
+    },
+    "verify-extraction-fidelity-output": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/verdict"
+    },
+    "flag-potential-conflicts-input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "flag-potential-conflicts"
+          ]
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "scope": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/scope"
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "unit_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "candidate": {
+                "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/candidate"
+              },
+              "view": {
+                "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/view"
+              }
+            },
+            "required": [
+              "unit_id",
+              "candidate",
+              "view"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 120
+        }
+      },
+      "required": [
+        "operation",
+        "version",
+        "scope",
+        "units"
+      ]
+    },
+    "flag-potential-conflicts-output": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/conflictOutput"
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-knowledge.local/contracts/extraction/extraction-assignment-0.1.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "assignment_id": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/assignmentId"
+    },
+    "learning_objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "minItems": 0,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/selection"
+      },
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version_mode": {
+          "enum": [
+            "current-observed",
+            "pinned"
+          ]
+        },
+        "evidence_retention": {
+          "enum": [
+            "minimal-permitted-excerpt",
+            "durable-reference-only"
+          ]
+        },
+        "allowed_acquisition_methods": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "public-fetch",
+              "authorized-evidence"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "allowed_unit_kinds": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "claim",
+              "concept",
+              "definition",
+              "relationship",
+              "procedure",
+              "example"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "limits": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/limits"
+        }
+      },
+      "required": [
+        "version_mode",
+        "evidence_retention",
+        "allowed_acquisition_methods",
+        "allowed_unit_kinds",
+        "limits"
+      ]
+    },
+    "continuation": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/continuation"
+    }
+  },
+  "required": [
+    "contract_version",
+    "assignment_id",
+    "learning_objective",
+    "scope",
+    "constraints",
+    "sources",
+    "policy"
+  ]
+}

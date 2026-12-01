@@ -1,0 +1,748 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-knowledge.local/contracts/extraction/extraction-batch-0.1.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "agent_id": {
+      "enum": [
+        "A01"
+      ]
+    },
+    "skill_name": {
+      "enum": [
+        "extract-knowledge"
+      ]
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "extraction_profile_version": {
+      "const": "0.1.0"
+    },
+    "assignment": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-assignment-0.1.0.schema.json"
+    },
+    "context": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/context"
+    },
+    "completed_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 27,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "format": "date-time"
+    },
+    "elapsed_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8640000000000
+    },
+    "outcome": {
+      "enum": [
+        "complete",
+        "partial",
+        "no_units",
+        "failed"
+      ]
+    },
+    "source_dispositions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "selection": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "assessed",
+              "incomplete",
+              "unavailable"
+            ]
+          },
+          "version_comparison": {
+            "enum": [
+              "match",
+              "changed",
+              "unknown"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "access-blocked",
+                "authentication-required",
+                "unavailable",
+                "transient",
+                "identity-mismatch",
+                "invalid-capture",
+                "source-restricted",
+                "generator-unavailable",
+                "pin-mismatch",
+                "pin-unverifiable",
+                "version-changed",
+                "exact-version-unknown",
+                "partial-representation",
+                "unknown-transformation",
+                "no-durable-evidence",
+                "acquisition-limit",
+                "observed-byte-limit",
+                "semantic-limit",
+                "evidence-view-limit",
+                "retained-evidence-limit",
+                "unit-limit",
+                "invalid-response",
+                "unassessed-content",
+                "unsupported",
+                "insufficient",
+                "verifier-unavailable",
+                "conflict-coverage-incomplete",
+                "conflict-review-pending",
+                "artifact-limit",
+                "interrupted",
+                "native-telemetry-unavailable",
+                "duration-target-exceeded",
+                "policy-unresolved",
+                "not-attempted"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 25,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "selection",
+          "observation_id",
+          "status",
+          "version_comparison",
+          "issues"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/observation"
+      },
+      "minItems": 0,
+      "maxItems": 12
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/evidence"
+      },
+      "minItems": 0,
+      "maxItems": 360
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "unit_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "extracted_at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 27,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+            "format": "date-time"
+          },
+          "validation_status": {
+            "enum": [
+              "pending_technical_validation"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "claim",
+              "concept",
+              "definition",
+              "relationship",
+              "procedure",
+              "example"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "qualifiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "condition",
+                    "exception",
+                    "modality",
+                    "quantity",
+                    "version",
+                    "attribution"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "kind",
+                "text"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "evidence_handles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "unit_id",
+          "unit_key",
+          "revision",
+          "extracted_at",
+          "validation_status",
+          "kind",
+          "language",
+          "text",
+          "qualifiers",
+          "evidence_handles",
+          "uncertainty"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 120
+    },
+    "candidate_revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "observation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "context_sha256": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "generator_attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 144
+          },
+          "evidence_handles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "attempt": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 144
+                  },
+                  "verdict": {
+                    "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/verdict"
+                  }
+                },
+                "required": [
+                  "attempt",
+                  "verdict"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disposition": {
+            "enum": [
+              "accepted",
+              "duplicate",
+              "withheld"
+            ]
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "enum": [
+                  "access-blocked",
+                  "authentication-required",
+                  "unavailable",
+                  "transient",
+                  "identity-mismatch",
+                  "invalid-capture",
+                  "source-restricted",
+                  "generator-unavailable",
+                  "pin-mismatch",
+                  "pin-unverifiable",
+                  "version-changed",
+                  "exact-version-unknown",
+                  "partial-representation",
+                  "unknown-transformation",
+                  "no-durable-evidence",
+                  "acquisition-limit",
+                  "observed-byte-limit",
+                  "semantic-limit",
+                  "evidence-view-limit",
+                  "retained-evidence-limit",
+                  "unit-limit",
+                  "invalid-response",
+                  "unassessed-content",
+                  "unsupported",
+                  "insufficient",
+                  "verifier-unavailable",
+                  "conflict-coverage-incomplete",
+                  "conflict-review-pending",
+                  "artifact-limit",
+                  "interrupted",
+                  "native-telemetry-unavailable",
+                  "duration-target-exceeded",
+                  "policy-unresolved",
+                  "not-attempted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "observation_id",
+          "context_sha256",
+          "generator_attempt",
+          "evidence_handles",
+          "verification",
+          "disposition",
+          "issue"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 120
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "enum": [
+            "not-applicable",
+            "full",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 144
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 144
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compared_unit_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minItems": 0,
+          "maxItems": 120,
+          "uniqueItems": true
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "unit_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "affected_conditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "minItems": 1,
+                "maxItems": 8,
+                "uniqueItems": true
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "review": {
+                "enum": [
+                  "corroborated",
+                  "pending"
+                ]
+              }
+            },
+            "required": [
+              "unit_ids",
+              "affected_conditions",
+              "rationale",
+              "review"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "coverage",
+        "attempt",
+        "review_attempt",
+        "compared_unit_ids",
+        "flags"
+      ]
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "selection": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "enum": [
+              "access-blocked",
+              "authentication-required",
+              "unavailable",
+              "transient",
+              "identity-mismatch",
+              "invalid-capture",
+              "source-restricted",
+              "generator-unavailable",
+              "pin-mismatch",
+              "pin-unverifiable",
+              "version-changed",
+              "exact-version-unknown",
+              "partial-representation",
+              "unknown-transformation",
+              "no-durable-evidence",
+              "acquisition-limit",
+              "observed-byte-limit",
+              "semantic-limit",
+              "evidence-view-limit",
+              "retained-evidence-limit",
+              "unit-limit",
+              "invalid-response",
+              "unassessed-content",
+              "unsupported",
+              "insufficient",
+              "verifier-unavailable",
+              "conflict-coverage-incomplete",
+              "conflict-review-pending",
+              "artifact-limit",
+              "interrupted",
+              "native-telemetry-unavailable",
+              "duration-target-exceeded",
+              "policy-unresolved",
+              "not-attempted"
+            ]
+          }
+        },
+        "required": [
+          "selection",
+          "code"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 400,
+      "uniqueItems": true
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "selection": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "enum": [
+              "access-blocked",
+              "authentication-required",
+              "unavailable",
+              "transient",
+              "identity-mismatch",
+              "invalid-capture",
+              "source-restricted",
+              "generator-unavailable",
+              "pin-mismatch",
+              "pin-unverifiable",
+              "version-changed",
+              "exact-version-unknown",
+              "partial-representation",
+              "unknown-transformation",
+              "no-durable-evidence",
+              "acquisition-limit",
+              "observed-byte-limit",
+              "semantic-limit",
+              "evidence-view-limit",
+              "retained-evidence-limit",
+              "unit-limit",
+              "invalid-response",
+              "unassessed-content",
+              "unsupported",
+              "insufficient",
+              "verifier-unavailable",
+              "conflict-coverage-incomplete",
+              "conflict-review-pending",
+              "artifact-limit",
+              "interrupted",
+              "native-telemetry-unavailable",
+              "duration-target-exceeded",
+              "policy-unresolved",
+              "not-attempted"
+            ]
+          }
+        },
+        "required": [
+          "selection",
+          "code"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 400,
+      "uniqueItems": true
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/attempt"
+      },
+      "minItems": 0,
+      "maxItems": 144
+    },
+    "attempt_observability": {
+      "enum": [
+        "complete",
+        "partial",
+        "unavailable"
+      ]
+    },
+    "accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "observed_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "retained_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 240000
+        },
+        "acquisition_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "initial_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "total_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "semantic_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 96
+        }
+      },
+      "required": [
+        "observed_bytes",
+        "retained_bytes",
+        "acquisition_attempts",
+        "initial_calls",
+        "total_retries",
+        "semantic_calls"
+      ]
+    }
+  },
+  "required": [
+    "contract_version",
+    "agent_id",
+    "skill_name",
+    "skill_version",
+    "extraction_profile_version",
+    "assignment",
+    "context",
+    "completed_at",
+    "elapsed_ms",
+    "outcome",
+    "source_dispositions",
+    "observations",
+    "evidence",
+    "units",
+    "candidate_revisions",
+    "comparison",
+    "coverage_gaps",
+    "limitations",
+    "attempts",
+    "attempt_observability",
+    "accounting"
+  ]
+}

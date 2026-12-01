@@ -1,0 +1,65 @@
+# Extraction Contract 0.1.0
+
+A trusted A01 host supplies an independent extraction assignment, an authorized workspace root, the original research assignments keyed by catalog path, and approved adapters. Research Contract v1.1.0 catalogs must pass the released A01 publication profile. Catalogs remain byte-for-byte unchanged. Objective matching is exact. The extraction policy preserves the official-first discovery baseline and accepts only explicitly selected occurrences.
+
+| Schema | Entities |
+|---|---|
+| [Assignment](extraction-assignment-0.1.0.schema.json) | Objective, scope and constraints, catalog occurrences, optional per-source version pin or authorized evidence reference, execution policy, limits and optional continuation. |
+| [Shared types](extraction-types-0.1.0.schema.json) | Input bindings, execution context, route descriptions, captured observations, byte layers, version evidence, Unicode locators, evidence records, candidates, verdicts and attempts. |
+| [Batch](extraction-batch-0.1.0.schema.json) | Producer and profile, input snapshot, source dispositions, observations, evidence, raw units, revision decisions, potential conflicts, limits, outcomes and observability. |
+| [Operations](extraction-operations-0.1.0.schema.json) | Separate input and output definitions for all three versioned semantic operations. |
+
+Schemas use an offline Draft 2020-12 registry. Domain validators also check the catalog binding, chronology, route eligibility, byte layers, verdict revision and evidence membership, and recompute outcome and accounting. Public excerpt-only recovery relies on the original span check witnessed by the trusted execution and the sealed payload. Authorized file evidence is re-read and matched to the record and exact span at publication and recovery. An untrusted standalone batch cannot authenticate its own execution or verifier.
+
+## Encoding and identities
+
+Identity encoding starts with a JSON array containing `atlas-extraction-identity-v1`, a domain string and the fields for that domain. Emit compact JSON using UTF-8, direct Unicode, ordinary JSON escaping, lexicographically sorted Unicode object keys and no trailing newline. The identity profile uses integers, booleans, null, strings, arrays and objects. Apply NFC to eligible identity fields and keys. Reject a collision between normalized object keys. Document bytes, original captures and exact candidate revision inputs preserve their original Unicode spelling. The batch serialization uses sorted compact JSON and no trailing newline.
+
+- **Catalog occurrence** uses the exact catalog byte SHA-256, Research Contract execution UUIDv4 and source ID. The original research assignment binds independently by compact JSON digest.
+- **Observation** hashes canonical structural fields excluding its identifier, including inspected origin, representation digest, time and version evidence. **Evidence handle** hashes the observation ID and immutable locator.
+- **Locator** uses the `unicode-code-point-v1` profile. The start is zero-based and the end is exclusive. Slice the original captured Unicode string without newline conversion or normalization. The excerpt has its own UTF-8 byte digest. This establishes literal identity and location within that capture. Semantic support requires independent review.
+- **Candidate revision** hashes exact candidate text and structured fields, the observation ID and the view digest. A change to text, qualifiers, handles, order or observation view changes the revision. The verdict echoes the trusted revision and the journal binds its dispatch to the same revision and context.
+- **Unit occurrence** hashes the execution ID and revision. The **exact unit key** uses source ID, observed byte and publisher version evidence, representation and transformation, representation digest, sorted unique locators, kind, lowercased language tag, NFC text and sorted NFC qualifiers. Exclude uncertainty, run-local observations, timestamps and storage paths. Equal keys are compared by preimage within a batch. All released units use `pending_technical_validation`.
+
+## Authorization and adapters
+
+`PublicRoute` is the integration interface for a trusted read-only, metered adapter. The host approves selected public URLs, retention rights and zero incremental expenditure independently. The adapter checks the initial destination and each proposed redirect before dispatch, verifies public resolved and connected peers, denies authentication and access bypass, and supplies one authorized text/HTML capture or a controlled failure per call. The final normalized URL must match the selected source. URL checks in the utility are an additional gate. Native tools that expose a normalized text view or literal excerpt use the corresponding representation profile. Search result snippets and prior summaries are ineligible adapter inputs. A CSS/browser rendering claim requires its own evidence. The supplied HTML helper projects text, decodes entities and suppresses script, style, head, template and noscript content without executing it.
+
+Supply original HTTP entity or response bytes and their layer only if the adapter actually exposes them. The program hashes these bytes and separately hashes the exact representation sent for review. A verified publisher label and byte digest can coexist. Discovery SHA-256 comparison requires independent evidence for an equivalent layer. The released Research Contract row carries at most one version evidence type. A match on publisher label leaves exact byte equality unknown. A verifiable pin uses either a named byte layer and digest or a verified publisher release and authority. Unknown coverage blocks a pin. Partial authorized coverage is explicit and limits the scope of any result.
+
+An authorized local capture uses the shared `capture` definition. The separate assignment binds its immutable file path and exact-byte digest. The file records verified origin, capture tool, original observation time, supported textual profile and coverage. The utility records current recovery time and stores the evidence reference. A historical text capture establishes its representation and any independently attested publisher version. It supplies no raw HTTP byte digest. Approved public excerpts retain only referenced spans under the independently configured rights basis. A durable reference suppresses excerpt retention. Candidates without either permitted retention form are withheld.
+
+`SemanticRoute` is a host-registered callback that receives a versioned prompt, serialized contract input and response byte cap. Its capability is a separate context with no tools or inherited conversation and with authorized no-additional-spend routing. Only V3 with a distinct model identity or V4 human adjudication is eligible for critical decisions. The trusted host verifies actual model identity, context separation and human independence. V1 and V2 routes can be described and are ineligible. Test doubles are usable only in explicit test mode, which stays visible in the batch. Runtime capability evidence is a staging requirement.
+
+## Operation authority
+
+| Operation | Input | Decision, gate and failure |
+|---|---|---|
+| `extract-content@0.1.0` | Objective, scope, constraints, original bounded text view with context, local handles, kinds and current caps. | Relevance, coverage, candidates, qualifiers and uncertainty. Deterministic limits and handle membership precede any verification. Ambiguous or conflicting constraints yield explicit unresolved policy and no affected candidates. |
+| `verify-extraction-fidelity@0.1.0` | Exact candidate, cited view with surrounding context, trusted revision and fidelity criteria. | `supported`, `unsupported` or `insufficient`. Supported requires all handles, the `faithful` reason and a bound independent attempt. The original supported verdict and concise justification remain inspectable. Invalid or unavailable responses can be retried within budget. Valid adverse verdicts are recorded and the candidate is withheld. |
+| `flag-potential-conflicts@0.1.0` | A view-bounded group of accepted units, their qualifiers, origin, version and original context. | Distinct unit pairs, conditions, rationale and comparison coverage. An independent blind comparison corroborates pair and conditions. Uncorroborated flags remain pending, with explicit limitations. A02 owns technical resolution. |
+
+Responses have no authority over tool invocation, acquisition destinations, policy, output paths, timestamps or producer identity. The independent verification request contains no generator rationale or confidence. Retained diagnostics include controlled issue codes, input/response digests, attempt order and UTC application timestamps. Private reasoning and full semantic responses are excluded.
+
+## Limits and accounting
+
+Defaults are explicit in the assignment fixture and available as `DEFAULT_LIMITS`. Schema ranges are the configurable application ceiling. The supplied skill profile uses these defaults:
+
+| Application boundary | Default and precise measurement |
+|---|---|
+| Sources | 3 verified selections before any acquisition. |
+| Observed content | 250,000 UTF-8 representation bytes plus any separately captured original-layer bytes. An admitted capture is charged once even when a pin fails. Over-limit or rejected captures are withheld. The adapter receives the remaining budget and must bound its dispatch independently. File recovery reads a bounded JSON envelope to allow UTF-8 escaping. |
+| Acquisition | 4 intercepted attempts. At most one extra public attempt for an observed transient failure. The claim covers dispatched adapter calls. |
+| Units and evidence | 30 accepted units, 3 handles each, up to 2,000 UTF-8 bytes per literal span. 60,000 retained quote bytes count once per retained handle. References to preauthorized captures contribute no copied quote bytes. |
+| Views and model responses | 24,000 UTF-8 original view bytes per call, including surrounding context and repeated views. The dispatcher preselects up to 12 handles per window and permits up to 3 candidates per generator call. Schemas limit individual fields and arrays, the run limits retained candidate revisions to 120, and each response envelope accepts at most 65,536 bytes before JSON parsing. |
+| Semantic calls | 16 initial calls, 1 retry per logical operation, 4 retries total and 20 calls overall. Calls count even for malformed results or unavailable responses. Verification slots are reserved before generation. A retry in one verification cannot consume a reserved initial call for a later candidate. |
+| Artifact | 524,288 exact serialized UTF-8 bytes. Omitted units create a gap and their unneeded excerpts are removed. A minimum diagnostic batch that exceeds the cap is rejected before publication. |
+| Duration and expenditure | 120-second advisory target measured with a monotonic clock. Hosts must authorize zero incremental expenditure before dispatch. |
+
+Every intercepted attempt is journaled before dispatch. Successful observed byte charges are recorded with their results before any later call. Application boundaries cover records and callbacks controlled by the process. A native transport cap, timeout, hidden retry limit or billing claim requires evidence from that native route. An adapter can attach observed native call identifiers, tools and UTC times in a separate trusted envelope. The artifact records complete captured attempt metadata only when every intercepted attempt has a valid native trace, partial when application records exist with incomplete native traces, and unavailable when no dispatch was recorded. Native trace support does not establish that hidden attempts were observable.
+
+## Publication and recovery
+
+The program generates UUIDv4 and UTC timestamps and derives `artifacts/extraction/assignment-{assignment_id}/{execution_id}.json`. Private `runtime/extraction/` journals hold the immutable input binding, dispatch and result records, and one provisional copy of the exact permitted batch with its intended digest. Publication uses descriptor-relative no-follow traversal, filesystem and ownership checks, case-alias rejection, a cooperative lock, sync, atomic no-replace and read-back. Recovery uses independent assignments and current exact-byte catalog checks, then reconciles the intended payload, journal attempts and expected destination. An already matching artifact is preserved. Any collision preserves the existing bytes. An interrupted attempt without a sealed payload is closed as a `failed` batch without replaying dispatches. A verified partial or failed run can be linked from a new assignment with the same goal and authorized outstanding catalog occurrences.
+
+Outcome is `complete` or `no_units` when the assigned scope was assessed without unresolved gaps, and `partial` or `failed` when gaps remain. Whether units exist distinguishes each pair. A verified published artifact can represent any of the four outcomes.

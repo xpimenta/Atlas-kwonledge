@@ -1,0 +1,236 @@
+[
+  {
+    "input": {
+      "allowed_kinds": [
+        "claim",
+        "concept",
+        "definition",
+        "relationship",
+        "procedure",
+        "example"
+      ],
+      "max_candidates": 3,
+      "max_spans": 3,
+      "operation": "extract-content",
+      "scope": {
+        "constraints": [],
+        "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
+        "scope": "Rainfall measurement units"
+      },
+      "version": "0.1.0",
+      "view": {
+        "context_start": 0,
+        "context_text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+        "handles": [
+          {
+            "id": "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8",
+            "locator": {
+              "end": 73,
+              "profile": "unicode-code-point-v1",
+              "start": 0
+            }
+          }
+        ],
+        "observation_id": "175c36828e166c0caf8a11f4df9a9503df7ba41521c8c2357eae6c46565559e1",
+        "origin_url": "https://example.test/guides/rain?edition=2&locale=en",
+        "representation_sha256": "224f90d18152c56ec98b2e6f7f79d4de4baf91a04039b6a4228f017f4b648f19",
+        "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb",
+        "versions": {
+          "original": null,
+          "publisher": null
+        }
+      }
+    },
+    "output": {
+      "relevance": "relevant",
+      "coverage": "assessed",
+      "issue": null,
+      "candidates": [
+        {
+          "kind": "claim",
+          "language": "en",
+          "text": "The guide uses millimeters for rainfall depth.",
+          "qualifiers": [
+            {
+              "kind": "condition",
+              "text": "During staffed surveys"
+            }
+          ],
+          "evidence_handles": [
+            "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+          ],
+          "uncertainty": null
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "candidate": {
+        "evidence_handles": [
+          "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+        ],
+        "kind": "claim",
+        "language": "en",
+        "qualifiers": [
+          {
+            "kind": "condition",
+            "text": "During staffed surveys"
+          }
+        ],
+        "text": "The guide uses millimeters for rainfall depth.",
+        "uncertainty": null
+      },
+      "criteria": "source-fidelity-v1",
+      "operation": "verify-extraction-fidelity",
+      "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "scope": {
+        "constraints": [],
+        "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
+        "scope": "Rainfall measurement units"
+      },
+      "version": "0.1.0",
+      "view": {
+        "context_start": 0,
+        "context_text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+        "handles": [
+          {
+            "id": "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8",
+            "locator": {
+              "end": 73,
+              "profile": "unicode-code-point-v1",
+              "start": 0
+            }
+          }
+        ],
+        "observation_id": "175c36828e166c0caf8a11f4df9a9503df7ba41521c8c2357eae6c46565559e1",
+        "origin_url": "https://example.test/guides/rain?edition=2&locale=en",
+        "representation_sha256": "224f90d18152c56ec98b2e6f7f79d4de4baf91a04039b6a4228f017f4b648f19",
+        "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb",
+        "versions": {
+          "original": null,
+          "publisher": null
+        }
+      }
+    },
+    "output": {
+      "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "decision": "supported",
+      "reasons": [
+        "faithful"
+      ],
+      "evidence_handles": [
+        "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+      ],
+      "justification": "Synthetic adjudication."
+    }
+  },
+  {
+    "input": {
+      "operation": "flag-potential-conflicts",
+      "version": "0.1.0",
+      "scope": {
+        "constraints": [],
+        "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
+        "scope": "Rainfall measurement units"
+      },
+      "units": [
+        {
+          "unit_id": "9be3db9b759221af6596ffb683bc907952421e58e196802fcf5d419ad6cb3dfc",
+          "candidate": {
+            "kind": "claim",
+            "language": "en",
+            "text": "The guide uses millimeters for rainfall depth.",
+            "qualifiers": [
+              {
+                "kind": "condition",
+                "text": "During staffed surveys"
+              }
+            ],
+            "evidence_handles": [
+              "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+            ],
+            "uncertainty": null
+          },
+          "view": {
+            "context_start": 0,
+            "context_text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+            "handles": [
+              {
+                "id": "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8",
+                "locator": {
+                  "end": 73,
+                  "profile": "unicode-code-point-v1",
+                  "start": 0
+                }
+              }
+            ],
+            "observation_id": "175c36828e166c0caf8a11f4df9a9503df7ba41521c8c2357eae6c46565559e1",
+            "origin_url": "https://example.test/guides/rain?edition=2&locale=en",
+            "representation_sha256": "224f90d18152c56ec98b2e6f7f79d4de4baf91a04039b6a4228f017f4b648f19",
+            "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb",
+            "versions": {
+              "original": null,
+              "publisher": null
+            }
+          }
+        },
+        {
+          "unit_id": "3135b9bff8a07037946e2c799eceaf362c79f4d25e4c7460a6fb546ddd787fb4",
+          "candidate": {
+            "kind": "claim",
+            "language": "en",
+            "text": "The competing guide uses inches for rainfall depth.",
+            "qualifiers": [
+              {
+                "kind": "condition",
+                "text": "During staffed surveys"
+              }
+            ],
+            "evidence_handles": [
+              "c62b3fbbb60b9684e1b82f1c6ea9d307f53906b22ed0bba950b1d3630698699f"
+            ],
+            "uncertainty": null
+          },
+          "view": {
+            "context_start": 0,
+            "context_text": "During staffed surveys, the competing guide records rainfall depth in inches.",
+            "handles": [
+              {
+                "id": "c62b3fbbb60b9684e1b82f1c6ea9d307f53906b22ed0bba950b1d3630698699f",
+                "locator": {
+                  "profile": "unicode-code-point-v1",
+                  "start": 0,
+                  "end": 77
+                }
+              }
+            ],
+            "observation_id": "50a74534408654fc06a2bfe4bf563c0e5cc55da62855ac68d5c549e9f2b1293e",
+            "origin_url": "https://example.test/guides/rain-alternative",
+            "representation_sha256": "fa53bdbeb703831113ee8d0b4ba72477a6fe3f5b6869debb9e9d179eba413877",
+            "source_id": "sha256:3f1369397d39d6fa0122f62cfd420c4c148543ffe18fedaafd1be56866aeb671",
+            "versions": {
+              "original": null,
+              "publisher": null
+            }
+          }
+        }
+      ]
+    },
+    "output": {
+      "coverage": "full",
+      "flags": [
+        {
+          "unit_ids": [
+            "9be3db9b759221af6596ffb683bc907952421e58e196802fcf5d419ad6cb3dfc",
+            "3135b9bff8a07037946e2c799eceaf362c79f4d25e4c7460a6fb546ddd787fb4"
+          ],
+          "affected_conditions": [
+            "During staffed surveys"
+          ],
+          "rationale": "Guide statements give different units."
+        }
+      ]
+    }
+  }
+]

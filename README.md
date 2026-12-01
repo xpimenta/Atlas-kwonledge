@@ -4,6 +4,8 @@ Sistema multiagente de aprendizagem adaptativa. Primeiro caso de uso: preparaç�
 
 A release Atlas Knowledge v0.2.0 inclui discover-sources v0.2.0 e Research Contract v1.1.0, com implementação e aceitação no escopo do FIX-002 concluídas. O runtime observado foi OpenBot 0.81.3. As permissões reportadas e as limitações da release constam do [registo de aceitação](docs/FIX-002-RELEASE-ACCEPTANCE.md). O manifesto versionado do A01 preserva o estado anterior à promoção.
 
+extract-knowledge v0.1.0 está disponível no código-fonte para staging. A aceitação de AC-002 aguarda validação no OpenBot e avaliação semântica independente. [Registo da Action 047](docs/EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
+
 ## Documentação
 - [Roadmap](docs/ROADMAP.md)
 - [Constitution](docs/CONSTITUTION.md)

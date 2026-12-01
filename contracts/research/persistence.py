@@ -58,6 +58,11 @@ def _verify_chain(workspace_root, parents, expected):
 
 
 def _verify_artifact(parent, filename, staged, encoded, original_assignment):
+    _verify_bytes(parent, filename, staged, encoded)
+    validate_for_publication(json.loads(encoded), original_assignment)
+
+
+def _verify_bytes(parent, filename, staged, encoded):
     fd = os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
     with os.fdopen(fd, "rb") as saved:
         info = os.fstat(saved.fileno())
@@ -65,16 +70,25 @@ def _verify_artifact(parent, filename, staged, encoded, original_assignment):
             raise OSError("Read-back did not open the published file")
         data = saved.read(len(encoded) + 1)
     if data != encoded:
-        raise OSError("Read-back bytes differ from the validated catalog")
-    validate_for_publication(json.loads(data), original_assignment)
+        raise OSError("Read-back bytes differ from the validated payload")
 
 
 def persist_catalog(workspace_root, catalog, original_assignment):
-    import fcntl
-
     validate_for_publication(catalog, original_assignment)
     encoded = (json.dumps(catalog, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
-    *parents, filename = catalog["artifact_path"].split("/")
+    path = catalog["artifact_path"]
+    return publish_bytes(workspace_root, path, encoded, lambda parent, name, info:
+                         _verify_artifact(parent, name, info, encoded, original_assignment))
+
+
+def publish_bytes(workspace_root, path, encoded, verify=None):
+    """Atomically publish validated bytes at a caller-derived workspace path."""
+    import fcntl
+
+    parts = path.split("/")
+    if any(part in ("", ".", "..") or "\\" in part for part in parts):
+        raise ValueError("Invalid relative publication path")
+    *parents, filename = parts
     if (
         not {"O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK"} <= set(dir(os))
         or not {os.open, os.mkdir, os.link, os.unlink} <= os.supports_dir_fd
@@ -120,7 +134,10 @@ def persist_catalog(workspace_root, catalog, original_assignment):
                     _verify_chain(workspace_root, parents, chain)
                     os.link(temporary, filename, src_dir_fd=fd, dst_dir_fd=fd, follow_symlinks=False)
                     published = True
-                    _verify_artifact(fd, filename, info, encoded, original_assignment)
+                    if verify is None:
+                        _verify_bytes(fd, filename, info, encoded)
+                    else:
+                        verify(fd, filename, info)
             finally:
                 os.unlink(temporary, dir_fd=fd)
                 os.fsync(fd)
@@ -131,4 +148,4 @@ def persist_catalog(workspace_root, catalog, original_assignment):
                     "Publication could not be verified; destination may exist. Inspect it before retrying"
                 ) from error
             raise
-        return catalog["artifact_path"]
+        return path
