@@ -42,6 +42,8 @@ Todos podem reportar eventos a A00. Solicitar atividade não transfere autoridad
 
 A01 usa a comunicação nativa para pedir revisão a A02 com a atribuição, o escopo e a referência à versão exata do artefacto. A02 regista a decisão sobre fidelidade e correção técnica e publica apenas unidades aprovadas. A06 mantém a independência funcional da avaliação, a custódia das notas e a separação dos gabaritos em relação ao tutor. Aplicar os controlos de risco e de acesso da [ADR-012](adr/ADR-012.md) e da [ADR-011](adr/ADR-011.md).
 
+A Action 066 implementa o primeiro percurso de A02 em código-fonte. A02 regista uma decisão imutável por candidato com o skill `validate-knowledge`. A publicação da base validada e a construção do currículo permanecem marcos próprios. [Contrato de revisão](../contracts/review/README.md)
+
 ## Eventos funcionais
 | Evento | Produtor | Consumidor principal |
 |---|---|---|

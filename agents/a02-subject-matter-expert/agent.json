@@ -1,0 +1,24 @@
+{
+  "manifest_schema_version": "0.1.0",
+  "id": "A02",
+  "name": "Atlas Subject Matter Expert",
+  "role": "Subject Matter Expert",
+  "version": "0.1.0",
+  "project": "atlas-knowledge",
+  "foundation_version": "1.0",
+  "runtime": {
+    "platform": "OpenBot"
+  },
+  "instructions": "AGENTS.md",
+  "skills": [
+    {
+      "name": "validate-knowledge",
+      "version": "0.1.0",
+      "review_contract_version": "0.1.0",
+      "raw_extraction_contract_version": "0.2.0",
+      "deployment_status": "source_ready_pending_atlas_lab",
+      "path": "skills/validate-knowledge"
+    }
+  ],
+  "additional_spend_authorized": false
+}

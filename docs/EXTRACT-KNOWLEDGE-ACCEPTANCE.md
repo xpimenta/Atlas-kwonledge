@@ -16,6 +16,14 @@ O procedimento revisto deve vincular execução real, configuração observável
 
 Oito regressões do perfil 0.2.0 cobrem o fluxo da CLI em processos separados, seleção de fonte, citações inexistentes ou ambíguas, offsets Unicode, adulteração, replay concorrente, revisões, lacunas e contradições. A regressão completa inclui 82 testes de extração e avaliação e 47 do Research Contract. O pacote de staging 0.2.0 reproduziu o manifesto e passou `prepare`, `publish` e `verify` com captura sintética. Os pacotes canónico e de staging 0.1.0 coincidiram byte a byte com os produzidos pela baseline publicada `e364a43`. Estes resultados estabelecem os controlos de software exercitados. A execução nativa e a avaliação semântica continuam pendentes.
 
+### Action 066 · Revisão unitária de A02
+
+O perfil `validate-knowledge` v0.1.0 verifica a atribuição, o bruto, a revisão e a evidência antes da avaliação nativa. Oito regressões offline exercitam as quatro disposições, a separação dos juízos, o bloqueio por falta de evidência ou verificação adicional, a passagem pela CLI, a deteção de adulteração, a preservação do bruto, a recuperação e a repetição concorrente. Usam propostas sintéticas de revisão. A execução no alvo, a qualidade semântica, a publicação e o currículo continuam pendentes. Os limiares aprovados continuam aplicáveis. [Contrato e exemplo](../contracts/review/README.md) · [Regressões](../tests/review/test_knowledge.py)
+
+### Action 067.A · Cobertura do candidato completo
+
+A Action 067 reproduziu uma aprovação offline em que a revisão ignorava uma limitação contraditória e uma incerteza sobre a unidade da precipitação. A Action 067.A tornou obrigatórios os pareceres de fidelidade e correção técnica por campo estruturado, com referências à evidência. As duas novas regressões incluem o bloqueio do caso contraditório e a aprovação de um caso coerente e sustentado. Os testes usam propostas sintéticas e verificam a cobertura, os vínculos à evidência e as regras de decisão. A qualidade dos juízos nativos continua por verificar. [Contrato e exemplo](../contracts/review/README.md) · [Regressões](../tests/review/test_knowledge.py)
+
 ## Action 047 · Registo histórico de extract-knowledge v0.1.0
 
 **Estado** · Implementado e testado offline. AC-002 segue aberto para aceitação nativa e empírica.

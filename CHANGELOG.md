@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Require evidence-bound fidelity and technical assessments of each structured qualifier, limitation, stated uncertainty and apparent contradiction in Action 067.A. Block approval when any required assessment is missing, unsupported or insufficient. [Review contract](contracts/review/README.md)
+- Implement A02 `validate-knowledge` and Knowledge Review Contract 0.1.0 in Action 066. Reuse A01 raw evidence checks and persist one replay-safe A02 review per exact authorized request, with separate fidelity and technical judgments and an approval gate for evidence and risk. Native integration, validated knowledge publication and curriculum remain pending. [Review contract](contracts/review/README.md)
+
 - Implement extract-knowledge v0.2.0 and Raw Extraction Contract 0.2.0 in Action 064. Use native A01 extraction and deterministic authorization, exact quote binding, immutable publication and read-back. Deliver explicitly unvalidated candidates to A02 through a versioned artifact reference. Preserve discover-sources, the v0.1.0 package, historical datasets and acceptance thresholds. AC-002–004 remain open. [Raw extraction contract](contracts/extraction/RAW.md)
 - Record Action 062's reported native task execution, downstream detection of a defective candidate and correction of evidence references. Record the completed Action 063 update of openbot-engineering to v0.6.0. [Capability record](docs/PLATFORM-CAPABILITIES.md#actions-062063--execução-nativa-e-revisão-a-jusante)
 

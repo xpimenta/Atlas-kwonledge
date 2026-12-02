@@ -180,7 +180,8 @@ def publish(root, request, draft):
     return result
 
 
-def verify(root, request, digest):
+def load_verified_batch(root, request, digest):
+    """Read the exact batch and revalidate it against a trusted prepared request."""
     path = artifact_path(request["assignment_id"], digest)
     maximum = request["limits"]["artifact_bytes"]
     encoded = read_workspace(root, path, maximum)
@@ -209,7 +210,11 @@ def verify(root, request, digest):
         "coverage_gaps": batch["coverage_gaps"], "apparent_contradictions": flags,
     }
     require(encode(project(request, draft)) == encoded, "E_ARTIFACT_BINDING")
-    return handoff(batch, digest)
+    return batch
+
+
+def verify(root, request, digest):
+    return handoff(load_verified_batch(root, request, digest), digest)
 
 
 def main(argv=None):
