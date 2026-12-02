@@ -109,3 +109,19 @@ Ver [TECHNICAL-DEBT.md](TECHNICAL-DEBT.md) para critérios de correção. A orga
 **Incremento atual em F03.01–F03.02** · extract-knowledge v0.1.0 foi implementado e testado offline. A instalação de staging, as provas de runtime e a avaliação semântica de AC-002 estão pendentes. [Especificação](EXTRACT-KNOWLEDGE-SPECIFICATION.md) · [Registo da Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
 
 **Incrementos futuros** · Avaliar ingestão documental como skills de A01, governança de fontes por objetivo e extensões versionadas do Research Contract mediante aprovação. Integrar tratamento de conflitos curriculares com A02 e transferência automatizada de evidências quando acesso, integridade e recuperação estiverem demonstrados. Em F06, projetar clarify-learning-goal e o Learning Goal Contract com A00 e planejar a aceitação ponta a ponta de solicitações naturais. Agendar os cenários acadêmico e de referência após as respectivas dependências. A ordem de criação e as responsabilidades dos sete agentes continuam vigentes. [Design proposto](LEARNING-GOAL-DESIGN.md) · [Planejamento de aceitação](ACCEPTANCE.md#planejamento-de-aceitação-futura)
+
+## Action 051.A · Roadmap multiaprendiz
+
+O suporte multiaprendiz é um requisito aprovado. Os casos iniciais são preparação para Microsoft AI-901 e estudos universitários de enfermagem, com aprendizes distintos. Os marcos abaixo são futuros. O incremento extract-knowledge prossegue no escopo vigente e AC-002 segue aberto. [ADR-011](adr/ADR-011.md)
+
+| Ordem | Marco futuro | Dependência e resultado esperado |
+|---|---|---|
+| 1 | Identidade, ciclo de vida e propriedade dos dados | Especificar primeiro os contratos de identidade e propriedade. Definir registo, verificação de autorização, suspensão, revogação e titularidade dos dados por aprendiz e, quando aplicável, por objetivo. Esses contratos precedem a implementação de capacidades dependentes do aprendiz. |
+| 2 | Registo, autorização e vinculação de canal | Implementar resolução determinística e registo autorizado após os contratos. Validar o identificador do remetente de WhatsApp exposto pela integração e vinculá-lo ao aprendiz autorizado, com regras para alterações e revogação. |
+| 3 | Isolamento de objetivos e visibilidade do conhecimento | Associar as operações e os dados ao aprendiz e objetivo autorizados. Separar material privado de conhecimento público validado e definir autorização, proveniência e escopo para reutilização deste último. |
+| 4 | Sessões, memória, runtime e prevenção de fugas | Avaliar topologia e armazenamento, exercitar a separação de contexto e validar a fronteira efetiva nas leituras e escritas com canários sintéticos autorizados. Validar a confidencialidade antes de admitir dados privados, conforme LIM-OB-004. |
+| 5 | Orquestração, rotinas e notificações | Propagar e revalidar aprendiz, objetivo e destino autorizado em delegações, tarefas retomadas, eventos, rotinas e notificações. Usar os papéis existentes. |
+| 6 | Execução concorrente | Testar sessões simultâneas e retomadas com filas, memória, artefactos e entregas independentes. Cobrir tentativas de acesso cruzado durante a execução concorrente. |
+| 7 | Exportação e eliminação independentes | Exercitar exportação e eliminação autorizadas por aprendiz. Verificar os objetivos afetados, derivados, tarefas pendentes e retenções aplicáveis. Preservar dados dos outros aprendizes e conhecimento público partilhável. |
+
+O isolamento efetivo é uma condição de entrada de dados privados em qualquer marco. As escolhas de topologia e armazenamento dependem das evidências no ambiente alvo. [LIM-OB-004](PLATFORM-CAPABILITIES.md#poc-ob-003--workspace-only-filesystem-access) · [Cenários de aceitação](ACCEPTANCE.md#aceitação-futura-multiaprendiz)

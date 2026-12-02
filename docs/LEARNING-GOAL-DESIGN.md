@@ -6,6 +6,8 @@
 
 A00 should turn a short request such as “I want to prepare for AI-901” into a validated, persistent specification and bounded assignments. Detailed manually engineered assignments serve development and acceptance today. The learner should be able to describe the desired outcome naturally.
 
+The future workflow resolves the authorized learner deterministically before accessing learner context. Creating a goal requires explicit learner-level authorization for goal creation. Work on an existing goal requires an explicit learner and goal binding. When the goal is ambiguous, ask for a selection before accessing goal-specific records. Natural-language interpretation can clarify intent within that authorized scope. [ADR-011](adr/ADR-011.md)
+
 1. Interpret intent and identify the goal type.
 2. Recover relevant, authorized learner context and reconcile information already established.
 3. Apply approved defaults and surface material ambiguities or missing requirements.
@@ -20,7 +22,7 @@ Avoid questionnaires when the goal and context suffice. Changes to objective, au
 
 | Area | Proposed fields |
 |---|---|
-| Identity and intent | Durable goal identity and revision, objective, goal type, expected outcome and target examination or curriculum where applicable. |
+| Identity and intent | Durable learner ownership binding, goal identity and revision, objective, goal type, expected outcome and target examination or curriculum where applicable. |
 | Scope and material | Inclusions and exclusions, primary materials and specific editions, source governance policy and authorized complementary research. |
 | Learner context | Relevant preferences, availability, prior knowledge and constraints, referenced from authorized records. |
 | Governance | Execution and budget bounds, permission and approval state for the revision, field-level provenance and unresolved assumptions. |

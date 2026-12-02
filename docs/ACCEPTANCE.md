@@ -119,3 +119,18 @@ Este planejamento complementa a baseline aprovada. Os cenários de aceitação e
 | C · Aprendizagem por referência | Selecionar um livro e edição. Verificar proveniência específica da edição, cobertura do escopo autorizado e complementos compatíveis, com divergências rastreáveis. |
 
 [Especificação e cenários EX](EXTRACT-KNOWLEDGE-SPECIFICATION.md#8-proposed-ac-002-acceptance-plan) · [Avaliação semântica](LLM-OPERATIONS.md#evaluation-and-regression) · [Design da clarificação e governança](LEARNING-GOAL-DESIGN.md)
+
+## Aceitação futura multiaprendiz
+
+Cenários planeados na Action 051.A, com execução pendente. Usar dados sintéticos autorizados para os testes de isolamento e confirmar a fronteira efetiva do ambiente alvo antes de admitir dados privados. [ADR-011](adr/ADR-011.md#openbot-admission-gate-for-private-data) · [Roadmap](ROADMAP.md#action-051a--roadmap-multiaprendiz)
+
+| Cenário | Evidência esperada |
+|---|---|
+| Dois aprendizes em domínios diferentes | A execução de AI-901 para A e a de enfermagem universitária para B recuperam os objetivos, currículos, avaliações e históricos correspondentes. Os artefactos identificam o aprendiz e o objetivo autorizados. |
+| Um aprendiz com vários objetivos | Alternar explicitamente entre dois objetivos conserva os respetivos registos e planos. Perante seleção ambígua, a operação aguarda escolha antes de ler o contexto do objetivo. |
+| Adaptação independente da estratégia | Uma avaliação fraca altera a estratégia ou as revisões do aprendiz e objetivo autorizados. A leitura posterior confirma que planos, competências e experimentos dos demais contextos foram preservados. |
+| Reutilização autorizada de conhecimento público | Dois contextos autorizados referenciam o mesmo conhecimento validado, com proveniência e aplicabilidade registadas, mantendo independentes os progressos e materiais privados. |
+| Isolamento de materiais privados | Um canário sintético privado é acessível apenas no contexto autorizado. Sessões, memória, pesquisa, índices, derivados e resumos do outro aprendiz ficam livres do canário. |
+| Prevenção de acesso cruzado | Pedidos com vínculo ausente, revogado ou forjado e tentativas de leitura ou escrita no contexto de outro aprendiz são bloqueados. Verificar o resultado nas ferramentas autorizadas e após retomada. |
+| Encaminhamento de mensagens e notificações | Mensagens de remetentes de WhatsApp vinculados entram no contexto correto e as notificações chegam apenas ao destino autorizado. Um remetente desconhecido, vínculo ambíguo ou destino revogado bloqueia o encaminhamento correspondente. |
+| Sessões concorrentes | Duas sessões simultâneas, incluindo retomada ou repetição de tarefa, mantêm registos, efeitos e entregas no contexto autorizado de cada aprendiz e objetivo. |

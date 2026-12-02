@@ -43,9 +43,14 @@ Estado: aprovado pelo utilizador durante as sete clarificações; consolidação
 
 OD-001–OD-006 estão aprovadas na baseline `ceaf95db458ae9d379748c912a5813403cd2abc7`. KD-001–KD-006 e DR-001–DR-004 seguem em vigor. [Decisões de implementação](EXTRACT-KNOWLEDGE-SPECIFICATION.md#10-approved-implementation-decisions)
 
+## Action 051.A
+
+O operador aprovou o suporte a múltiplos aprendizes, com identidade, objetivos, autorizações e dados de aprendizagem próprios. Em CL-004.3, o perfil global abrange o mesmo aprendiz, com uso de contexto entre objetivos sujeito à autorização. Os sete papéis e as suas autoridades mantêm-se. A confidencialidade efetiva é condição para admitir dados privados. [ADR-011](adr/ADR-011.md)
+
 ## Decisões em aberto
 - F02: identificação exata do OpenBot, versão, ambiente de execução, modelos/provedores, orçamento mensal, capacidades nativas e lacunas, limites concretos de execução e canais de notificações.
 - F03 em diante: contratos técnicos, formatos de dados, armazenamento, mecanismos de integração, critérios operacionais detalhados e corpus vigente da AI-901.
+- Multiaprendiz: especificar os contratos de identidade e propriedade; decidir a topologia de runtime e a implementação de armazenamento com evidência das fronteiras efetivas de acesso. [Roadmap multiaprendiz](ROADMAP.md#action-051a--roadmap-multiaprendiz)
 
 ## Controle de mudanças
 Manter ID, decisão anterior, proposta, motivação/evidência, impacto, responsável e estado. Mudanças de objetivo, governança, orçamento autorizado e escopo aprovado exigem aprovação humana. Ajustes pedagógicos e operacionais dentro das permissões podem ser autônomos e rastreáveis.
