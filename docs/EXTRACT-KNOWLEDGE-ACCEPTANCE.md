@@ -116,3 +116,13 @@ Os testes locais do candidato passaram em CPython 3.9.6 e Darwin arm64. Research
 | Staging | 2 | 26 | `a7a4346e82f631bb23226d4c09203bec284c99337a478197820ee6f3c3747fe1` |
 
 O inventário é igual nos dois perfis. A diferença é o nome do skill no frontmatter. A publicação nativa e a aceitação semântica continuam pendentes de evidência independente. [Registo da Action 050](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
+
+## Action 053 · Avaliação estrutural e aceitação
+
+Os datasets e oráculos históricos permanecem congelados. Para novos dossiês do piloto v0.2.0, use os pedidos e os relatórios gerados pela implementação candidata da Action 053. O inventário determinístico atual inclui os 61 testes originais e o suplemento da Action 053. Os relatórios históricos continuam associados à implementação e ao inventário que os produziram. [Suplemento de testes](../tests/extraction/fixtures/software-suites-action-053.json)
+
+- Para cada resposta de geração válida que afirme cobertura, inclua o recibo `coverage` da operação independente `scope-exclusion-v1`. O pedido usa a janela original completa e as unidades aceites com veredicto de fidelidade válido. Inclua o recibo `corroborate` quando um scan válido sinalizar um conflito. A corroboração exige um novo pedido com binding distinto e o mesmo grupo de evidência.
+- A conclusão é calculada a partir das operações obrigatórias efetivamente documentadas, dos seus resultados, das unidades publicadas e da adjudicação. O relatório separa a aceitação de espécimes `unsupported` da aceitação de espécimes `insufficient`. O limite zero em casos críticos cobre unidades e espécimes aceites sem suporte suficiente. Aplicam-se os limiares aprovados da tabela e os mesmos denominadores fixos para cobertura da tarefa.
+- O harness avalia a estrutura, a integridade dos vínculos e os limiares. A declaração `empirical` produz a classificação `unconfirmed-empirical`. Confirmação externa da execução e da separação de contexto, dos modelos ou do revisor humano, da independência da adjudicação e da origem dos artefactos é obrigatória. Digests vinculam os registos apresentados. A decisão de aceitação empírica e a autorização de promoção pertencem ao processo externo de revisão e ao operador.
+
+AC-002 permanece aberto. Para aceitação, são necessárias a revisão independente da Action 053, a verificação de staging nativo no Atlas Lab com permissões, confidencialidade de leitura, isolamento de escrita, quotas e custos efetivos, uma rota V3 ou V4 independente com os prompts e bindings atuais, publicação e recuperação no alvo, o caso AI-901 autorizado e um piloto v0.2.0 com execução real e adjudicação independente. [Registo da Action 053](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md#action-053--correções-dirigidas)

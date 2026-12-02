@@ -26,6 +26,7 @@ VERIFY = "verify-extraction-fidelity"
 COMPARE = "flag-potential-conflicts"
 FIDELITY = "source-fidelity-v1"
 EXCLUSION = "scope-exclusion-v1"
+CONFLICT_CRITERIA = "potential-conflict-v1"
 OPERATIONS = (EXTRACT, VERIFY, COMPARE)
 CANDIDATE_FIELDS = ("kind", "language", "text", "qualifiers", "evidence_handles", "uncertainty")
 MAX_RESPONSE_BYTES = 65536
@@ -221,10 +222,18 @@ def verification_request(scope, candidate, view, criteria):
 
 
 def exclusion_candidate(view):
-    first = uncovered_handles(view, view["covered_handles"])[0]
+    core = view["core"]
+    first = next(item["id"] for item in view["handles"] if
+                 core["start"] <= item["locator"]["start"] < item["locator"]["end"] <= core["end"])
     return {"kind": "claim", "language": "en",
-            "text": "The uncovered portion of the primary window adds no material relevant to this scope.",
+            "text": "The supplied units account for the material relevant to this scope in the primary window.",
             "qualifiers": [], "uncertainty": None, "evidence_handles": [first]}
+
+
+def coverage_request(scope, view, candidates):
+    covered = sorted({handle for candidate in candidates for handle in candidate["evidence_handles"]})
+    coverage_view = {**view, "covered_handles": covered, "coverage_units": candidates}
+    return verification_request(scope, exclusion_candidate(coverage_view), coverage_view, EXCLUSION)
 
 
 def uncovered_handles(view, covered):
@@ -245,12 +254,35 @@ def generation_projection(request, response):
             "core_handles": uncovered_handles(request["view"], ())}
 
 
+def candidate_manifest(request, response):
+    view = request["view"]
+    digest = sha(encode(view))
+    return [candidate_receipt(revision_id(candidate, view["observation_id"], digest),
+                              candidate["evidence_handles"]) for candidate in response["candidates"]]
+
+
+def candidate_receipt(revision, handles):
+    return sha(encode([revision, handles]))
+
+
+def conflict_binding(execution_id, sequence, scope, purpose, units_sha256):
+    return identity("conflict-authorization", [
+        execution_id, sequence, COMPARE, VERSION, scope, CONFLICT_CRITERIA, purpose, units_sha256,
+    ], normalize=False)
+
+
+def bind_conflict(request, execution_id, sequence, purpose):
+    return {**request, "execution_id": execution_id, "sequence": sequence, "purpose": purpose,
+            "criteria": CONFLICT_CRITERIA, "binding": conflict_binding(
+                execution_id, sequence, request["scope"], purpose, sha(encode(request["units"])))}
+
+
 def conflict_projection(request, response):
     flags = [{"unit_ids": flag["unit_ids"],
               "affected_conditions_sha256": sorted(sha(nfc(text).encode()) for text in flag["affected_conditions"]),
               "rationale_sha256": sha(flag["rationale"].encode())} for flag in response["flags"]]
     return {"compared_unit_ids": [unit["unit_id"] for unit in request["units"]],
-            "coverage": response["coverage"], "flags": flags}
+            "binding": response["binding"], "coverage": response["coverage"], "flags": flags}
 
 
 def conflict_signature(flag):
@@ -267,7 +299,15 @@ def permits_candidate_text(candidate, text):
     fields = [candidate["text"], *(qualifier["text"] for qualifier in candidate["qualifiers"])]
     if isinstance(candidate["uncertainty"], str):
         fields.append(candidate["uncertainty"])
+    literal = nfc(text).strip()
     for field in [candidate["language"], *fields, " ".join(fields)]:
+        # A complete short source can still be reproduced. For sub-word and
+        # short common tokens require a whole-field match, not a substring.
+        value = nfc(field).strip()
+        if literal and (literal == value or
+                        (len(literal.split()) > 1 or len(literal) >= 12) and
+                        re.search(r"(?<!\w)" + re.escape(literal) + r"(?!\w)", value)):
+            return False
         fragment = normalized(field)
         if len(source) >= 24 and source in fragment:
             return False
@@ -324,12 +364,23 @@ def validate_operation_input(request, limits):
         require(request["binding"] == verification_binding(request["execution_id"], request["sequence"],
                 request["scope"], request["revision"], view_digest, request["criteria"]), "E_VERDICT")
         if request["criteria"] == EXCLUSION:
-            require("core" in view and "covered_handles" in view and
-                    set(view["covered_handles"]) <= {handle["id"] for handle in view["handles"]}
-                    and uncovered_handles(view, view["covered_handles"]), "E_COVERAGE")
+            require("core" in view and "covered_handles" in view and "coverage_units" in view,
+                    "E_COVERAGE")
+            handles = {handle["id"] for handle in view["handles"]}
+            require(any(view["core"]["start"] <= h["locator"]["start"] < h["locator"]["end"] <=
+                        view["core"]["end"] for h in view["handles"]), "E_COVERAGE")
+            for candidate in view["coverage_units"]:
+                validate_candidate(candidate, handles, KINDS, limits["spans_per_unit"])
+            require(view["covered_handles"] == sorted({handle for candidate in view["coverage_units"]
+                    for handle in candidate["evidence_handles"]}), "E_COVERAGE")
             require(request["candidate"] == exclusion_candidate(view), "E_COVERAGE")
         else:
-            require("covered_handles" not in view, "E_COVERAGE")
+            require(not ({"covered_handles", "coverage_units"} & view.keys()), "E_COVERAGE")
+    else:
+        require(all(not ({"covered_handles", "coverage_units"} & view.keys()) for view in views), "E_COVERAGE")
+        if operation == COMPARE:
+            require(request["binding"] == conflict_binding(request["execution_id"], request["sequence"],
+                    request["scope"], request["purpose"], sha(encode(request["units"]))), "E_COMPARISON")
 
 
 def validate_verdict(verdict, revision, handles, binding, *, projected=False):
@@ -363,6 +414,7 @@ def validate_operation_output(request, response):
     elif operation == VERIFY:
         validate_verdict(response, request["revision"], request["candidate"]["evidence_handles"], request["binding"])
     else:
+        require(response["binding"] == request["binding"], "E_COMPARISON")
         members = {unit["unit_id"] for unit in request["units"]}
         seen = set()
         for flag in response["flags"]:

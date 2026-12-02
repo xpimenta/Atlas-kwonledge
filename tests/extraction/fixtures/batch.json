@@ -238,7 +238,20 @@
               "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
             ]
           },
-          "review": null,
+          "review": {
+            "attempt": 4,
+            "verdict": {
+              "binding": "d009ddb4553db906adf399a9bf57f934ed296ed7bf94a64f1ad8884e00ec13be",
+              "revision": "8f82413675bd4ec02c33e448dd94a3e7500b75ab34b20cbb4d7a37a5cde1b19c",
+              "decision": "supported",
+              "reasons": [
+                "faithful"
+              ],
+              "evidence_handles": [
+                "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+              ]
+            }
+          },
           "covered_handles": [
             "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
           ]
@@ -284,10 +297,13 @@
       "status": "succeeded",
       "issue": null,
       "response_sha256": "ac0d4ed7769ff4d15364c65819696bf574291b1a49bb7ac653879940df0c9bf9",
-      "projection_sha256": "c5489e0be7dcba2f1808549c8c68bc66af695c71601f0432b0e3641f495ea1f9",
+      "projection_sha256": "bf4911216799519e29f342ebed3391c4d28d7f0bfaf1d23a83b2e9d177a673ac",
       "observed_bytes": null,
       "observed_bytes_complete": false,
-      "native_trace": null
+      "native_trace": null,
+      "candidate_manifest": [
+        "de22d2913d36beda3ff0bc95e14f5ed5ecac6e1e2bd47fa6cde717244cc5b13c"
+      ]
     },
     {
       "sequence": 3,
@@ -309,6 +325,27 @@
       "observed_bytes": null,
       "observed_bytes_complete": false,
       "native_trace": null
+    },
+    {
+      "sequence": 4,
+      "selection": 0,
+      "operation": "verify-extraction-fidelity",
+      "logical_id": "exclusion-0",
+      "retry": 0,
+      "route": "verify-route",
+      "input_sha256": "f2493aecde9da263233d1ebdb54feece80dc7dc0861f9050910295581daace66",
+      "subject_revision": "8f82413675bd4ec02c33e448dd94a3e7500b75ab34b20cbb4d7a37a5cde1b19c",
+      "verification_binding": "d009ddb4553db906adf399a9bf57f934ed296ed7bf94a64f1ad8884e00ec13be",
+      "view_sha256": "0cb1eda0e93aa03a112c5e5b3dc91bf9b01d92add6164e1844da3f4e2a1804a5",
+      "started_at": "2026-04-02T10:00:00Z",
+      "completed_at": "2026-04-02T10:00:00Z",
+      "status": "succeeded",
+      "issue": null,
+      "response_sha256": "2ae9a81ee5f08593381aa3990cb3c7fc398b0fbb81a29ed7b9f08759afe76317",
+      "projection_sha256": "1efe0f7c7da2a71564a595f4af0ab435746790e5811887913309a0258499c8fc",
+      "observed_bytes": null,
+      "observed_bytes_complete": false,
+      "native_trace": null
     }
   ],
   "attempt_observability": "partial",
@@ -317,8 +354,8 @@
     "acquisition_attempts": 1,
     "unmeasured_acquisitions": 0,
     "retained_bytes": 0,
-    "semantic_calls": 2,
+    "semantic_calls": 3,
     "total_retries": 0,
-    "initial_calls": 2
+    "initial_calls": 3
   }
 }

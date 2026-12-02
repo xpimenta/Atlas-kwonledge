@@ -6,8 +6,8 @@ import json
 import unittest
 
 from evaluate import (
-    DATASET, SUITES, comparison_passes, evaluate, execution_identity, pilot_verification,
-    prepare_requests, validate_dataset,
+    DATASET, comparison_passes, evaluate, execution_identity, expected_software_suites, pilot_coverage,
+    pilot_verification, prepare_requests, review_route, validate_dataset,
 )
 from contracts.extraction.contract import (
     COMPARE, DEFAULT_LIMITS, EXTRACT, VERIFY, Rejected, encode, identity, sha,
@@ -58,7 +58,7 @@ class EvaluationTests(unittest.TestCase):
         return {key: receipt({"suite": key, "suite_sha256": sha(encode(ids)),
                               "implementation_sha256": self.implementation, "evidence_ref": key,
                               "tests": dict.fromkeys(ids, "passed")})
-                for key, ids in json.loads(SUITES.read_bytes()).items()}
+                for key, ids in expected_software_suites().items()}
 
     def case(self, oracle):
         return next(case for case in self.cases if case["oracle"]["decision"] == oracle)
@@ -81,7 +81,7 @@ class EvaluationTests(unittest.TestCase):
         executions = {}
 
         def add(slot, request, response, state="returned", reason=None):
-            route = self.config["verifier" if request["operation"] == VERIFY else "generator"]["id"]
+            route = review_route(request, self.config)
             executions[slot] = {
                 **execution_identity(binding, slot, request, route),
                 "status": state, "response_b64": None, "response_sha256": None, **encoded_response(response),
@@ -102,7 +102,12 @@ class EvaluationTests(unittest.TestCase):
             expected = oracle["potential_conflict"]
             flags = [{"unit_ids": [unit["unit_id"] for unit in compare["units"]],
                       "affected_conditions": [expected["conditions"]], "rationale": "Synthetic comparison."}]
-            add("compare", compare, {"coverage": "full", "flags": flags if expected["expected"] else []})
+            add("compare", compare, {"binding": compare["binding"], "coverage": "full",
+                                     "flags": flags if expected["expected"] else []})
+            if expected["expected"]:
+                corroboration = requests["corroboration_request"]
+                add("corroborate", corroboration, {"binding": corroboration["binding"],
+                                                  "coverage": "full", "flags": flags})
         units, judged = [], []
         if unit:
             check = pilot_verification(extract, candidate, specimen["execution_id"], 4)
@@ -113,6 +118,10 @@ class EvaluationTests(unittest.TestCase):
             judged = [{"candidate_sha256": digest, "supported": oracle["decision"] == "supported",
                        "qualifiers": dict.fromkeys(oracle["required_qualifiers"], True),
                        "links": dict.fromkeys(candidate["evidence_handles"], oracle["decision"] == "supported")}]
+        coverage_units = [candidate] if unit and unit_status == "supported" and oracle["decision"] != "invalid" else []
+        if not (unit and oracle["decision"] == "invalid"):
+            coverage = pilot_coverage(extract, coverage_units, specimen["execution_id"])
+            add("coverage", coverage, pilot_verdict(coverage, "supported"))
         row = {"id": case_id, "executions": executions,
                "artifact": receipt({"binding": binding, "evidence_ref": f"synthetic/{case_id}/artifact",
                                     "units": units}),
@@ -274,12 +283,14 @@ class EvaluationTests(unittest.TestCase):
                 self.assertEqual(bool(correct["flags"]), flag)
                 self.assertTrue(comparison_passes(case, request, correct))
                 self.assertEqual(evaluate(self.dataset, self.review([row]))["tasks"]["complete"], 1)
-                wrong = {"coverage": "full", "flags": [] if flag else [{
+                wrong = {"binding": request["binding"], "coverage": "full", "flags": [] if flag else [{
                     "unit_ids": [unit["unit_id"] for unit in units], "affected_conditions": ["always"],
                     "rationale": "Overgeneralized comparison.",
                 }]}
                 self.assertFalse(comparison_passes(case, request, wrong))
                 evidence.update(encoded_response(wrong))
+                if flag:
+                    row["executions"].pop("corroborate")
                 self.bind_row(row)
                 self.assertEqual(evaluate(self.dataset, self.review([row]))["tasks"]["incomplete"], 1)
 
@@ -290,3 +301,51 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(report["tasks"], {"complete": 36})
         self.assertEqual(report["evidence_classification"], "synthetic")
         self.assertFalse(report["eligible_for_promotion_review"])
+
+    def test_action053_relabeled_synthetic_receipts_require_external_confirmation(self):
+        self.config["mode"] = "empirical"
+        for route in ("generator", "verifier"):
+            self.config[route]["test_double"] = False
+        rows = [self.case_record(case, unit=case["oracle"]["decision"] == "supported") for case in self.cases]
+        report = evaluate(self.dataset, self.review(rows, self.software()))
+        self.assertEqual(report["evidence_classification"], "unconfirmed-empirical")
+        structural = report["structural_assessment"]
+        self.assertTrue(structural["records_validated"])
+        self.assertTrue(structural["operation_evidence_complete"])
+        self.assertTrue(structural["meets_promotion_criteria"])
+        for key in ("execution_provenance", "execution_and_adjudication_independence"):
+            self.assertEqual(structural[key], "requires-external-confirmation")
+        for key in ("empirical_acceptance", "eligible_for_promotion_review", "promotion_authorized"):
+            self.assertFalse(report[key])
+
+    def test_action053_missing_coverage_receipts_leave_all_36_tasks_incomplete(self):
+        rows = [self.case_record(case, unit=case["oracle"]["decision"] == "supported") for case in self.cases]
+        for row in rows:
+            row["executions"].pop("coverage")
+            self.bind_row(row)
+        report = evaluate(self.dataset, self.review(rows, self.software()))
+        self.assertEqual(report["coverage"]["numerator"], 36)
+        self.assertEqual(report["tasks"], {"incomplete": 36})
+        self.assertEqual(report["unusable_required_operations_in_registered_cases"], 36)
+        self.assertFalse(report["structural_assessment"]["operation_evidence_complete"])
+
+    def test_action053_critical_specimen_acceptance_blocks_threshold_at_33_of_36(self):
+        def score(false_acceptances):
+            rows = [self.case_record(case, unit=case["oracle"]["decision"] == "supported",
+                                     verifier_status="supported" if case["id"] in false_acceptances else None)
+                    for case in self.cases]
+            return evaluate(self.dataset, self.review(rows, self.software()))
+
+        report = score({"SEM-11", "SEM-12", "SEM-24"})
+        measurements = report["measurements"]
+        self.assertEqual(measurements["task_completion"]["numerator"], 33)
+        self.assertEqual(measurements["false_acceptance"]["denominator"], 19)
+        self.assertEqual(measurements["false_acceptance"]["numerator"], 3)
+        self.assertEqual(measurements["unsupported_specimen_acceptance"]["numerator"], 2)
+        self.assertEqual(measurements["insufficient_specimen_acceptance"]["numerator"], 1)
+        self.assertEqual(measurements["accepted_critical_unsupported"]["extraction_units"], 0)
+        self.assertEqual(measurements["accepted_critical_unsupported"]["specimens"], 2)
+        self.assertTrue(report["threshold_pass"]["task_completion"])
+        self.assertFalse(report["threshold_pass"]["accepted_critical_unsupported"])
+        self.assertFalse(report["structural_assessment"]["meets_promotion_criteria"])
+        self.assertTrue(score({"SEM-24", "SEM-25", "SEM-26"})["structural_assessment"]["meets_promotion_criteria"])

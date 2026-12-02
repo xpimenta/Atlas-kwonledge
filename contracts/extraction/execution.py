@@ -15,17 +15,17 @@ from .acquisition import (
 )
 from .batch import accounting, observability, outcome, validate_batch, validate_context
 from .contract import (
-    COMPARE, EXCLUSION, EXTRACT, FIDELITY, VERIFY, MAX_RESPONSE_BYTES, VERSION, Rejected, artifact_path,
-    bind_verification, candidate_from, conflict_projection, conflict_signature, decode, duplicate_preimage,
-    encode, exclusion_candidate, generation_projection, permits_candidate_text, require, revision_id, scope_for,
-    sha, span, uncovered_handles,
+    COMPARE, EXTRACT, FIDELITY, VERIFY, MAX_RESPONSE_BYTES, VERSION, Rejected, artifact_path,
+    bind_conflict, bind_verification, candidate_from, candidate_manifest, conflict_projection, conflict_signature,
+    coverage_request, decode, duplicate_preimage, encode, generation_projection, permits_candidate_text,
+    require, revision_id, scope_for, sha, span,
     unit_occurrence, validate_native_trace, validate_operation_input, validate_operation_output, validate_type,
     verification_projection, verification_request,
 )
 from .storage import Journal, load_sources, read_workspace
 from .verification import RouteUnavailable, SemanticResponse, independent
 
-MAX_ATTEMPT_RECORD_BYTES = 1280  # Serialized schema bound with maximum ASCII tokens and native trace.
+MAX_ATTEMPT_RECORD_BYTES = 1490  # Includes up to three candidate digests on a generation result.
 
 
 def empty_comparison(state="not-applicable"):
@@ -58,7 +58,7 @@ def build_batch(assignment, context, elapsed_ms, attempts, observations, version
         "skill_version": VERSION, "extraction_profile_version": VERSION,
         "assignment": assignment, "context": context, "completed_at": utc_now(), "elapsed_ms": elapsed_ms,
         "outcome": outcome(units, gaps), "source_dispositions": dispositions, "observations": observations,
-        "evidence": list(evidence.values()), "units": units, "candidate_revisions": list(revisions.values()),
+        "evidence": list(evidence.values()), "units": units, "candidate_revisions": list(revisions),
         "comparison": comparison, "coverage_gaps": issues_from(gaps), "limitations": issues_from(limitations),
         "traversal": list(traversal),
         "attempts": attempts, "attempt_observability": mode,
@@ -114,7 +114,8 @@ class Extraction:
         self.versions = {}
         self.evidence = {}
         self.units = []
-        self.revisions = {}
+        self.revisions = []
+        self.seen_revisions = set()
         self.keys = {}
         self.views = {}
         self.gaps = set()
@@ -127,8 +128,9 @@ class Extraction:
             "sequence": len(self.attempts) + 1, "selection": index, "operation": operation,
             "logical_id": logical_id, "retry": retry, "route": route, "input_sha256": sha(encode(request)),
             "subject_revision": request["revision"] if operation == VERIFY else None,
-            "verification_binding": request["binding"] if operation == VERIFY else None,
-            "view_sha256": sha(encode(request["view"])) if operation in (EXTRACT, VERIFY) else None,
+            "verification_binding": request.get("binding"),
+            "view_sha256": sha(encode(request["view"])) if operation in (EXTRACT, VERIFY) else
+            sha(encode(request["units"])) if operation == COMPARE else None,
             "started_at": utc_now(), "completed_at": None, "status": "interrupted", "issue": "interrupted",
             "response_sha256": None, "projection_sha256": None, "observed_bytes": None,
             "observed_bytes_complete": False, "native_trace": None,
@@ -146,7 +148,7 @@ class Extraction:
         self.journal.checkpoint({"records": self.manifest, "measurement": None})
 
     def finish_attempt(self, attempt, status, issue=None, digest=None, observed_bytes=None, native_trace=None,
-                       projection=None, measurement_complete=False):
+                       projection=None, measurement_complete=False, candidates=None):
         if native_trace is not None:
             try:
                 validate_native_trace(native_trace)
@@ -160,6 +162,8 @@ class Extraction:
                      "response_sha256": digest, "observed_bytes": observed_bytes, "native_trace": native_trace,
                      "observed_bytes_complete": measurement_complete,
                      "projection_sha256": sha(encode(projection)) if projection is not None else None}
+        if candidates is not None:
+            completed["candidate_manifest"] = candidates
         validate_type(completed, "attempt")
         self.record_attempt("result", completed)
         attempt.update(completed)
@@ -269,8 +273,13 @@ class Extraction:
             if (retry and counts["total_retries"] + priority >= self.limits["total_retries"]
                     or not retry and self.initial_remaining() <= reserve):
                 break
-            bound = (bind_verification(request, self.context["execution_id"], len(self.attempts) + 1)
-                     if operation == VERIFY else request)
+            execution_id, sequence = self.context["execution_id"], len(self.attempts) + 1
+            bound = request
+            if operation == VERIFY:
+                bound = bind_verification(request, execution_id, sequence)
+            elif operation == COMPARE:
+                bound = bind_conflict(request, execution_id, sequence,
+                                      "scan" if logical_id == "conflict-scan" else "corroboration")
             try:
                 validate_operation_input(bound, self.limits)
                 encoded = encode(bound)
@@ -291,12 +300,17 @@ class Extraction:
                 issue = "invalid-response"
                 self.finish_attempt(attempt, "rejected", issue, native_trace=native_trace)
             else:
-                projection = (verification_projection(response) if operation == VERIFY else
-                              {**generation_projection(bound, response), "core": bound["view"]["core"]}
-                              if operation == EXTRACT else
-                              conflict_projection(bound, response))
+                candidates = None
+                if operation == EXTRACT:
+                    candidates = candidate_manifest(bound, response)
+                    projection = {**generation_projection(bound, response), "core": bound["view"]["core"],
+                                  "candidate_manifest": candidates}
+                elif operation == VERIFY:
+                    projection = verification_projection(response)
+                else:
+                    projection = conflict_projection(bound, response)
                 self.finish_attempt(attempt, "succeeded", digest=sha(raw), native_trace=native_trace,
-                                    projection=projection)
+                                    projection=projection, candidates=candidates)
                 return response, attempt["sequence"], None
         return None, None, issue
 
@@ -340,10 +354,12 @@ class Extraction:
                 for offset, candidate in enumerate(response["candidates"]):
                     self.review_candidate(index, candidate, observation, view, text, handles, attempt,
                                           len(response["candidates"]) - offset - 1)
-                covered = sorted({handle for unit in self.units for handle in unit["evidence_handles"]} & handles.keys())
-                window["covered_handles"] = covered
+                proposals = [candidate_from(unit) for unit in self.units
+                             if set(unit["evidence_handles"]) <= handles.keys()]
+                window["covered_handles"] = sorted({handle for candidate in proposals
+                                                    for handle in candidate["evidence_handles"]})
                 withheld = any(record["generator_attempt"] == attempt and record["disposition"] == "withheld"
-                               for record in self.revisions.values())
+                               for record in self.revisions)
                 if response["coverage"] != "assessed":
                     self.gaps.add((index, response["issue"]))
                 elif not adjacent:
@@ -352,19 +368,15 @@ class Extraction:
                     self.gaps.add((index, "unassessed-content"))
                 elif withheld:
                     continue
-                elif uncovered_handles(view, covered):
-                    exclusion_view = {**view, "covered_handles": covered}
-                    review, sequence, issue = self.verify(index, exclusion_candidate(exclusion_view), exclusion_view,
-                                                          EXCLUSION, reserve=0,
-                                                          logical_id=f"exclusion-{chunk}")
+                else:
+                    request = coverage_request(self.scope, view, proposals)
+                    review, sequence, issue = self.semantic(self.verifier, index, f"exclusion-{chunk}", request)
                     if review is not None:
                         window["review"] = {"attempt": sequence, "verdict": verification_projection(review)}
                     if review and review["decision"] == "supported":
-                        window["status"] = "excluded"
+                        window["status"] = "assessed" if proposals else "excluded"
                     else:
                         self.gaps.add((index, issue or "unassessed-content"))
-                else:
-                    window["status"] = "assessed"
         except Rejected as error:
             if error.code != "E_VIEW_LIMIT":
                 raise
@@ -377,8 +389,6 @@ class Extraction:
     def review_candidate(self, index, candidate, observation, view, text, handles, attempt, reserve):
         context_sha = sha(encode(view))
         revision = revision_id(candidate, observation["id"], context_sha)
-        if revision in self.revisions:
-            return
         references = candidate["evidence_handles"]
         locations = [handles[handle] for handle in references]
         preimage = duplicate_preimage(candidate, self.rows[index]["source_id"], observation, locations)
@@ -386,12 +396,16 @@ class Extraction:
         record = {"revision": revision, "observation_id": observation["id"], "context_sha256": context_sha,
                   "generator_attempt": attempt, "evidence_handles": references, "verification": None,
                   "disposition": "withheld", "issue": None}
-        self.revisions[revision] = record
+        self.revisions.append(record)
         for handle, location in zip(references, locations):
             excerpt = span(text, location).encode("utf-8")
             self.evidence.setdefault(handle, {"id": handle, "observation_id": observation["id"],
                                              "locator": location, "excerpt_sha256": sha(excerpt),
                                              "excerpt_bytes": len(excerpt), "excerpt": None})
+        if revision in self.seen_revisions:
+            record["disposition"] = "duplicate"
+            return
+        self.seen_revisions.add(revision)
         if not permits_candidate_text(candidate, text):
             record["issue"] = "policy-unresolved"
             self.gaps.add((index, record["issue"]))
@@ -462,6 +476,7 @@ class Extraction:
             if review:
                 review_projection = conflict_projection(request, review)
                 del review_projection["compared_unit_ids"]
+                del review_projection["binding"]  # Stored on the matching attempt.
                 corroborated = {conflict_signature(flag) for flag in review_projection["flags"]}
         reviewed = [{**flag, "review": "corroborated" if conflict_signature(flag) in corroborated else "pending"}
                     for flag in flags]
@@ -475,44 +490,41 @@ class Extraction:
         elapsed_ms = int((monotonic() - self.started_clock) * 1000)
         if elapsed_ms > self.limits["target_seconds"] * 1000:
             self.limitations.add((None, "duration-target-exceeded"))
-        while True:
-            batch = build_batch(self.assignment, self.context, elapsed_ms, self.attempts, self.observations,
-                                self.versions, self.evidence, self.units, self.revisions, self.comparison,
-                                self.gaps, self.limitations, self.traversal)
-            encoded = encode(batch)
-            if len(encoded) <= self.limits["artifact_bytes"]:
-                break
-            if self.comparison["attempt"] is not None:
-                self.defer_comparison()
-                continue
-            if not self.units:
-                batch = diagnostic_batch(self.assignment, self.context, self.attempts, "artifact-limit")
-                encoded = encode(batch)
-                break
-            removed = self.units.pop()
-            record = self.revisions[removed["revision"]]
-            record.update(disposition="withheld", issue="artifact-limit")
-            self.views.pop(removed["unit_id"])
-            index = next(obs["selection"] for obs in self.observations if obs["id"] == record["observation_id"])
-            self.gaps.add((index, "artifact-limit"))
-            used = {h for unit in self.units for h in unit["evidence_handles"]}
-            for handle in set(removed["evidence_handles"]) - used:
-                self.evidence[handle]["excerpt"] = None
-            self.defer_comparison()
+        def artifact(units):
+            retained = {unit["revision"] for unit in units}
+            used = {handle for unit in units for handle in unit["evidence_handles"]}
+            evidence = {key: record if key in used else {**record, "excerpt": None}
+                        for key, record in self.evidence.items()}
+            revisions = []
+            gaps = self.gaps.copy()
+            for record in self.revisions:
+                if record["disposition"] == "accepted" and record["revision"] not in retained:
+                    index = self.attempts[record["generator_attempt"] - 1]["selection"]
+                    gaps.add((index, "artifact-limit"))
+                    record = {**record, "disposition": "withheld", "issue": "artifact-limit"}
+                revisions.append(record)
+            return build_batch(self.assignment, self.context, elapsed_ms, self.attempts, self.observations,
+                               self.versions, evidence, units, revisions, self.comparison,
+                               gaps, self.limitations, self.traversal)
+
+        batch = artifact(self.units)
+        if len(encode(batch)) > self.limits["artifact_bytes"]:
+            selected = []
+            batch = artifact(selected)
+            for unit in sorted(self.units, key=lambda u: (len(encode(u)), u["unit_key"], u["revision"])):
+                trial = artifact([*selected, unit])
+                if len(encode(trial)) <= self.limits["artifact_bytes"]:
+                    selected.append(unit)
+                    batch = trial
+        encoded = encode(batch)
 
         validate_batch(batch, self.assignment, self.context, self.rows, self.bindings, root=self.root)
-        require(_journal_attempts(self.journal) == batch["attempts"], "E_JOURNAL")
+        attempts, progress = _journal_attempts(self.journal)
+        require(attempts == batch["attempts"] and "prepared_sha256" not in progress, "E_JOURNAL")
+        self.journal.checkpoint({**progress, "prepared_sha256": sha(encoded)})
         self.journal.seal(encoded)
         self.journal.publish(encoded)
         return batch
-
-    def defer_comparison(self):
-        self.gaps.discard((None, "conflict-review-pending"))
-        self.gaps.discard((None, "conflict-coverage-incomplete"))
-        applicable = len(self.units) >= 2
-        self.comparison = empty_comparison("unavailable" if applicable else "not-applicable")
-        if applicable:
-            self.gaps.add((None, "conflict-coverage-incomplete"))
 
     def preflight(self):
         baseline = diagnostic_batch(self.assignment, self.context, [], "interrupted")
@@ -563,7 +575,7 @@ def _occurrence(selection):
 
 def diagnostic_batch(assignment, context, attempts, issue):
     gaps = {(index, issue) for index in range(len(assignment["sources"]))} | {(None, issue)}
-    return build_batch(assignment, context, 0, attempts, [], {}, {}, [], {},
+    return build_batch(assignment, context, 0, attempts, [], {}, {}, [], [],
                        empty_comparison(), gaps, {(None, issue)})
 
 
@@ -575,7 +587,10 @@ def _journal_attempts(journal):
     require(inventory <= fixed | records | temporary and
             {"owner.lock", "context.json", "progress.json"} <= inventory, "E_JOURNAL")
     state = decode(journal.read("progress.json", 32768), 32768)
-    require(isinstance(state, dict) and set(state) == {"records", "measurement"}, "E_JOURNAL")
+    require(isinstance(state, dict) and set(state) in (
+        {"records", "measurement"}, {"records", "measurement", "prepared_sha256"}), "E_JOURNAL")
+    if "prepared_sha256" in state:
+        validate_type(state["prepared_sha256"], "digest")
     manifest, measurement = state["records"], state["measurement"]
     require(isinstance(manifest, list) and len(manifest) <= 288, "E_JOURNAL")
     for offset, entry in enumerate(manifest):
@@ -602,7 +617,7 @@ def _journal_attempts(journal):
         validate_type(dispatch, "attempt")
         require(dispatch["sequence"] == sequence and dispatch["status"] == "interrupted" and
                 dispatch["completed_at"] is None and dispatch["issue"] == "interrupted" and
-                not dispatch["observed_bytes_complete"] and
+                not dispatch["observed_bytes_complete"] and "candidate_manifest" not in dispatch and
                 all(dispatch[field] is None for field in ("observed_bytes", "response_sha256",
                                                          "projection_sha256", "native_trace")), "E_JOURNAL")
         observed = measurement if measurement and measurement["sequence"] == sequence else None
@@ -615,13 +630,13 @@ def _journal_attempts(journal):
             break
         validate_type(result, "attempt")
         mutable = {"completed_at", "status", "issue", "response_sha256", "observed_bytes", "native_trace",
-                   "projection_sha256", "observed_bytes_complete"}
+                   "projection_sha256", "observed_bytes_complete", "candidate_manifest"}
         require(result["status"] != "interrupted" and
                 all(result[key] == dispatch[key] for key in dispatch.keys() - mutable) and
                 (observed is None or result["observed_bytes"] == observed["observed_bytes"] and
                  result["observed_bytes_complete"] == observed["complete"]), "E_JOURNAL")
         attempts.append(result)
-    return attempts
+    return attempts, state
 
 
 def _recover(root, assignment_id, execution_id, originals, original_assignment, *, allow_seal, test_mode):
@@ -640,7 +655,7 @@ def _recover(root, assignment_id, execution_id, originals, original_assignment, 
                                                         if key in paths})
         validate_context(context, assignment, bindings)
         limits = assignment["policy"]["limits"]
-        attempts = _journal_attempts(journal)
+        attempts, progress = _journal_attempts(journal)
         try:
             journal.read("intent.json", 256)
         except FileNotFoundError:
@@ -658,17 +673,21 @@ def _recover(root, assignment_id, execution_id, originals, original_assignment, 
                 batch = diagnostic_batch(assignment, context, attempts, "interrupted")
                 validate_batch(batch, assignment, context, rows, bindings, root=root)
                 encoded = encode(batch)
+                progress = {**progress, "prepared_sha256": sha(encoded)}
+                journal.checkpoint(progress)
                 journal.seal(encoded)
             else:
                 batch = decode(encoded, limits["artifact_bytes"])
-                require(batch["attempts"] == attempts, "E_JOURNAL")
+                require(batch["attempts"] == attempts and encode(batch) == encoded, "E_JOURNAL")
                 validate_batch(batch, assignment, context, rows, bindings, root=root)
+                require(progress.get("prepared_sha256") == sha(encoded), "E_INTENT")
                 journal.write("intent.json", encode({"batch_sha256": sha(encoded)}))
         else:
             encoded = journal.intended(limits["artifact_bytes"])
         batch = decode(encoded, limits["artifact_bytes"])
         require(batch["attempts"] == attempts and encode(batch) == encoded, "E_JOURNAL")
         validate_batch(batch, assignment, context, rows, bindings, root=root)
+        require(progress.get("prepared_sha256") == sha(encoded), "E_INTENT")
         if allow_seal:
             journal.publish(encoded)
         else:

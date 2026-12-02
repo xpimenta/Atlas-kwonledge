@@ -1,0 +1,17 @@
+{
+  "deterministic_pass": [
+    "test_evaluation.EvaluationTests.test_action053_critical_specimen_acceptance_blocks_threshold_at_33_of_36",
+    "test_evaluation.EvaluationTests.test_action053_missing_coverage_receipts_leave_all_36_tasks_incomplete",
+    "test_evaluation.EvaluationTests.test_action053_relabeled_synthetic_receipts_require_external_confirmation",
+    "test_extraction.ExtractionTests.test_action053_artifact_selection_charges_shared_literal_evidence_once",
+    "test_extraction.ExtractionTests.test_action053_artifact_selection_is_order_independent_and_accounts_for_no_fit",
+    "test_extraction.ExtractionTests.test_action053_conflict_scan_and_cross_execution_replays_cannot_corroborate",
+    "test_extraction.ExtractionTests.test_action053_coverage_checks_distinct_rules_sharing_one_cited_segment",
+    "test_extraction.ExtractionTests.test_action053_genuine_irrelevance_requires_an_independent_coverage_verdict",
+    "test_extraction.ExtractionTests.test_action053_interrupted_generation_preserves_candidate_dispositions_in_manifest",
+    "test_extraction.ExtractionTests.test_action053_missing_and_substituted_occurrence_are_rejected_even_for_duplicates",
+    "test_extraction.ExtractionTests.test_action053_missing_coverage_budget_cannot_complete_or_exclude",
+    "test_extraction.ExtractionTests.test_action053_pre_intent_removal_of_verified_unit_and_revision_is_rejected",
+    "test_extraction.ExtractionTests.test_action053_short_literal_source_is_withheld_in_each_candidate_field"
+  ]
+}

@@ -209,13 +209,40 @@
           },
           "minItems": 2,
           "maxItems": 120
+        },
+        "execution_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 144
+        },
+        "binding": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "purpose": {
+          "enum": [
+            "scan",
+            "corroboration"
+          ]
+        },
+        "criteria": {
+          "const": "potential-conflict-v1"
         }
       },
       "required": [
         "operation",
         "version",
         "scope",
-        "units"
+        "units",
+        "execution_id",
+        "sequence",
+        "binding",
+        "purpose",
+        "criteria"
       ]
     },
     "flag-potential-conflicts-output": {

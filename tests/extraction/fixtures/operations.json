@@ -141,6 +141,91 @@
   },
   {
     "input": {
+      "operation": "verify-extraction-fidelity",
+      "version": "0.1.0",
+      "scope": {
+        "constraints": [],
+        "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
+        "scope": "Rainfall measurement units"
+      },
+      "candidate": {
+        "kind": "claim",
+        "language": "en",
+        "text": "The supplied units account for the material relevant to this scope in the primary window.",
+        "qualifiers": [],
+        "uncertainty": null,
+        "evidence_handles": [
+          "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+        ]
+      },
+      "view": {
+        "context_start": 0,
+        "context_text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+        "core": {
+          "end": 73,
+          "profile": "unicode-code-point-v1",
+          "start": 0
+        },
+        "handles": [
+          {
+            "id": "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8",
+            "locator": {
+              "end": 73,
+              "profile": "unicode-code-point-v1",
+              "start": 0
+            }
+          }
+        ],
+        "observation_id": "175c36828e166c0caf8a11f4df9a9503df7ba41521c8c2357eae6c46565559e1",
+        "origin_url": "https://example.test/guides/rain?edition=2&locale=en",
+        "representation_sha256": "224f90d18152c56ec98b2e6f7f79d4de4baf91a04039b6a4228f017f4b648f19",
+        "source_id": "sha256:a2983bc87d36f6ae1c628112397ffa49d1db94a63b76e4d822007f973066f0bb",
+        "versions": {
+          "original": null,
+          "publisher": null
+        },
+        "covered_handles": [
+          "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+        ],
+        "coverage_units": [
+          {
+            "evidence_handles": [
+              "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+            ],
+            "kind": "claim",
+            "language": "en",
+            "qualifiers": [
+              {
+                "kind": "condition",
+                "text": "During staffed surveys"
+              }
+            ],
+            "text": "The guide uses millimeters for rainfall depth.",
+            "uncertainty": null
+          }
+        ]
+      },
+      "criteria": "scope-exclusion-v1",
+      "revision": "8f82413675bd4ec02c33e448dd94a3e7500b75ab34b20cbb4d7a37a5cde1b19c",
+      "execution_id": "22222222-2222-4222-8222-222222222222",
+      "sequence": 4,
+      "binding": "d009ddb4553db906adf399a9bf57f934ed296ed7bf94a64f1ad8884e00ec13be"
+    },
+    "output": {
+      "revision": "8f82413675bd4ec02c33e448dd94a3e7500b75ab34b20cbb4d7a37a5cde1b19c",
+      "binding": "d009ddb4553db906adf399a9bf57f934ed296ed7bf94a64f1ad8884e00ec13be",
+      "decision": "supported",
+      "reasons": [
+        "faithful"
+      ],
+      "evidence_handles": [
+        "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+      ],
+      "justification": "Synthetic adjudication."
+    }
+  },
+  {
+    "input": {
       "operation": "flag-potential-conflicts",
       "version": "0.1.0",
       "scope": {
@@ -229,7 +314,12 @@
             }
           }
         }
-      ]
+      ],
+      "execution_id": "22222222-2222-4222-8222-222222222222",
+      "sequence": 5,
+      "purpose": "scan",
+      "criteria": "potential-conflict-v1",
+      "binding": "ce8276f0c2c169341e423854c6efd9bfe3e0733f845533923f620560880fe8c0"
     },
     "output": {
       "coverage": "full",
@@ -244,7 +334,8 @@
           ],
           "rationale": "Guide statements give different units."
         }
-      ]
+      ],
+      "binding": "ce8276f0c2c169341e423854c6efd9bfe3e0733f845533923f620560880fe8c0"
     }
   }
 ]

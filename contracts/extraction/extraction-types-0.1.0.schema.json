@@ -979,6 +979,13 @@
         },
         "observed_bytes_complete": {
           "type": "boolean"
+        },
+        "candidate_manifest": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+          }
         }
       },
       "required": [
@@ -1513,6 +1520,13 @@
           },
           "maxItems": 36,
           "uniqueItems": true
+        },
+        "coverage_units": {
+          "type": "array",
+          "maxItems": 120,
+          "items": {
+            "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/candidate"
+          }
         }
       },
       "required": [
@@ -1648,11 +1662,15 @@
           },
           "minItems": 0,
           "maxItems": 30
+        },
+        "binding": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
         }
       },
       "required": [
         "coverage",
-        "flags"
+        "flags",
+        "binding"
       ]
     },
     "kind": {

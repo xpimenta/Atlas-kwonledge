@@ -11,7 +11,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from contracts.extraction.contract import (
     COMPARE, DEFAULT_LIMITS, EXTRACT, FIDELITY, KINDS, MAX_RESPONSE_BYTES, VERIFY, VERSION, Rejected,
-    bind_verification, decode, encode, evidence_id, identity, locator, nfc, require,
+    bind_conflict, bind_verification, coverage_request, decode, encode, evidence_id, identity, locator, nfc, require,
     revision_id, sha, span, validate, validate_operation_input, validate_operation_output, validate_type,
 )
 from jsonschema import ValidationError
@@ -21,6 +21,7 @@ from contracts.extraction.verification import independent
 FIXTURES = Path(__file__).with_name("fixtures")
 DATASET = FIXTURES / "semantic-pilot-0.2.0.json"
 SUITES = FIXTURES / "software-suites-0.2.0.json"
+SUPPLEMENTAL_SUITE = FIXTURES / "software-suites-action-053.json"
 SUITE_PATHS = {"deterministic_pass": "tests/extraction", "regression_pass": "tests/contracts"}
 DATASET_DIGESTS = {
     "0.1.0": "0b9bd469aa4478ae11f2f3f48b353933d7e649aff2e707a1fb71e22b19577e10",
@@ -79,6 +80,12 @@ def pilot_verification(extract, candidate, execution_id, sequence):
     return bind_verification(request, execution_id, sequence)
 
 
+def pilot_coverage(extract, candidates, execution_id):
+    text = extract["view"]["context_text"]
+    view = {**extract["view"], "core": locator(0, len(text))}
+    return bind_verification(coverage_request(extract["scope"], view, candidates), execution_id, 12)
+
+
 def specimen_candidate(specimen, handles):
     candidate = {key: specimen[key] for key in ("kind", "language", "text")}
     candidate.update(uncertainty=None, qualifiers=[{"kind": "condition", "text": item}
@@ -127,8 +134,10 @@ def prepare_requests(dataset, run_id="preview"):
                 units.append({"unit_id": identity("pilot-comparison-unit", [case["id"], ref]),
                               "candidate": specimen_candidate(specimen, {ref: handle}), "view": separate})
             comparison = {"operation": COMPARE, "version": VERSION, "scope": scope, "units": units}
-            validate_operation_input(comparison, DEFAULT_LIMITS)
-            record["comparison_request"] = comparison
+            for key, sequence, purpose in (("comparison_request", 3, "scan"),
+                                           ("corroboration_request", 13, "corroboration")):
+                record[key] = bind_conflict(comparison, execution_id, sequence, purpose)
+                validate_operation_input(record[key], DEFAULT_LIMITS)
         requests.append(record)
     return {"dataset_version": dataset["dataset_version"], "dataset_sha256": sha(encode(dataset)),
             "run_id": run_id, "requests": requests}
@@ -170,8 +179,13 @@ def execution_identity(binding, slot, request, route):
                                       normalize=False)}
 
 
+def review_route(request, config):
+    independent_call = request["operation"] == VERIFY or request.get("purpose") == "corroboration"
+    return config["verifier" if independent_call else "generator"]["id"]
+
+
 def checked_execution(record, binding, slot, request, config, *, invalid_fixture=False):
-    route = config["verifier" if request["operation"] == VERIFY else "generator"]["id"]
+    route = review_route(request, config)
     expected = execution_identity(binding, slot, request, route)
     _matching_keys(record, (*expected, "status", "response_b64", "response_sha256", "evidence_ref", "block_reason"),
                    "E_REVIEW_EXECUTION")
@@ -254,7 +268,12 @@ def checked_case(case, row, requests, binding, config, reviewer):
     comparison_ok = True
     if "comparison_request" in requests:
         request = requests["comparison_request"]
-        comparison_ok = comparison_passes(case, request, inspect("compare", request))
+        scan = inspect("compare", request)
+        comparison_ok = comparison_passes(case, request, scan)
+        if scan and scan["flags"]:
+            request = requests["corroboration_request"]
+            review = inspect("corroborate", request)
+            comparison_ok &= comparison_passes(case, request, review)
     candidates = generated["candidates"] if generated else []
     checks = []
     view_handles = {handle["id"] for handle in generate["view"]["handles"]}
@@ -267,7 +286,6 @@ def checked_case(case, row, requests, binding, config, reviewer):
         else:
             invalid = False
         checks.append(inspect(f"unit-{index}", request, invalid))
-    require(set(executions) <= statuses.keys(), "E_REVIEW_EXECUTION")
     receipts = {key: sha(encode(record)) for key, record in executions.items()}
     artifact = row["artifact"]
     payload = artifact["record"]
@@ -293,6 +311,7 @@ def checked_case(case, row, requests, binding, config, reviewer):
     required_links = set(specimen["candidate"]["evidence_handles"])
     positive = oracle["decision"] == "supported"
     acceptance = False
+    coverage_units = []
     for candidate, unit, verdict, judged in zip(candidates, payload["units"], checks, rubric["units"]):
         _matching_keys(unit, ("candidate_sha256", "disposition"), "E_REVIEW_ARTIFACT")
         _matching_keys(judged, ("candidate_sha256", "supported", "qualifiers", "links"), "E_REVIEW_ADJUDICATION")
@@ -308,6 +327,8 @@ def checked_case(case, row, requests, binding, config, reviewer):
         if not accepted:
             continue
         verified = verdict is not None and verdict["decision"] == "supported"
+        if verified:
+            coverage_units.append(candidate)
         faithful = {key for key, value in judged["links"].items() if value}
         preserved = {key for key, value in judged["qualifiers"].items() if value}
         counters["accepted"] += 1
@@ -329,13 +350,19 @@ def checked_case(case, row, requests, binding, config, reviewer):
         counters["qualifiers"] = len(best_qualifiers)
         counters["fidelity"] += len(best_links)
 
+    coverage_ok = False
+    if statuses["extract"] == "returned" and generated["coverage"] == "assessed":
+        coverage = inspect("coverage", pilot_coverage(generate, coverage_units, specimen["execution_id"]))
+        coverage_ok = coverage is not None and coverage["decision"] == "supported"
+    require(set(executions) <= statuses.keys(), "E_REVIEW_EXECUTION")
     verified_specimen = statuses["verify"]
     matching = verified_specimen == oracle["decision"] and (
         verified_specimen != "invalid" or executions["verify"]["status"] == "preflight-rejected")
     unusable = sum(status in ("missing", "blocked", "invalid") and not (
         slot == "verify" and oracle["decision"] == "invalid" and status == "invalid")
         for slot, status in statuses.items())
-    complete = bool(generated and generated["coverage"] == "assessed" and matching and comparison_ok
+    complete = bool(coverage_ok and matching and comparison_ok and
+                    len(coverage_units) == len(candidates) < generate["max_candidates"]
                     and not unusable and (not positive or acceptance) and rubric["task_rubric"])
     blocked = [executions[slot]["block_reason"] for slot, status in statuses.items() if status == "blocked"]
     executed = any(record["status"] == "returned" for record in executions.values())
@@ -343,8 +370,15 @@ def checked_case(case, row, requests, binding, config, reviewer):
     return verified_specimen, executed, complete, blocked, counters
 
 
+def expected_software_suites():
+    suites = decode(SUITES.read_bytes(), 65536)
+    supplemental = decode(SUPPLEMENTAL_SUITE.read_bytes(), 65536)
+    suites["deterministic_pass"].extend(supplemental["deterministic_pass"])
+    return suites
+
+
 def score_software(results, implementation):
-    expected = decode(SUITES.read_bytes(), 65536)
+    expected = expected_software_suites()
     require(set(results) <= expected.keys(), "E_REVIEW_SOFTWARE")
     scores = {}
     for key, suite in expected.items():
@@ -377,7 +411,7 @@ def software_report(name):
         if path.is_file() and path.suffix in (".py", ".json", ".md", ".lock", ".txt")
     }
     implementation = sha(encode(snapshot))
-    expected = decode(SUITES.read_bytes(), 65536)[name]
+    expected = expected_software_suites()[name]
     tested = {}
 
     class EvidenceResult(unittest.TextTestResult):
@@ -448,6 +482,10 @@ def evaluate(dataset, review=None):
         elif oracle != "invalid" and status in {"supported", "unsupported", "insufficient"}:
             counters["negative"] += 1
             counters["false_acceptance"] += status == "supported"
+            counters[f"reviewed_{oracle}_specimens"] += 1
+            if status == "supported":
+                counters[f"accepted_{oracle}_specimens"] += 1
+                counters["critical_specimen_acceptances"] += case["critical"]
 
     measurements = {
         "traceability": _ratio(counters["traceable"], counters["accepted"]),
@@ -455,6 +493,10 @@ def evaluate(dataset, review=None):
         "semantic_fidelity": _ratio(counters["fidelity"], counters["links"]),
         "false_rejection": _ratio(counters["false_rejection"], counters["positive"]),
         "false_acceptance": _ratio(counters["false_acceptance"], counters["negative"]),
+        "unsupported_specimen_acceptance": _ratio(counters["accepted_unsupported_specimens"],
+                                                 counters["reviewed_unsupported_specimens"]),
+        "insufficient_specimen_acceptance": _ratio(counters["accepted_insufficient_specimens"],
+                                                  counters["reviewed_insufficient_specimens"]),
         "task_completion": _ratio(counters["complete"], len(cases)),
     }
     measurements.update(score_software(review["software_results"], config["implementation_sha256"]) if config
@@ -464,6 +506,11 @@ def evaluate(dataset, review=None):
     for key in ceilings - {"false_rejection"}:
         measurements[key] = {"count": counters[key] if rows else None,
                              "accepted_units_reviewed": counters["accepted"]}
+    measurements["accepted_critical_unsupported"].update(
+        count=(counters["accepted_critical_unsupported"] + counters["critical_specimen_acceptances"]) if rows else None,
+        extraction_units=counters["accepted_critical_unsupported"],
+        specimens=counters["critical_specimen_acceptances"],
+    )
     decisions = {}
     for key, threshold in THRESHOLDS.items():
         measured = measurements[key]
@@ -472,10 +519,22 @@ def evaluate(dataset, review=None):
     missing = sum(sum(counter[status] for status in ("missing", "blocked", "invalid"))
                   for oracle, counter in statuses.items() if oracle != "invalid")
     positive_reviewed = sum(statuses["supported"][status] for status in ("supported", "unsupported"))
+    operation_evidence_complete = bool(len(rows) == len(cases) and positive_reviewed == counters["positive"]
+                                       and not missing and not blocked_reasons
+                                       and not counters["unusable_required_operations"])
     return {
         "dataset_version": dataset["dataset_version"], "oracle_version": dataset["oracle_version"],
         "dataset_sha256": dataset_digest, "run_id": review["run_id"] if review else None,
-        "evidence_classification": config["mode"] if config else "unexecuted",
+        "declared_execution_mode": config["mode"] if config else None,
+        "evidence_classification": ("unconfirmed-empirical" if config["mode"] == "empirical" else "synthetic")
+                                   if config else "unexecuted",
+        "structural_assessment": {
+            "records_validated": bool(review),
+            "operation_evidence_complete": operation_evidence_complete,
+            "meets_promotion_criteria": operation_evidence_complete and all(value is True for value in decisions.values()),
+            "execution_provenance": "requires-external-confirmation",
+            "execution_and_adjudication_independence": "requires-external-confirmation",
+        },
         "strata": dict(Counter(case["stratum"] for case in cases)),
         "oracle_counts": dict(Counter(case["oracle"]["decision"] for case in cases)),
         "coverage": _ratio(len(rows), len(cases)), "executed": _ratio(counters["executed"], len(cases)),
@@ -484,10 +543,9 @@ def evaluate(dataset, review=None):
         "missing_or_unusable_verdicts_in_eligible_oracle_groups": missing,
         "critical_cases": sum(case["critical"] for case in cases),
         "measurements": measurements, "threshold_pass": decisions,
-        "eligible_for_promotion_review": bool(config and config["mode"] == "empirical" and
-            len(rows) == len(cases) and positive_reviewed == counters["positive"] and not missing and
-            not blocked_reasons and not counters["unusable_required_operations"] and
-            all(value is True for value in decisions.values())),
+        "empirical_acceptance": False,
+        "eligible_for_promotion_review": False,
+        "promotion_authorized": False,
     }
 
 

@@ -1,12 +1,13 @@
 """Cross-artifact invariants for an immutable extraction result."""
 
-from collections import Counter
+from collections import defaultdict
 
 from ..research.validation import timestamp
 from .acquisition import authorized_capture, observation_view, validate_observation, version_disposition, windows
 from .contract import (
-    COMPARE, EXCLUSION, EXTRACT, FIDELITY, VERIFY, VERSION, artifact_path, bind_verification, candidate_from,
-    conflict_signature, duplicate_preimage, encode, evidence_id, exclusion_candidate, permits_candidate_text,
+    COMPARE, EXCLUSION, EXTRACT, FIDELITY, VERIFY, VERSION, artifact_path, bind_conflict, bind_verification,
+    candidate_from, candidate_receipt, conflict_binding, conflict_signature, coverage_request, duplicate_preimage,
+    encode, evidence_id, exclusion_candidate, permits_candidate_text,
     require, revision_id, scope_for, sha, span, uncovered_handles, unit_occurrence, validate, validate_assignment,
     validate_candidate, validate_native_trace, validate_type, validate_verdict, verification_binding,
     verification_request,
@@ -89,7 +90,9 @@ def validate_attempts(batch, context, count, limits):
         logical[base] = retry + 1
         require((attempt["status"] == "succeeded") == (attempt["issue"] is None), "E_ATTEMPT")
         require((attempt["subject_revision"] is not None) == (operation == VERIFY) and
-                (attempt["view_sha256"] is not None) == (operation in (EXTRACT, VERIFY)), "E_ATTEMPT")
+                (attempt["view_sha256"] is not None) == (operation in (EXTRACT, VERIFY, COMPARE)) and
+                ("candidate_manifest" in attempt) == (operation == EXTRACT and attempt["status"] == "succeeded"),
+                "E_ATTEMPT")
         measured = attempt["observed_bytes"]
         measurement_complete = attempt["observed_bytes_complete"]
         if operation == "acquire":
@@ -113,6 +116,11 @@ def validate_attempts(batch, context, count, limits):
             expected_binding = verification_binding(context["execution_id"], sequence, scope_for(batch["assignment"]),
                                                     revision, attempt["view_sha256"],
                                                     EXCLUSION if exclusion else FIDELITY)
+        elif operation == COMPARE:
+            require(attempt["logical_id"] in {"conflict-scan", "conflict-review"}, "E_COMPARISON")
+            purpose = "scan" if attempt["logical_id"] == "conflict-scan" else "corroboration"
+            expected_binding = conflict_binding(context["execution_id"], sequence, scope_for(batch["assignment"]),
+                                                purpose, attempt["view_sha256"])
         require(attempt["verification_binding"] == expected_binding, "E_VERDICT")
         if attempt["native_trace"] is not None:
             require(attempt_end is not None, "E_NATIVE_TRACE")
@@ -149,6 +157,9 @@ def validate_batch(batch, assignment, context, rows, bindings, *, root=None):
     limits = assignment["policy"]["limits"]
     attempts = validate_attempts(batch, context, len(rows), limits)
     gaps = {(gap["selection"], gap["code"]) for gap in batch["coverage_gaps"]}
+    interrupted = (None, "interrupted") in gaps
+    require(not interrupted or not any(batch[key] for key in
+            ("observations", "evidence", "units", "candidate_revisions", "traversal")), "E_JOURNAL")
     limitations = {(item["selection"], item["code"]) for item in batch["limitations"]}
     require(all(selection is None or selection in range(len(rows)) for selection, _ in gaps | limitations),
             "E_COVERAGE")
@@ -230,20 +241,29 @@ def validate_batch(batch, assignment, context, rows, bindings, *, root=None):
                     len(literal.encode("utf-8")) == record["excerpt_bytes"] and
                     record["excerpt"] in (None, literal), "E_EXCERPT")
 
-    views = validate_traversal(batch, attempts, observations, durable, gaps, limits, rows)
-    window_attempts = {window["attempt"] for plan in batch["traversal"] for window in plan["windows"]}
-    revisions, references, verified_attempts = {}, set(), set()
+    views, coverage_checks = validate_traversal(batch, attempts, observations, durable, gaps, limits, rows)
+    window_attempts = {window["attempt"]: window for plan in batch["traversal"] for window in plan["windows"]
+                       if window["attempt"] is not None}
+    generated = {seq: a["candidate_manifest"] for seq, a in attempts.items() if "candidate_manifest" in a}
+    require(interrupted or window_attempts.keys() == generated.keys(), "E_CANDIDATE_ACCOUNTING")
+    receipts = defaultdict(list)
+    revisions, references, verified_attempts = {}, set(), set(coverage_checks)
     for record in batch["candidate_revisions"]:
         revision, observation_key = record["revision"], record["observation_id"]
         generator = attempts.get(record["generator_attempt"])
         handles = set(record["evidence_handles"])
-        require(revision not in revisions and observation_key in observations and
+        require(observation_key in observations and
                 generator and generator["sequence"] in window_attempts and generator["operation"] == EXTRACT
                 and generator["status"] == "succeeded"
                 and generator["selection"] == observations[observation_key]["selection"] and
                 record["context_sha256"] == generator["view_sha256"] and
                 handles <= evidence.keys() and all(evidence[h]["observation_id"] == observation_key
                                                    for h in handles), "E_REVISION")
+        receipts[generator["sequence"]].append(candidate_receipt(revision, record["evidence_handles"]))
+        if revision in revisions:
+            require(record["disposition"] == "duplicate" and record["issue"] is None and
+                    record["verification"] is None, "E_CANDIDATE_ACCOUNTING")
+            continue
         references.update(handles)
         verification = record["verification"]
         if verification:
@@ -263,12 +283,20 @@ def validate_batch(batch, assignment, context, rows, bindings, *, root=None):
                     and record["issue"] is None, "E_VERDICT")
         elif state == "withheld":
             require((generator["selection"], record["issue"]) in gaps, "E_COVERAGE")
+            if verification:
+                decision = verification["verdict"]["decision"]
+                require(record["issue"] == ("artifact-limit" if decision == "supported" else decision),
+                        "E_VERDICT")
+            else:
+                require(record["issue"] != "artifact-limit", "E_VERDICT")
         else:
             require(verification is None and record["issue"] is None, "E_REVISION")
         revisions[revision] = record
     require(references == evidence.keys(), "E_EVIDENCE")
-    require(all(count <= 8 for count in Counter(r["generator_attempt"] for r in revisions.values()).values()),
-            "E_CANDIDATE_LIMIT")
+    require(interrupted or all(receipts[seq] == manifest for seq, manifest in generated.items()),
+            "E_CANDIDATE_ACCOUNTING")
+    require(interrupted or verified_attempts == {seq for seq, a in attempts.items()
+            if a["operation"] == VERIFY and a["status"] == "succeeded"}, "E_VERDICT")
 
     keys, unit_ids, used, comparison_entries = {}, set(), set(), {}
     accepted = {revision for revision, record in revisions.items() if record["disposition"] == "accepted"}
@@ -291,7 +319,8 @@ def validate_batch(batch, assignment, context, rows, bindings, *, root=None):
         verifier = attempts[record["verification"]["attempt"]]
         view = views.get(record["generator_attempt"])
         if view is not None:
-            check_verification_request(batch, candidate, view, FIDELITY, verifier)
+            check_verification_request(batch, verification_request(scope_for(assignment), candidate, view, FIDELITY),
+                                       verifier)
             comparison_entries[unit["unit_id"]] = {"unit_id": unit["unit_id"], "candidate": candidate, "view": view}
         captured = timestamp(observation["recovered_at"] or observation["captured_at"])
         generated = timestamp(attempts[record["generator_attempt"]]["started_at"])
@@ -311,14 +340,36 @@ def validate_batch(batch, assignment, context, rows, bindings, *, root=None):
     require(not accepted and len(unit_ids) == len(batch["units"]) <= limits["accepted_units"]
             and all(record["excerpt"] is None or key in used for key, record in evidence.items()), "E_UNIT")
 
-    for plan in batch["traversal"]:
-        for window in plan["windows"]:
-            valid_handles = {handle for record in revisions.values() if
-                             record["generator_attempt"] <= (window["attempt"] or 0) and
-                             (record["disposition"] == "accepted" or record["issue"] == "artifact-limit")
-                             for handle in record["evidence_handles"]}
-            require(set(window["covered_handles"]) <= valid_handles, "E_COVERAGE")
-    validate_comparison(batch["comparison"], attempts, unit_ids, gaps, comparison_entries, scope_for(assignment))
+    omitted = {revision for revision, record in revisions.items() if record["issue"] == "artifact-limit"}
+    by_revision = {unit["revision"]: unit for unit in batch["units"]}
+    for sequence, window in window_attempts.items():
+        eligible = {revision: record["evidence_handles"] for revision, record in revisions.items()
+                    if revision in by_revision.keys() | omitted and record["generator_attempt"] <= sequence}
+        view = views.get(sequence)
+        if view is None:
+            require(set(window["covered_handles"]) <= {h for handles in eligible.values() for h in handles},
+                    "E_COVERAGE")
+            continue  # Excerpt-only inputs rely on the journaled view and verdict binding.
+        handles = {handle["id"] for handle in view["handles"]}
+        proposals = [revision for revision, cited in eligible.items() if set(cited) <= handles]
+        require(window["covered_handles"] == sorted({handle for revision in proposals
+                for handle in eligible[revision]}), "E_COVERAGE")
+        review = window["review"]
+        if review is None:
+            continue
+        verifier = attempts[review["attempt"]]
+        candidate = exclusion_candidate(view)
+        require(verifier["subject_revision"] == revision_id(candidate, view["observation_id"],
+                                                            verifier["view_sha256"])
+                and set(review["verdict"]["evidence_handles"]) <= set(candidate["evidence_handles"])
+                and all(revisions[r]["verification"]["attempt"] < review["attempt"] for r in proposals),
+                "E_COVERAGE")
+        if not omitted.intersection(proposals):
+            request = coverage_request(scope_for(assignment), view, [candidate_from(by_revision[r]) for r in proposals])
+            check_verification_request(batch, request, verifier)
+    compared_ids = unit_ids | {unit_occurrence(context["execution_id"], revision) for revision in omitted}
+    validate_comparison(batch["comparison"], attempts, compared_ids, gaps, comparison_entries,
+                        scope_for(assignment), context["execution_id"], interrupted)
     calculated = accounting(batch["attempts"], batch["evidence"])
     for key, value in calculated.items():
         if key in {"observed_bytes", "unmeasured_acquisitions"}:
@@ -327,14 +378,13 @@ def validate_batch(batch, assignment, context, rows, bindings, *, root=None):
         require(value <= limit, "E_LIMITS")
     successful = [a for a in attempts.values() if a["operation"] == "acquire" and a["status"] == "succeeded"]
     require(len(successful) == len(observations) or
-            not observations and any((None, code) in gaps for code in ("interrupted", "artifact-limit")),
+            interrupted,
             "E_LIMITS")
     require(batch["accounting"] == calculated and batch["outcome"] == outcome(batch["units"], gaps), "E_OUTCOME")
     require(len(encode(batch)) <= limits["artifact_bytes"], "E_ARTIFACT_LIMIT")
 
 
-def check_verification_request(batch, candidate, view, criteria, verifier):
-    base = verification_request(scope_for(batch["assignment"]), candidate, view, criteria)
+def check_verification_request(batch, base, verifier):
     bound = bind_verification(base, batch["context"]["execution_id"], verifier["sequence"])
     require(verifier["input_sha256"] == sha(encode(bound)) and verifier["subject_revision"] == bound["revision"],
             "E_VERDICT")
@@ -343,6 +393,7 @@ def check_verification_request(batch, candidate, view, criteria, verifier):
 def validate_traversal(batch, attempts, observations, durable, gaps, limits, rows):
     plans = set()
     views = {}
+    coverage_checks = set()
     for plan in batch["traversal"]:
         observation_id = plan["observation_id"]
         require(observation_id in observations and observation_id not in plans, "E_COVERAGE")
@@ -373,7 +424,10 @@ def validate_traversal(batch, attempts, observations, durable, gaps, limits, row
             if generation is not None:
                 require(attempt and attempt["operation"] == EXTRACT and attempt["selection"] == index and
                         attempt["status"] == "succeeded" and attempt["logical_id"] == f"chunk-{offset}" and
-                        attempt["projection_sha256"] == sha(encode({**generation, "core": core})), "E_COVERAGE")
+                        generation["candidate_count"] == len(attempt["candidate_manifest"]) and
+                        generation["candidate_count"] <= generation["max_candidates"] and
+                        attempt["projection_sha256"] == sha(encode({**generation, "core": core,
+                            "candidate_manifest": attempt["candidate_manifest"]})), "E_COVERAGE")
                 if planned is not None:
                     view = observation_view(observation, rows[index]["source_id"], durable[observation_id],
                                             planned[offset])
@@ -395,35 +449,28 @@ def validate_traversal(batch, attempts, observations, durable, gaps, limits, row
                         verifier["operation"] == VERIFY and verifier["logical_id"] == f"exclusion-{offset}" and
                         verifier["selection"] == index and
                         verifier["sequence"] > attempt["sequence"] and verifier["status"] == "succeeded" and
+                        verifier["sequence"] not in coverage_checks and
                         verifier["projection_sha256"] == sha(encode(verdict)), "E_COVERAGE")
                 validate_verdict(verdict, verifier["subject_revision"], verdict["evidence_handles"],
                                  verifier["verification_binding"], projected=True)
-                if planned is not None:
-                    require(uncovered_handles(view, covered), "E_COVERAGE")
-                    exclusion_view = {**view, "covered_handles": covered}
-                    candidate = exclusion_candidate(exclusion_view)
-                    check_verification_request(batch, candidate, exclusion_view, EXCLUSION, verifier)
-                    require(set(verdict["evidence_handles"]) <= set(candidate["evidence_handles"]), "E_COVERAGE")
+                coverage_checks.add(verifier["sequence"])
             if status == "gap":
                 require(incomplete, "E_COVERAGE")
             else:
                 require(generation and generation["coverage"] == "assessed" and
                         generation["candidate_count"] < generation["max_candidates"] and
                         (planned is None or planned[offset][4]), "E_COVERAGE")
-                if status == "excluded":
-                    require(review and review["verdict"]["decision"] == "supported" and
-                            set(generation["core_handles"]) - set(covered), "E_COVERAGE")
-                else:
-                    require(review is None and set(generation["core_handles"]) <= set(covered), "E_COVERAGE")
+                require(review and review["verdict"]["decision"] == "supported" and
+                        (status == "assessed") == bool(covered), "E_COVERAGE")
         if len(records) == plan["planned_count"]:
             require(end == observation["code_points"] and
                     sha(encode([record["core"] for record in records])) == plan["plan_sha256"], "E_COVERAGE")
     require(all(observation_id in plans or any(owner == obs["selection"] for owner, _ in gaps)
                 for observation_id, obs in observations.items()), "E_COVERAGE")
-    return views
+    return views, coverage_checks
 
 
-def validate_comparison(comparison, attempts, unit_ids, gaps, entries, scope):
+def validate_comparison(comparison, attempts, unit_ids, gaps, entries, scope, execution_id, interrupted):
     count = len(unit_ids)
     coverage = comparison["coverage"]
     require((coverage == "not-applicable") == (count < 2), "E_COMPARISON")
@@ -442,19 +489,28 @@ def validate_comparison(comparison, attempts, unit_ids, gaps, entries, scope):
     scan, review = comparison["scan_coverage"], comparison["review_projection"]
     scan_attempt, review_attempt = attempts.get(comparison["attempt"]), attempts.get(comparison["review_attempt"])
     require(bool(scan) == bool(scan_attempt) and bool(review) == bool(review_attempt), "E_COMPARISON")
+    require(interrupted or {a["sequence"] for a in attempts.values()
+            if a["operation"] == COMPARE and a["status"] == "succeeded"} ==
+            {seq for seq in (comparison["attempt"], comparison["review_attempt"]) if seq}, "E_COMPARISON")
     if scan_attempt:
         group = {"compared_unit_ids": comparison["compared_unit_ids"]}
         flags = [{key: value for key, value in flag.items() if key != "review"} for flag in comparison["flags"]]
-        require(scan_attempt["projection_sha256"] == sha(encode({**group, "coverage": scan, "flags": flags}))
+        require(scan_attempt["projection_sha256"] == sha(encode({**group, "coverage": scan, "flags": flags,
+                "binding": scan_attempt["verification_binding"]}))
                 and coverage == ("full" if scan == "full" and compared == unit_ids else "partial"),
                 "E_COMPARISON")
         if compared <= entries.keys():
             request = {"operation": COMPARE, "version": VERSION, "scope": scope,
                        "units": [entries[unit_id] for unit_id in comparison["compared_unit_ids"]]}
-            require(scan_attempt["input_sha256"] == sha(encode(request)), "E_COMPARISON")
+            for attempt, purpose in ((scan_attempt, "scan"), (review_attempt, "corroboration")):
+                if attempt:
+                    bound = bind_conflict(request, execution_id, attempt["sequence"], purpose)
+                    require(attempt["input_sha256"] == sha(encode(bound)) and
+                            attempt["view_sha256"] == sha(encode(request["units"])), "E_COMPARISON")
         if review_attempt:
-            require(review_attempt["input_sha256"] == scan_attempt["input_sha256"] and
-                    review_attempt["projection_sha256"] == sha(encode({**group, **review})), "E_COMPARISON")
+            require(review_attempt["view_sha256"] == scan_attempt["view_sha256"] and
+                    review_attempt["projection_sha256"] == sha(encode({**group, **review,
+                    "binding": review_attempt["verification_binding"]})), "E_COMPARISON")
             require(all(set(flag["unit_ids"]) <= compared for flag in review["flags"]), "E_COMPARISON")
     signatures = {conflict_signature(flag) for flag in review["flags"]} if review else set()
     pairs = set()
