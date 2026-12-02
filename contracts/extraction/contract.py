@@ -24,6 +24,8 @@ KINDS = ("claim", "concept", "definition", "relationship", "procedure", "example
 EXTRACT = "extract-content"
 VERIFY = "verify-extraction-fidelity"
 COMPARE = "flag-potential-conflicts"
+FIDELITY = "source-fidelity-v1"
+EXCLUSION = "scope-exclusion-v1"
 OPERATIONS = (EXTRACT, VERIFY, COMPARE)
 CANDIDATE_FIELDS = ("kind", "language", "text", "qualifiers", "evidence_handles", "uncertainty")
 MAX_RESPONSE_BYTES = 65536
@@ -198,6 +200,84 @@ def candidate_from(unit):
     return {key: unit[key] for key in CANDIDATE_FIELDS}
 
 
+def verification_binding(execution_id, sequence, scope, revision, view_sha256, criteria):
+    # The revision commits to the exact candidate and view; the rest commits to
+    # all remaining fields of this operation and to the reserved dispatch.
+    return identity("verification-authorization", [
+        execution_id, sequence, VERIFY, VERSION, scope, revision, view_sha256, criteria,
+    ], normalize=False)
+
+
+def bind_verification(request, execution_id, sequence):
+    return {**request, "execution_id": execution_id, "sequence": sequence,
+            "binding": verification_binding(execution_id, sequence, request["scope"], request["revision"],
+                                            sha(encode(request["view"])), request["criteria"])}
+
+
+def verification_request(scope, candidate, view, criteria):
+    return {"operation": VERIFY, "version": VERSION, "scope": scope, "candidate": candidate,
+            "view": view, "criteria": criteria,
+            "revision": revision_id(candidate, view["observation_id"], sha(encode(view)))}
+
+
+def exclusion_candidate(view):
+    first = uncovered_handles(view, view["covered_handles"])[0]
+    return {"kind": "claim", "language": "en",
+            "text": "The uncovered portion of the primary window adds no material relevant to this scope.",
+            "qualifiers": [], "uncertainty": None, "evidence_handles": [first]}
+
+
+def uncovered_handles(view, covered):
+    core = view["core"]
+    return [item["id"] for item in view["handles"] if item["id"] not in covered and
+            core["start"] <= item["locator"]["start"] < item["locator"]["end"] <= core["end"] and
+            span(view["context_text"], locator(item["locator"]["start"] - view["context_start"],
+                                              item["locator"]["end"] - view["context_start"])).strip()]
+
+
+def verification_projection(response):
+    return {key: response[key] for key in ("binding", "revision", "decision", "reasons", "evidence_handles")}
+
+
+def generation_projection(request, response):
+    return {**{key: response[key] for key in ("relevance", "coverage", "issue")},
+            "candidate_count": len(response["candidates"]), "max_candidates": request["max_candidates"],
+            "core_handles": uncovered_handles(request["view"], ())}
+
+
+def conflict_projection(request, response):
+    flags = [{"unit_ids": flag["unit_ids"],
+              "affected_conditions_sha256": sorted(sha(nfc(text).encode()) for text in flag["affected_conditions"]),
+              "rationale_sha256": sha(flag["rationale"].encode())} for flag in response["flags"]]
+    return {"compared_unit_ids": [unit["unit_id"] for unit in request["units"]],
+            "coverage": response["coverage"], "flags": flags}
+
+
+def conflict_signature(flag):
+    return frozenset(flag["unit_ids"]), tuple(flag["affected_conditions_sha256"])
+
+
+def permits_candidate_text(candidate, text):
+    """Conservative literal-copy guard for fields intended to contain paraphrases."""
+    def normalized(value):
+        return " ".join(re.findall(r"\w+", nfc(value).casefold()))
+
+    source = normalized(text)
+    padded_source = " " + source + " "
+    fields = [candidate["text"], *(qualifier["text"] for qualifier in candidate["qualifiers"])]
+    if isinstance(candidate["uncertainty"], str):
+        fields.append(candidate["uncertainty"])
+    for field in [candidate["language"], *fields, " ".join(fields)]:
+        fragment = normalized(field)
+        if len(source) >= 24 and source in fragment:
+            return False
+        words = fragment.split()
+        if any(" " + " ".join(words[index:index + 12]) + " " in padded_source
+               for index in range(len(words) - 11)):
+            return False
+    return True
+
+
 def validate_candidate(candidate, handles, kinds, max_spans):
     validate_type(candidate, "candidate")
     require(candidate["kind"] in kinds and 0 < len(candidate["evidence_handles"]) <= max_spans
@@ -208,6 +288,10 @@ def validate_candidate(candidate, handles, kinds, max_spans):
 
 def validate_view(view):
     ids = set()
+    if "core" in view:
+        core = view["core"]
+        require(view["context_start"] <= core["start"] < core["end"] <=
+                view["context_start"] + len(view["context_text"]), "E_LOCATOR")
     for handle in view["handles"]:
         require(handle["id"] not in ids, "E_HANDLE")
         ids.add(handle["id"])
@@ -234,19 +318,30 @@ def validate_operation_input(request, limits):
             validate_candidate(entry["candidate"], handles, KINDS, limits["spans_per_unit"])
     if operation == VERIFY:
         view = request["view"]
+        view_digest = sha(encode(view))
         require(request["revision"] == revision_id(request["candidate"], view["observation_id"],
-                                                   sha(encode(view))), "E_REVISION")
+                                                   view_digest), "E_REVISION")
+        require(request["binding"] == verification_binding(request["execution_id"], request["sequence"],
+                request["scope"], request["revision"], view_digest, request["criteria"]), "E_VERDICT")
+        if request["criteria"] == EXCLUSION:
+            require("core" in view and "covered_handles" in view and
+                    set(view["covered_handles"]) <= {handle["id"] for handle in view["handles"]}
+                    and uncovered_handles(view, view["covered_handles"]), "E_COVERAGE")
+            require(request["candidate"] == exclusion_candidate(view), "E_COVERAGE")
+        else:
+            require("covered_handles" not in view, "E_COVERAGE")
 
 
-def validate_verdict(verdict, revision, handles):
-    validate_type(verdict, "verdict")
+def validate_verdict(verdict, revision, handles, binding, *, projected=False):
+    validate_type(verdict, "verdictProjection" if projected else "verdict")
     references = set(verdict["evidence_handles"])
-    require(verdict["revision"] == revision and references <= set(handles), "E_VERDICT")
+    require(verdict["binding"] == binding and verdict["revision"] == revision
+            and references <= set(handles), "E_VERDICT")
     if verdict["decision"] == "supported":
         require(verdict["reasons"] == ["faithful"] and references == set(handles), "E_VERDICT")
     else:
         require("faithful" not in verdict["reasons"], "E_VERDICT")
-    require(verdict["justification"].strip(), "E_VERDICT")
+    require(projected or verdict["justification"].strip(), "E_VERDICT")
 
 
 def validate_operation_output(request, response):
@@ -266,14 +361,16 @@ def validate_operation_output(request, response):
             validate_candidate(candidate, {h["id"] for h in request["view"]["handles"]},
                                request["allowed_kinds"], request["max_spans"])
     elif operation == VERIFY:
-        validate_verdict(response, request["revision"], request["candidate"]["evidence_handles"])
+        validate_verdict(response, request["revision"], request["candidate"]["evidence_handles"], request["binding"])
     else:
         members = {unit["unit_id"] for unit in request["units"]}
         seen = set()
         for flag in response["flags"]:
             pair = frozenset(flag["unit_ids"])
             require(pair <= members and pair not in seen and flag["rationale"].strip()
-                    and all(condition.strip() for condition in flag["affected_conditions"]), "E_CONFLICT")
+                    and all(condition.strip() for condition in flag["affected_conditions"])
+                    and len({nfc(condition) for condition in flag["affected_conditions"]})
+                    == len(flag["affected_conditions"]), "E_CONFLICT")
             seen.add(pair)
 
 def validate_native_trace(trace):

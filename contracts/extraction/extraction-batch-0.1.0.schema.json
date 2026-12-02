@@ -342,7 +342,7 @@
                     "maximum": 144
                   },
                   "verdict": {
-                    "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/verdict"
+                    "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/verdictProjection"
                   }
                 },
                 "required": [
@@ -488,21 +488,19 @@
                 "maxItems": 2,
                 "uniqueItems": true
               },
-              "affected_conditions": {
+              "affected_conditions_sha256": {
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 500
+                  "pattern": "^[0-9a-f]{64}$"
                 },
                 "minItems": 1,
                 "maxItems": 8,
                 "uniqueItems": true
               },
-              "rationale": {
+              "rationale_sha256": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 500
+                "pattern": "^[0-9a-f]{64}$"
               },
               "review": {
                 "enum": [
@@ -513,13 +511,90 @@
             },
             "required": [
               "unit_ids",
-              "affected_conditions",
-              "rationale",
+              "affected_conditions_sha256",
+              "rationale_sha256",
               "review"
             ]
           },
           "minItems": 0,
           "maxItems": 30
+        },
+        "scan_coverage": {
+          "anyOf": [
+            {
+              "enum": [
+                "full",
+                "partial"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_projection": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coverage": {
+                  "enum": [
+                    "full",
+                    "partial"
+                  ]
+                },
+                "flags": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "unit_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "uniqueItems": true
+                      },
+                      "affected_conditions_sha256": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "uniqueItems": true
+                      },
+                      "rationale_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    "required": [
+                      "unit_ids",
+                      "affected_conditions_sha256",
+                      "rationale_sha256"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "coverage",
+                "flags"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -527,7 +602,9 @@
         "attempt",
         "review_attempt",
         "compared_unit_ids",
-        "flags"
+        "flags",
+        "scan_coverage",
+        "review_projection"
       ]
     },
     "coverage_gaps": {
@@ -683,8 +760,7 @@
       "properties": {
         "observed_bytes": {
           "type": "integer",
-          "minimum": 0,
-          "maximum": 2000000
+          "minimum": 0
         },
         "retained_bytes": {
           "type": "integer",
@@ -710,6 +786,11 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 96
+        },
+        "unmeasured_acquisitions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144
         }
       },
       "required": [
@@ -718,8 +799,173 @@
         "acquisition_attempts",
         "initial_calls",
         "total_retries",
-        "semantic_calls"
+        "semantic_calls",
+        "unmeasured_acquisitions"
       ]
+    },
+    "traversal": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "planned_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plan_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "windows": {
+            "type": "array",
+            "maxItems": 145,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "core": {
+                  "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/locator"
+                },
+                "attempt": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 144
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "assessed",
+                    "excluded",
+                    "gap"
+                  ]
+                },
+                "generation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "relevance": {
+                          "enum": [
+                            "relevant",
+                            "irrelevant",
+                            "uncertain"
+                          ]
+                        },
+                        "coverage": {
+                          "enum": [
+                            "assessed",
+                            "partial",
+                            "unassessed"
+                          ]
+                        },
+                        "issue": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/issue"
+                            }
+                          ]
+                        },
+                        "candidate_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 8
+                        },
+                        "max_candidates": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 8
+                        },
+                        "core_handles": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+                          },
+                          "maxItems": 12,
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "relevance",
+                        "coverage",
+                        "issue",
+                        "candidate_count",
+                        "max_candidates",
+                        "core_handles"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "review": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "attempt": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 144
+                        },
+                        "verdict": {
+                          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/verdictProjection"
+                        }
+                      },
+                      "required": [
+                        "attempt",
+                        "verdict"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "covered_handles": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+                  },
+                  "maxItems": 36,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "core",
+                "attempt",
+                "status",
+                "generation",
+                "review",
+                "covered_handles"
+              ]
+            }
+          }
+        },
+        "required": [
+          "observation_id",
+          "planned_count",
+          "plan_sha256",
+          "windows"
+        ]
+      }
     }
   },
   "required": [
@@ -743,6 +989,7 @@
     "limitations",
     "attempts",
     "attempt_observability",
-    "accounting"
+    "accounting",
+    "traversal"
   ]
 }

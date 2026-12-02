@@ -21,6 +21,11 @@
       "view": {
         "context_start": 0,
         "context_text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+        "core": {
+          "end": 73,
+          "profile": "unicode-code-point-v1",
+          "start": 0
+        },
         "handles": [
           {
             "id": "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8",
@@ -66,6 +71,7 @@
   },
   {
     "input": {
+      "binding": "4466c54d08e575c80d287342428dcd686e04e0c75139ec9fe882daa940e0a61e",
       "candidate": {
         "evidence_handles": [
           "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
@@ -82,17 +88,24 @@
         "uncertainty": null
       },
       "criteria": "source-fidelity-v1",
+      "execution_id": "22222222-2222-4222-8222-222222222222",
       "operation": "verify-extraction-fidelity",
-      "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "revision": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
       "scope": {
         "constraints": [],
         "learning_objective": "Interpret rainfall measurements from synthetic datasets.",
         "scope": "Rainfall measurement units"
       },
+      "sequence": 3,
       "version": "0.1.0",
       "view": {
         "context_start": 0,
         "context_text": "During staffed surveys, the guide records rainfall depth in millimeters.\n",
+        "core": {
+          "end": 73,
+          "profile": "unicode-code-point-v1",
+          "start": 0
+        },
         "handles": [
           {
             "id": "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8",
@@ -114,7 +127,8 @@
       }
     },
     "output": {
-      "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "revision": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
+      "binding": "4466c54d08e575c80d287342428dcd686e04e0c75139ec9fe882daa940e0a61e",
       "decision": "supported",
       "reasons": [
         "faithful"

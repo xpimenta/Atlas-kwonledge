@@ -7,17 +7,19 @@ from urllib.parse import urlsplit
 
 from ..research.execution import utc_now
 from ..research.validation import normalize_url, timestamp
-from .contract import VERSION, Rejected, decode, observation_id, require, sha, validate_type
+from .contract import VERSION, Rejected, decode, evidence_id, locator, observation_id, require, sha, validate_type
 
 
 class AcquisitionIssue(Exception):
     """Adapter failure with a controlled disposition. Only transient failures are retried."""
 
-    def __init__(self, code):
+    def __init__(self, code, *, observed_bytes=None):
         self.code = code if code in {
             "transient", "unavailable", "access-blocked", "authentication-required", "identity-mismatch",
             "source-restricted", "observed-byte-limit", "invalid-capture",
         } else "unavailable"
+        self.observed_bytes = (observed_bytes if type(observed_bytes) is int
+                               and 0 <= observed_bytes < 2**63 else None)
         super().__init__(self.code)
 
 
@@ -117,6 +119,35 @@ def authorized_capture(data, ref, expected_source, byte_limit):
     validate_type(capture, "capture")
     require(capture["source_id"] == expected_source, "E_CAPTURE_SOURCE")
     return capture
+
+
+def observed_capture_bytes(result):
+    """Measure returned layers before interpreting their identity or validity."""
+    if not isinstance(result, PublicCapture):
+        return None, False
+    raw = result.original_bytes
+    original = 0 if raw is None else len(raw) if isinstance(raw, bytes) else None
+    representation = None
+    if isinstance(result.text, str):
+        try:
+            representation = len(result.text.encode("utf-8"))
+        except UnicodeError:
+            pass
+    if representation is None and not original:
+        return None, False
+    return (representation or 0) + (original or 0), representation is not None and original is not None
+
+
+def observed_file_bytes(data, maximum):
+    # A valid envelope uses the existing representation-byte budget. Charge the
+    # bytes read from an opaque malformed envelope when its layer is unavailable.
+    try:
+        result = decode(data, maximum)
+        if isinstance(result, dict) and isinstance(result.get("text"), str):
+            return len(result["text"].encode("utf-8"))
+    except Rejected:
+        pass
+    return len(data)
 
 
 def bind_capture(selection, item, row, method, result, remaining, run_started,
@@ -225,3 +256,69 @@ def version_disposition(observation, discovery, pin):
         elif not matches:
             issue = "pin-mismatch"
     return comparison, issue
+
+
+def windows(text, excerpt_bytes, view_bytes):
+    """Yield unchanged code-point slices. Keep adjacent context on both sides when it fits."""
+    widths = bytes(len(char.encode("utf-8")) for char in text)
+    # At most one quarter of a view per excerpt, leaving room for surrounding context.
+    maximum = min(excerpt_bytes, max(1, view_bytes // 4))
+    if any(width > maximum for width in widths):
+        raise Rejected("E_VIEW_LIMIT")
+    group = []
+    used = 0
+    segments = list(_segments(text, widths, maximum))
+    first = 0
+    for index, (start, end, size) in enumerate(segments):
+        if group and (len(group) >= 12 or used + size > max(maximum, view_bytes // 2)):
+            yield _surround(widths, segments, first, index, group, used, view_bytes)
+            group, used = [], 0
+            first = index
+        group.append((start, end))
+        used += size
+    if group:
+        yield _surround(widths, segments, first, len(segments), group, used, view_bytes)
+
+
+def observation_view(observation, source_id, text, window):
+    start, end, core, locations, _ = window
+    locators = [locator(left, right) for left, right in locations]
+    return {"observation_id": observation["id"], "source_id": source_id,
+            "origin_url": observation["origin"]["url"], "versions": observation["versions"],
+            "representation_sha256": observation["representation_sha256"],
+            "context_start": start, "context_text": text[start:end], "core": core,
+            "handles": [{"id": evidence_id(observation["id"], loc), "locator": loc} for loc in locators]}
+
+
+def _segments(text, widths, maximum):
+    start = size = 0
+    for end, (char, width) in enumerate(zip(text, widths)):
+        if size + width > maximum:
+            yield start, end, size
+            start, size = end, 0
+        size += width
+        boundary = char == "\n" or (char in ".!?" and end + 1 < len(text) and text[end + 1] in " \t")
+        if boundary:
+            yield start, end + 1, size
+            start, size = end + 1, 0
+    if size:
+        yield start, len(text), size
+
+
+def _surround(widths, segments, first, stop, group, used, limit):
+    left, right = group[0][0], group[-1][1]
+    pool = min((limit - used) // 2, 4000)
+    remaining = pool
+    while left > 0 and widths[left - 1] <= remaining:
+        left -= 1
+        remaining -= widths[left]
+    remaining = pool
+    while right < len(widths) and widths[right] <= remaining:
+        remaining -= widths[right]
+        right += 1
+    core = locator(group[0][0], group[-1][1])
+    neighbors = segments[max(0, first - 12):first] + segments[stop:stop + 12]
+    handles = group + [(start, end) for start, end, _ in neighbors if left <= start < end <= right]
+    adjacent = (first == 0 or segments[first - 1][0] >= left) and (
+        stop == len(segments) or segments[stop][1] <= right)
+    return left, right, core, handles, adjacent

@@ -2,6 +2,8 @@
 
 **Estado** · Implementado e testado offline. AC-002 segue aberto para aceitação nativa e empírica.
 
+**Action 050** · Candidato de correção para nova revisão independente da Action 049. A aceitação usa o piloto v0.2.0 e o formato de evidência abaixo. [Registo de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
+
 **Baseline aprovada** · `ceaf95db458ae9d379748c912a5813403cd2abc7` na branch `feat/extract-knowledge`.
 
 **Escopo** · A01, contrato de extração v0.1.0, consumo do Research Contract v1.1.0 e pacote-fonte para staging. A autoridade técnica do A02 e a aceitação de FIX-002 seguem os registos próprios. [Especificação e decisões](EXTRACT-KNOWLEDGE-SPECIFICATION.md) · [FIX-002](FIX-002-RELEASE-ACCEPTANCE.md)
@@ -25,7 +27,7 @@ Os testes usam dados sintéticos e dublês controlados para operações semânti
 
 O piloto contém 36 casos sintéticos independentes com 16 oráculos `supported`, 16 `unsupported`, 3 `insufficient` e 1 candidato inválido de associação fabricada. Há 19 casos marcados como críticos. Os casos cobrem os seis tipos de unidade, atribuição, modalidade, condições, ordem de procedimentos, escopo, ambiguidades, versões, incompatibilidades potenciais e conteúdo com injeção. O caso AI-901 continua a ser o primeiro teste funcional previsto. Os exemplos do piloto são sintéticos.
 
-Executar a partir do repositório, com as dependências do contrato:
+Os comandos abaixo pertencem ao harness histórico no commit da Action 047, `864d585`.
 
 ```sh
 "$py" -B -m tests.extraction.evaluate
@@ -51,6 +53,25 @@ Cada revisão usa `dataset_version`, `oracle_version`, `run_id`, `configuration`
 | Conclusão da tarefa semântica | ≥ 90% |
 
 Os denominadores são unidades aceites adjudicadas, qualificadores de unidades tentadas, associações avaliadas, candidatos positivos ou negativos apresentados e tarefas elegíveis, conforme a métrica. Um denominador zero fica sem medida. O relatório separa falsos aceites, veredictos inválidos, ausentes ou insuficientes, casos bloqueados e cobertura. O piloto ainda tem 0 de 36 casos executados com modelos reais. Os limiares descrevem o piloto e dependem de aceitação do operador.
+
+## Action 050 · Formato de evidência do piloto 0.2.0
+
+O dataset e o oráculo passam a v0.2.0. SEM-04 exige exclusividade explícita para imagens de teste. SEM-27, SEM-28 e SEM-29 incluem dois candidatos com atribuição e referências distintas, pedidos de comparação sem o oráculo e expectativas para conflito nas mesmas condições, diferença entre versões e condições mutuamente exclusivas. O dataset v0.1.0 e os resultados históricos ficam preservados. Os limiares da tabela anterior aplicam-se ao novo piloto. [Dataset v0.2.0](../tests/extraction/fixtures/semantic-pilot-0.2.0.json) · [Inventário de testes](../tests/extraction/fixtures/software-suites-0.2.0.json)
+
+```sh
+"$py" -B -m tests.extraction.evaluate
+"$py" -B -m tests.extraction.evaluate --requests --run-id "$run_id" > "$evaluation_work/requests.json"
+"$py" -B -m tests.extraction.evaluate --software-report deterministic_pass > "$evaluation_work/deterministic.json"
+"$py" -B -m tests.extraction.evaluate --software-report regression_pass > "$evaluation_work/regression.json"
+"$py" -B -m tests.extraction.evaluate --review "$evaluation_work/adjudicated-review.json"
+```
+
+- A revisão usa `review_version`, `dataset_sha256`, `run_id`, `configuration`, `independent_human_adjudicator`, `software_results` e `cases`. A configuração regista o modo declarado, digest da implementação, descrições das rotas e digests dos prompts. Os dois relatórios de software identificam a implementação e o inventário e enumeram cada teste e resultado.
+- Cada caso associa `id`, `executions`, `artifact` e `adjudication`. As execuções são indexadas por `extract`, `verify`, `compare` quando aplicável e `unit-N` para cada candidato gerado, com índices a partir de zero. O caso de referência fabricada requer evidência de rejeição determinística antes do dispatch. Os recibos associam a operação, a rota, o digest do pedido e o identificador da invocação. Uma resposta devolvida inclui os bytes em `response_b64` e o digest SHA-256 desses bytes. Registar o bloqueio ou a ausência separadamente.
+- O artefacto e a adjudicação são envelopes `record` e `sha256`, calculados sobre JSON canónico. O artefacto compromete-se com os recibos e a disposição de cada candidato gerado. A adjudicação referencia esse artefacto e inclui o parecer geral, a avaliação de suporte por candidato e os juízos para cada qualificador obrigatório e handle alegado. Cada recibo, artefacto e adjudicação contém uma referência ao material de suporte.
+- O relatório distingue registos recebidos, casos com resposta observada e tarefas concluídas. Os denominadores de qualificadores e links obrigatórios incluem os casos positivos omitidos. A elegibilidade é para revisão de promoção. O operador ou revisor independente confirma a origem do material, a execução e a independência das rotas e da adjudicação. Os digests permitem verificar vínculos e integridade dos registos apresentados.
+
+O código do harness e os testes sintéticos exemplificam o formato completo. A Action 050 executou zero dos 36 casos do piloto com modelos reais. [Harness](../tests/extraction/evaluate.py) · [Exemplos com dublês](../tests/extraction/test_evaluation.py)
 
 ## Pacote e gate de staging
 
@@ -81,6 +102,17 @@ Pendências para aceitação em Atlas Lab:
 1. Autorizar a identidade nativa de staging e confirmar versão efetiva, inventário, cópias instaladas, Python e permissões. Verificar confidencialidade de leitura e isolamento de escrita no alvo.
 2. Integrar e validar a aquisição pública nativa observável. Confirmar autorização de destinos e redirecionamentos, cobertura declarada, perfil do texto devolvido, limites de transporte, tentativas internas e ausência de custo incremental.
 3. Confirmar uma rota V3 com modelo diferente e contexto separado ou uma rota V4 humana autorizada. A capacidade OpenBot para V3 ainda está por verificar. Candidatos sem rota elegível ficam retidos pelo gate.
-4. Reexecutar smoke e recuperação sob as permissões reais, executar o caso funcional AI-901 autorizado e recolher os resultados semânticos adjudicados. Rever os limiares e a cobertura com o operador antes da promoção.
+4. Após a nova revisão independente, reexecutar smoke e recuperação sob as permissões reais, executar o caso funcional AI-901 autorizado e recolher o piloto v0.2.0 com adjudicação independente. Conferir os resultados contra os limiares aprovados antes da promoção.
 
 [Contrato e limites](../contracts/extraction/README.md) · [Guia de operações LLM](LLM-OPERATIONS.md) · [Plano EX-01–EX-15](EXTRACT-KNOWLEDGE-SPECIFICATION.md#8-proposed-ac-002-acceptance-plan)
+
+## Action 050 · Verificação do candidato
+
+Os testes locais do candidato passaram em CPython 3.9.6 e Darwin arm64. Research obteve 47/47 e Extração 61/61, incluindo 19 regressões novas. Foram usados dados sintéticos, dublês e a versão existente do lock. Os testes incluíram vetores dourados, schemas, fixtures completas, recuperação concorrente e dossiês adversariais. A CLI de staging passou preflight, publicação diagnóstica e recuperação com zero chamadas semânticas.
+
+| Perfil | Builds idênticos | Ficheiros | SHA-256 do manifesto |
+|---|---:|---:|---|
+| Canónico | 2 | 26 | `4f40e22c7c81875579870f83c075c7e145004dddbfac2add81bb78900f060f73` |
+| Staging | 2 | 26 | `a7a4346e82f631bb23226d4c09203bec284c99337a478197820ee6f3c3747fe1` |
+
+O inventário é igual nos dois perfis. A diferença é o nome do skill no frontmatter. A publicação nativa e a aceitação semântica continuam pendentes de evidência independente. [Registo da Action 050](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)

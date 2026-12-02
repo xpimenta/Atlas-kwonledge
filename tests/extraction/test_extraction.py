@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import json
+import multiprocessing
 from pathlib import Path
 import subprocess
 import sys
@@ -16,10 +17,12 @@ from jsonschema import ValidationError
 from contracts.extraction.acquisition import PublicCapture, PublicRoute, AcquisitionIssue, representation_from_entity
 from contracts.extraction.batch import validate_batch
 from contracts.extraction.contract import (
-    COMPARE, EXTRACT, VERIFY, Rejected, candidate_from, decode, encode, evidence_id, identity_bytes,
-    sha, span, unit_occurrence, validate_assignment, validate_operation_input, validate_operation_output,
+    COMPARE, EXCLUSION, EXTRACT, VERIFY, Rejected, bind_verification, candidate_from, decode, encode,
+    evidence_id, identity_bytes, sha, span, unit_occurrence, validate_assignment, validate_operation_input,
+    validate_operation_output,
 )
 from contracts.extraction.execution import Extraction, recover
+from contracts.extraction.storage import Journal
 from contracts.extraction.verification import RouteUnavailable, SemanticResponse, SemanticRoute, load_prompts
 from contracts.research.persistence import PublicationUnverifiedError
 from contracts.research.validation import source_id
@@ -45,7 +48,7 @@ def extraction_response(*candidates, **overrides):
 
 
 def verdict(request, decision="supported", reason="faithful"):
-    return {"revision": request["revision"], "decision": decision, "reasons": [reason],
+    return {"revision": request["revision"], "binding": request["binding"], "decision": decision, "reasons": [reason],
             "evidence_handles": request["candidate"]["evidence_handles"],
             "justification": "Synthetic adjudication."}
 
@@ -118,6 +121,26 @@ class ExtractionTests(unittest.TestCase):
         return PublicRoute("synthetic.fetch", fetch, frozenset(allowed or (url,)),
                            {url: "synthetic-license"} if rights else {}, True, True)
 
+    def clone_catalog_source(self):
+        catalog = deepcopy(self.catalog)
+        catalog["execution_id"] = "33333333-3333-4333-8333-333333333333"
+        catalog["artifact_path"] = self.catalog_path.replace(self.catalog["execution_id"], catalog["execution_id"])
+        data = encode(catalog)
+        self.write(catalog["artifact_path"], data)
+        self.originals[catalog["artifact_path"]] = deepcopy(self.originals[self.catalog_path])
+        self.assignment["sources"].append({**self.selection, "catalog_path": catalog["artifact_path"],
+                                           "catalog_sha256": sha(data),
+                                           "discovery_execution_id": catalog["execution_id"]})
+
+    def cli_recover(self, runner, *flags):
+        return subprocess.run(
+            [sys.executable, "-B", "-m", "contracts.extraction.cli", "recover",
+             "--workspace-root", str(self.root), "--assignment", str(self.write("assignment.json", encode(self.assignment))),
+             "--originals", str(self.write("originals.json", encode(self.originals))),
+             "--execution-id", runner.context["execution_id"], *flags],
+            cwd=ROOT, capture_output=True,
+        )
+
     def make(self, gen=None, ver=None, **options):
         return Extraction(self.root, self.assignment, self.originals, prompts=PROMPTS,
                           generator=generator(gen or Double()), verifier=ver if ver is not None else verifier(Double()),
@@ -125,6 +148,361 @@ class ExtractionTests(unittest.TestCase):
 
     def verify_batch(self, runner, batch):
         validate_batch(batch, self.assignment, runner.context, runner.rows, runner.bindings, root=self.root)
+
+    def test_rv002_fixed_clock_verdict_cannot_replay_across_scope_execution_or_invocation(self):
+        original_assignment = deepcopy(self.assignment)
+        with patch("contracts.extraction.execution.utc_now", return_value=FIXED_TIME):
+            route = Double()
+            first = self.make(ver=verifier(route))
+            self.assertEqual(first.run()["outcome"], "complete")
+            request = route.calls[0]
+            cached = verdict(request)
+            for label, changes in (("constraints", {"constraints": ["Exclude automated surveys."]}),
+                                   ("objective", {"learning_objective": "Interpret rainfall in field surveys."}),
+                                   ("execution", {})):
+                with self.subTest(label=label):
+                    self.assignment = {**original_assignment, **changes}
+                    self.assignment["sources"] = deepcopy(original_assignment["sources"])
+                    self.originals[self.catalog_path]["learning_objective"] = self.assignment["learning_objective"]
+                    catalog = {**self.catalog, "assignment": self.originals[self.catalog_path]}
+                    self.write(self.catalog_path, encode(catalog) if label == "objective" else self.catalog_bytes)
+                    if label == "objective":
+                        self.assignment["sources"][0]["catalog_sha256"] = sha(encode(catalog))
+                    replay = Double(lambda _: cached)
+                    result = self.make(ver=verifier(replay)).run()
+                    self.assertFalse(result["units"])
+                    self.assertEqual(replay.calls[0]["revision"], request["revision"])
+                    self.assertNotEqual(replay.calls[0]["binding"], request["binding"])
+                    self.assertNotEqual(replay.calls[0]["binding"], replay.calls[1]["binding"])
+            for field, update in (("criteria", EXCLUSION), ("scope", {**request["scope"],
+                    "learning_objective": "A different objective."}),
+                    ("scope", {**request["scope"], "constraints": ["A different constraint."]})):
+                second = bind_verification({**request, field: update}, request["execution_id"], request["sequence"])
+                with self.assertRaisesRegex(Rejected, "E_VERDICT"):
+                    validate_operation_output(second, cached)
+            self.assignment = original_assignment
+            resent = Double()
+            resent.handler = lambda _: b"{}" if len(resent.calls) == 1 else verdict(resent.calls[0])
+            self.assertFalse(self.make(ver=verifier(resent)).run()["units"])
+
+    def test_rv006_journal_rejects_missing_intermediate_or_committed_tail(self):
+        for missing in ("dispatch-001.json", "result-001.json", "result-003.json", "progress.json"):
+            with self.subTest(missing=missing):
+                runner = self.make()
+                with patch.object(runner.journal, "seal", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                    runner.run()
+                directory = self.root / runner.journal.directory
+                (directory / missing).unlink()
+                before = {path.name: path.read_bytes() for path in directory.iterdir()}
+                with self.assertRaisesRegex(Rejected, "E_JOURNAL"):
+                    recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
+                self.assertEqual(before, {path.name: path.read_bytes() for path in directory.iterdir()})
+                self.assertFalse((self.root / runner.journal.output).exists())
+
+    def test_rv006_startup_owner_blocks_process_recovery(self):
+        config = multiprocessing.get_context("fork")
+        context_ready, entered, release, locked = (config.Event() for _ in range(4))
+        outputs = config.Queue()
+        runner = self.make()
+        begin = runner.journal.begin
+        original_lock = Journal.lock
+
+        def delayed_begin(*args):
+            begin(*args)
+            context_ready.set()
+            if not release.wait(10):
+                raise TimeoutError("producer barrier")
+
+        def produce():
+            with patch.object(runner.journal, "begin", delayed_begin):
+                outputs.put(runner.run()["outcome"])
+
+        def reconcile():
+            from contextlib import contextmanager
+
+            @contextmanager
+            def observed_lock(journal):
+                entered.set()
+                with original_lock(journal):
+                    locked.set()
+                    yield
+
+            with patch.object(Journal, "lock", observed_lock):
+                result = recover(self.root, self.assignment, self.originals,
+                                 runner.context["execution_id"], test_mode=True)
+                outputs.put(result["outcome"])
+
+        producer = config.Process(target=produce)
+        recovery = config.Process(target=reconcile)
+        producer.start()
+        try:
+            self.assertTrue(context_ready.wait(5))
+            recovery.start()
+            self.assertTrue(entered.wait(5))
+            self.assertFalse(locked.wait(0.25))
+            self.assertFalse((self.root / runner.journal.output).exists())
+            release.set()
+            self.assertEqual([outputs.get(timeout=10), outputs.get(timeout=10)], ["complete", "complete"])
+        finally:
+            release.set()
+            for process in (producer, recovery):
+                if process.pid is not None:
+                    process.join(3)
+                    if process.is_alive():
+                        process.terminate()
+                        process.join()
+            outputs.close()
+        self.assertEqual((producer.exitcode, recovery.exitcode), (0, 0))
+
+    def test_rv003_acquisition_charges_rejections_overruns_and_retries(self):
+        self.use_public()
+        self.clone_catalog_source()
+        self.assignment["policy"]["limits"]["observed_bytes"] = 70
+        for length, remaining, total in ((70, [70], 70), (85, [70], 85), (30, [70, 40], 50)):
+            with self.subTest(length=length):
+                budgets = []
+
+                def fetch(url, maximum, authorize):
+                    budgets.append(maximum)
+                    text = "a" * (length if len(budgets) == 1 else 20)
+                    return PublicCapture(url, ("https://wrong.example.test/",), "full",
+                                         "tool-text", "tool-reported", text)
+
+                runner = self.make(public=self.public_route(fetch))
+                batch = runner.run()
+                self.assertEqual(budgets, remaining)
+                self.assertEqual(batch["accounting"]["observed_bytes"], total)
+                self.assertEqual(batch["attempts"][0]["observed_bytes"], length)
+                self.assertEqual(batch["attempts"][0]["issue"],
+                                 "observed-byte-limit" if length > 70 else "identity-mismatch")
+                self.assertEqual(batch, recover(self.root, self.assignment, self.originals,
+                                                runner.context["execution_id"], test_mode=True))
+        for charge in (None, 0, 25):
+            with self.subTest(retry_charge=charge):
+                budgets = []
+
+                def retry_fetch(url, remaining, authorize):
+                    budgets.append(remaining)
+                    if len(budgets) == 1:
+                        raise AcquisitionIssue("transient", observed_bytes=charge)
+                    raise AcquisitionIssue("unavailable", observed_bytes=0)
+
+                batch = self.make(public=self.public_route(retry_fetch)).run()
+                self.assertEqual(batch["attempts"][0]["observed_bytes"], charge)
+                self.assertEqual(batch["accounting"]["unmeasured_acquisitions"], int(charge is None))
+                self.assertEqual(budgets, [70] if charge is None else [70, 70 - charge, 70 - charge])
+        budgets = []
+
+        def partial_measurement(url, remaining, authorize):
+            budgets.append(remaining)
+            return PublicCapture(url, (), "full", "tool-text", "tool-reported",
+                                 "\ud800", original_bytes=b"known original layer")
+
+        partial = self.make(public=self.public_route(partial_measurement)).run()
+        self.assertEqual(budgets, [70])
+        self.assertEqual(partial["accounting"]["observed_bytes"], len(b"known original layer"))
+        self.assertEqual(partial["accounting"]["unmeasured_acquisitions"], 1)
+
+    def test_rv003_acquisition_measurement_survives_interruption_before_validation(self):
+        runner = self.make()
+        with patch("contracts.extraction.execution.bind_capture", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                runner.run()
+        recovered = recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
+        self.assertEqual(recovered["accounting"]["observed_bytes"], len(self.capture["text"].encode()))
+        self.assertEqual(recovered["attempts"][0]["status"], "interrupted")
+
+    def test_rv001_test_recovery_requires_mode_and_operational_continuation_rejects_test_batch(self):
+        self.change_capture(coverage="partial")
+        runner = self.make()
+        prior = runner.run()
+        ordinary = self.cli_recover(runner)
+        self.assertNotEqual(ordinary.returncode, 0)
+        self.assertIn(b"E_TEST_MODE", ordinary.stderr)
+        explicit = self.cli_recover(runner, "--test-mode")
+        self.assertEqual(explicit.returncode, 0, explicit.stderr)
+        self.assertIs(json.loads(explicit.stdout)["test_mode"], True)
+        self.assignment["continuation"] = {"execution_id": runner.context["execution_id"],
+                                           "batch_sha256": sha(encode(prior))}
+        with self.assertRaisesRegex(Rejected, "E_TEST_MODE"):
+            Extraction(self.root, self.assignment, self.originals, prompts=PROMPTS)
+        self.assertTrue(self.make().run()["context"]["test_mode"])
+        self.assignment.pop("continuation")
+        production = Extraction(self.root, self.assignment, self.originals, prompts=PROMPTS)
+        production.run()
+        self.assertIs(json.loads(self.cli_recover(production).stdout)["test_mode"], False)
+        self.assertNotEqual(self.cli_recover(production, "--test-mode").returncode, 0)
+
+    def test_rv004_independent_scope_exclusion_and_uncited_material(self):
+        self.change_capture(text="Staff record rainfall in millimeters. Exceptions apply during storms.")
+        exclusions = Double(lambda request: verdict(request, "unsupported", "missing-context")
+                            if request["criteria"] == EXCLUSION else verdict(request))
+        for gen in (Double(lambda _: extraction_response(relevance="irrelevant")), Double()):
+            model = self.make(gen, verifier(exclusions))
+            result = model.run()
+            self.assertIn(result["outcome"], {"failed", "partial"})
+            self.assertEqual(result["traversal"][0]["windows"][0]["status"], "gap")
+        self.assertEqual(exclusions.calls[-1]["criteria"], EXCLUSION)
+        self.assertTrue(exclusions.calls[-1]["view"]["covered_handles"])
+        self.change_capture(text="The canteen is closed on Sundays.")
+        genuine = self.make(Double(lambda _: extraction_response(relevance="irrelevant"))).run()
+        self.assertEqual(genuine["outcome"], "no_units")
+        self.assertEqual(genuine["traversal"][0]["windows"][0]["status"], "excluded")
+
+    def test_rv004_candidate_saturation_and_adjacent_rule_exception(self):
+        lines = [f"Background item {index}.\n" for index in range(11)] + [
+            "The sampler uses metric units.\n", "Exception: use inches during an outage.\n"]
+        self.change_capture(text="".join(lines))
+        seen = []
+
+        def generate(request):
+            view = request["view"]
+            relevant = [item["id"] for item in view["handles"] if
+                        "sampler uses" in span(self.capture["text"], item["locator"]) or
+                        "during an outage" in span(self.capture["text"], item["locator"])]
+            self.assertEqual(len(relevant), 2)
+            seen.append(view["core"])
+            return (extraction_response(candidate(request, "Use metric unless an outage requires inches.",
+                                                   evidence_handles=relevant)) if len(seen) == 1 else
+                    extraction_response(relevance="irrelevant"))
+
+        result = self.make(Double(generate)).run()
+        self.assertEqual(len(seen), 2)
+        self.assertEqual(len(result["units"][0]["evidence_handles"]), 2)
+        self.assertEqual(result["traversal"][0]["planned_count"], 2)
+        self.assertEqual(result["outcome"], "complete")
+
+        self.assignment["policy"]["limits"].update(initial_calls=2, total_calls=2)
+        self.change_capture(text="Staff record rainfall depth in millimeters.")
+        saturated = self.make().run()
+        self.assertEqual(saturated["outcome"], "partial")
+        self.assertIn("unassessed-content", {gap["code"] for gap in saturated["coverage_gaps"]})
+
+    def test_rv003_last_retry_is_reserved_for_verification_across_sources(self):
+        self.clone_catalog_source()
+        limits = self.assignment["policy"]["limits"]
+        limits.update(initial_calls=5, total_calls=6, total_retries=1)
+        gen = Double()
+        gen.handler = lambda request: b"{}" if len(gen.calls) == 1 else extraction_response(candidate(request))
+        check = Double()
+        check.handler = lambda request: b"{}" if len(check.calls) == 1 else verdict(request)
+        result = self.make(gen, verifier(check)).run()
+        self.assertEqual(len(result["units"]), 1)
+        self.assertEqual(result["outcome"], "partial")
+        retries = [attempt for attempt in result["attempts"] if attempt["retry"]]
+        self.assertEqual([attempt["operation"] for attempt in retries], [VERIFY])
+
+    def test_rv003_optional_comparison_does_not_spend_reserved_retry(self):
+        limits = self.assignment["policy"]["limits"]
+        limits.update(initial_calls=4, total_calls=5, total_retries=1)
+
+        def generate(request):
+            if request["operation"] == COMPARE:
+                return b"{}"
+            return extraction_response(candidate(request), candidate(request, "The guide excludes hail."))
+
+        result = self.make(Double(generate)).run()
+        self.assertEqual(len(result["units"]), 2)
+        self.assertEqual(result["accounting"]["total_retries"], 0)
+        self.assertEqual(result["comparison"]["coverage"], "unavailable")
+
+    def test_rv001_semantic_retention_projections_survive_recovery_and_cli(self):
+        marker = "A PRIVATE MARKER identifies this complete synthetic passage about rain that must remain in evidence."
+        self.change_capture(text=marker)
+        for field in ("text", "qualifiers", "uncertainty"):
+            payload = [{"kind": "condition", "text": marker}] if field == "qualifiers" else marker
+            result = self.make(Double(lambda request: extraction_response(
+                {**candidate(request), field: payload}))).run()
+            self.assertFalse(result["units"])
+            self.assertIn("policy-unresolved", {gap["code"] for gap in result["coverage_gaps"]})
+
+        def comparison(request):
+            return {"coverage": "full", "flags": [{
+                "unit_ids": [unit["unit_id"] for unit in request["units"]],
+                "affected_conditions": [marker], "rationale": marker,
+            }]}
+
+        def generate(request):
+            if request["operation"] == COMPARE:
+                return comparison(request)
+            return extraction_response(candidate(request), candidate(request, "The guide sets a threshold."))
+
+        def verify(request):
+            return comparison(request) if request["operation"] == COMPARE else {
+                **verdict(request), "justification": marker,
+            }
+
+        runner = self.make(Double(generate), verifier(Double(verify)))
+        batch = runner.run()
+        self.assertEqual(batch["outcome"], "complete")
+        self.assertEqual(batch["accounting"]["retained_bytes"], 0)
+        self.assertEqual(batch["comparison"]["flags"][0]["review"], "corroborated")
+        recovered = recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
+        self.assertEqual(batch, recovered)
+        cli = self.cli_recover(runner, "--test-mode")
+        self.assertEqual(cli.returncode, 0)
+        for data in [encode(recovered), cli.stdout, *(path.read_bytes() for path in (self.root / "runtime/extraction").rglob("*")
+                                                       if path.is_file())]:
+            self.assertNotIn(b"PRIVATE MARKER", data)
+
+    def test_rv006_conflict_projection_mutations_reject_validation_and_recovery(self):
+        def compare(request):
+            return {"coverage": "full", "flags": [{
+                "unit_ids": [unit["unit_id"] for unit in request["units"][:2]],
+                "affected_conditions": ["During visits"], "rationale": "The guides differ.",
+            }]}
+
+        def generate(request):
+            return compare(request) if request["operation"] == COMPARE else extraction_response(
+                candidate(request), candidate(request, "The guide uses liters."),
+                candidate(request, "The guide uses seconds."))
+
+        runner = self.make(Double(generate), verifier(Double(
+            lambda request: compare(request) if request["operation"] == COMPARE else verdict(request))))
+        batch = runner.run()
+        self.assertEqual(batch["comparison"]["flags"][0]["review"], "corroborated")
+        for field, value in (("unit_ids", [batch["units"][0]["unit_id"], batch["units"][2]["unit_id"]]),
+                             ("affected_conditions_sha256", ["0" * 64]), ("rationale_sha256", "0" * 64),
+                             ("coverage", "partial"), ("review", "pending")):
+            with self.subTest(field=field):
+                altered = deepcopy(batch)
+                target = altered["comparison"] if field == "coverage" else altered["comparison"]["flags"][0]
+                target[field] = value
+                with self.assertRaisesRegex(Rejected, "E_COMPARISON"):
+                    self.verify_batch(runner, altered)
+                data = encode(altered)
+                self.write(f"{runner.journal.directory}/payload.json", data)
+                self.write(f"{runner.journal.directory}/intent.json", encode({"batch_sha256": sha(data)}))
+                with self.assertRaisesRegex(Rejected, "E_COMPARISON"):
+                    recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
+
+    def test_rv006_artifact_preflight_blocks_impossible_cap_and_keeps_fitting_units(self):
+        self.assignment["policy"]["limits"]["artifact_bytes"] = len(encode(self.assignment)) + 100
+        runner = self.make()
+        with patch.object(runner, "acquire") as acquisition, patch.object(runner, "semantic") as model:
+            with self.assertRaisesRegex(Rejected, "E_ARTIFACT_LIMIT"):
+                runner.run()
+            acquisition.assert_not_called()
+            model.assert_not_called()
+        self.assertFalse((self.root / runner.journal.directory).exists())
+        self.assignment["policy"]["limits"].update(artifact_bytes=12500, initial_calls=5,
+                                                  total_calls=5, acquisition_attempts=1)
+
+        def generate(request):
+            if request["operation"] == COMPARE:
+                return {"coverage": "full", "flags": []}
+            long_unit = candidate(request, "A" * 2500, qualifiers=[
+                {"kind": "condition", "text": str(index) + "b" * 498} for index in range(12)
+            ])
+            return extraction_response(candidate(request), long_unit)
+
+        limited = self.make(Double(generate))
+        batch = limited.run()
+        self.assertEqual(batch["outcome"], "partial")
+        self.assertEqual(len(batch["units"]), 1)
+        self.assertIn("artifact-limit", {gap["code"] for gap in batch["coverage_gaps"]})
+        self.assertEqual(batch, recover(self.root, self.assignment, self.originals,
+                                        limited.context["execution_id"], test_mode=True))
 
     def test_ex01_valid_historical_extraction_and_readback(self):
         model = Double()
@@ -377,7 +755,7 @@ class ExtractionTests(unittest.TestCase):
         result = runner.run()
         self.write(self.selection["evidence_ref"]["path"], encode(self.capture))
         with self.assertRaisesRegex(Rejected, "E_CAPTURE_DIGEST"):
-            recover(self.root, self.assignment, self.originals, result["context"]["execution_id"])
+            recover(self.root, self.assignment, self.originals, result["context"]["execution_id"], test_mode=True)
 
     def test_ex08_validator_rejects_bad_locator_representation_and_identity(self):
         runner = self.make()
@@ -422,7 +800,7 @@ class ExtractionTests(unittest.TestCase):
         with patch.object(first.journal, "publish", side_effect=OSError("interrupted")):
             with self.assertRaises(OSError):
                 first.run()
-        batch = recover(self.root, self.assignment, self.originals, first.context["execution_id"])
+        batch = recover(self.root, self.assignment, self.originals, first.context["execution_id"], test_mode=True)
         self.assertEqual(batch["outcome"], "complete")
         second = self.make()
         publish = storage.publish_bytes
@@ -436,7 +814,7 @@ class ExtractionTests(unittest.TestCase):
                 second.run()
         winning = self.root / second.journal.output
         before = winning.stat().st_ino
-        healed = recover(self.root, self.assignment, self.originals, second.context["execution_id"])
+        healed = recover(self.root, self.assignment, self.originals, second.context["execution_id"], test_mode=True)
         self.assertEqual(winning.read_bytes(), encode(healed))
         self.assertEqual(winning.stat().st_ino, before)
 
@@ -452,7 +830,7 @@ class ExtractionTests(unittest.TestCase):
         with patch.object(runner.journal, "write", side_effect=interrupt), self.assertRaises(OSError):
             runner.run()
         self.assertFalse((self.root / runner.journal.output).exists())
-        batch = recover(self.root, self.assignment, self.originals, runner.context["execution_id"])
+        batch = recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
         self.assertEqual(batch["outcome"], "complete")
 
     def test_ex09_interrupted_dispatch_recovers_as_failed_without_replay(self):
@@ -461,7 +839,7 @@ class ExtractionTests(unittest.TestCase):
         runner = self.make(Double(abort))
         with self.assertRaises(KeyboardInterrupt):
             runner.run()
-        outcome = recover(self.root, self.assignment, self.originals, runner.context["execution_id"])
+        outcome = recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
         self.assertEqual(outcome["outcome"], "failed")
         self.assertEqual(outcome["attempts"][-1]["status"], "interrupted")
         self.assertEqual(outcome["accounting"]["observed_bytes"], len(self.capture["text"].encode()))
@@ -473,7 +851,7 @@ class ExtractionTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 runner.run()
         def reconcile():
-            return recover(self.root, self.assignment, self.originals, runner.context["execution_id"])
+            return recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
         with ThreadPoolExecutor(max_workers=2) as pool:
             left, right = list(pool.map(lambda _: reconcile(), range(2)))
         self.assertEqual(left, right)
@@ -501,7 +879,7 @@ class ExtractionTests(unittest.TestCase):
         output.unlink()
         output.with_suffix(".JSON").write_bytes(b"alias")
         with self.assertRaises(FileExistsError):
-            recover(self.root, self.assignment, self.originals, runner.context["execution_id"])
+            recover(self.root, self.assignment, self.originals, runner.context["execution_id"], test_mode=True)
 
     def test_ex09_missing_safe_primitive_blocks_dispatch(self):
         model = Double()

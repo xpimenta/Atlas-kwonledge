@@ -160,18 +160,18 @@
       ],
       "text": "The guide uses millimeters for rainfall depth.",
       "uncertainty": null,
-      "unit_id": "001d7747a263794d9941bd39a7a6de457c246bcade1beba6ad598c1e09d9d568",
+      "unit_id": "a02bb9eb533b9e75dba69b3a42eaeb2f7f206a6c0d12dcc77fe72f4145abe11f",
       "unit_key": "1699405372131a1595e5af352795ce41ceb2f0bacf79a24145d49ec31f5dfb95",
-      "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "revision": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
       "extracted_at": "2026-04-02T10:00:00Z",
       "validation_status": "pending_technical_validation"
     }
   ],
   "candidate_revisions": [
     {
-      "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "revision": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
       "observation_id": "175c36828e166c0caf8a11f4df9a9503df7ba41521c8c2357eae6c46565559e1",
-      "context_sha256": "aeea299cd9af4edc3cec6bd56e0dbd740a5e5018bda39db649e07a20ef17260c",
+      "context_sha256": "26abc91316ddd2414fd6053e71f031b125d3f7bb8309a98746fd4e3f644e6dc6",
       "generator_attempt": 2,
       "evidence_handles": [
         "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
@@ -179,15 +179,15 @@
       "verification": {
         "attempt": 3,
         "verdict": {
+          "binding": "4466c54d08e575c80d287342428dcd686e04e0c75139ec9fe882daa940e0a61e",
+          "revision": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
           "decision": "supported",
-          "evidence_handles": [
-            "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
-          ],
-          "justification": "Synthetic adjudication.",
           "reasons": [
             "faithful"
           ],
-          "revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96"
+          "evidence_handles": [
+            "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+          ]
         }
       },
       "disposition": "accepted",
@@ -199,7 +199,9 @@
     "attempt": null,
     "review_attempt": null,
     "compared_unit_ids": [],
-    "flags": []
+    "flags": [],
+    "scan_coverage": null,
+    "review_projection": null
   },
   "coverage_gaps": [],
   "limitations": [
@@ -212,6 +214,38 @@
       "code": "exact-version-unknown"
     }
   ],
+  "traversal": [
+    {
+      "observation_id": "175c36828e166c0caf8a11f4df9a9503df7ba41521c8c2357eae6c46565559e1",
+      "planned_count": 1,
+      "plan_sha256": "a92ef4b8635c917306e5bf0dab56f66ec1b36a63ca20af3a43c6c1b3596cbcc6",
+      "windows": [
+        {
+          "core": {
+            "profile": "unicode-code-point-v1",
+            "start": 0,
+            "end": 73
+          },
+          "attempt": 2,
+          "status": "assessed",
+          "generation": {
+            "relevance": "relevant",
+            "coverage": "assessed",
+            "issue": null,
+            "candidate_count": 1,
+            "max_candidates": 3,
+            "core_handles": [
+              "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+            ]
+          },
+          "review": null,
+          "covered_handles": [
+            "ec033c6f576e99a9f87d4d9160bbbf8fc8772462b18c85848b0f6ec88671c8f8"
+          ]
+        }
+      ]
+    }
+  ],
   "attempts": [
     {
       "sequence": 1,
@@ -222,13 +256,16 @@
       "route": "authorized-file",
       "input_sha256": "edbdf3ad6e36351ea6d5e27a31fd2a8b3a1c7ba5f390af7bd4c5191eb3260d2f",
       "subject_revision": null,
+      "verification_binding": null,
       "view_sha256": null,
       "started_at": "2026-04-02T10:00:00Z",
       "completed_at": "2026-04-02T10:00:00Z",
       "status": "succeeded",
       "issue": null,
       "response_sha256": "224f90d18152c56ec98b2e6f7f79d4de4baf91a04039b6a4228f017f4b648f19",
+      "projection_sha256": null,
       "observed_bytes": 73,
+      "observed_bytes_complete": true,
       "native_trace": null
     },
     {
@@ -238,33 +275,39 @@
       "logical_id": "chunk-0",
       "retry": 0,
       "route": "generator-route",
-      "input_sha256": "3d5e19f26a339f573faf822e1edfe59ef4a7da903ae69dc045e50ba8ef7ea446",
+      "input_sha256": "8d7c041f9fea57f971d36b34269610eab1ebf1c998b9c3a379decf473bf0e11c",
       "subject_revision": null,
-      "view_sha256": "aeea299cd9af4edc3cec6bd56e0dbd740a5e5018bda39db649e07a20ef17260c",
+      "verification_binding": null,
+      "view_sha256": "26abc91316ddd2414fd6053e71f031b125d3f7bb8309a98746fd4e3f644e6dc6",
       "started_at": "2026-04-02T10:00:00Z",
       "completed_at": "2026-04-02T10:00:00Z",
       "status": "succeeded",
       "issue": null,
       "response_sha256": "ac0d4ed7769ff4d15364c65819696bf574291b1a49bb7ac653879940df0c9bf9",
-      "observed_bytes": 0,
+      "projection_sha256": "c5489e0be7dcba2f1808549c8c68bc66af695c71601f0432b0e3641f495ea1f9",
+      "observed_bytes": null,
+      "observed_bytes_complete": false,
       "native_trace": null
     },
     {
       "sequence": 3,
       "selection": 0,
       "operation": "verify-extraction-fidelity",
-      "logical_id": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
+      "logical_id": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
       "retry": 0,
       "route": "verify-route",
-      "input_sha256": "cc381a0002c761af37070ef3da48652f1d7a71b33d519413c2a7f94a741918d9",
-      "subject_revision": "27ea7996d0276b883828c380b4cd236d22092fd0fc2c001a31a7eb45731f8f96",
-      "view_sha256": "aeea299cd9af4edc3cec6bd56e0dbd740a5e5018bda39db649e07a20ef17260c",
+      "input_sha256": "73a132e78929784e5c77ca7a6eb1bef53ef9ca07609a81eb9705db6cfcd3a118",
+      "subject_revision": "5908ec1bb89ae5ea5e63f18ca648570223ff3b0a38c251968fb6a8609e19c659",
+      "verification_binding": "4466c54d08e575c80d287342428dcd686e04e0c75139ec9fe882daa940e0a61e",
+      "view_sha256": "26abc91316ddd2414fd6053e71f031b125d3f7bb8309a98746fd4e3f644e6dc6",
       "started_at": "2026-04-02T10:00:00Z",
       "completed_at": "2026-04-02T10:00:00Z",
       "status": "succeeded",
       "issue": null,
-      "response_sha256": "6ed5412adff4099c865742723f17e658c2c55dd1ec74d4a6fda5abb72cdb082c",
-      "observed_bytes": 0,
+      "response_sha256": "0daa98c7a47f1249f070c35f5c1ac371b3b40f52031065b162f3cde3a3e63037",
+      "projection_sha256": "b37c4f875704bf7ee441bbb7840c63a44bff5e9a187f35ef10ca9ba2d2e74dc9",
+      "observed_bytes": null,
+      "observed_bytes_complete": false,
       "native_trace": null
     }
   ],
@@ -272,6 +315,7 @@
   "accounting": {
     "observed_bytes": 73,
     "acquisition_attempts": 1,
+    "unmeasured_acquisitions": 0,
     "retained_bytes": 0,
     "semantic_calls": 2,
     "total_retries": 0,

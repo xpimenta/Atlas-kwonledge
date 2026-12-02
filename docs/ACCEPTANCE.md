@@ -8,7 +8,7 @@ O [registro de aceitação do FIX-002](FIX-002-RELEASE-ACCEPTANCE.md) documenta 
 
 ## Implementação de AC-002
 
-A Action 047 registra os testes offline do contrato e do pacote extract-knowledge v0.1.0. O critério AC-002 aguarda Atlas Lab, execução funcional AI-901 e adjudicação independente. [Registo da Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
+A Action 047 registra os testes offline do contrato e do pacote extract-knowledge v0.1.0. A Action 050 prepara a correção dos achados da Action 049 para nova revisão independente. AC-002 segue aberto para Atlas Lab, execução funcional AI-901 e adjudicação independente com o piloto v0.2.0. [Plano de aceitação](EXTRACT-KNOWLEDGE-ACCEPTANCE.md) · [Registo de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
 
 ## Critérios por agente
 | ID | Agente | Critério de aceitação |

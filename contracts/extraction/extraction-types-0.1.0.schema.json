@@ -934,9 +934,16 @@
           ]
         },
         "observed_bytes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 2000000
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "native_trace": {
           "anyOf": [
@@ -947,6 +954,31 @@
               "type": "null"
             }
           ]
+        },
+        "projection_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verification_binding": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_bytes_complete": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -965,7 +997,10 @@
         "issue",
         "response_sha256",
         "observed_bytes",
-        "native_trace"
+        "native_trace",
+        "projection_sha256",
+        "verification_binding",
+        "observed_bytes_complete"
       ]
     },
     "nativeTrace": {
@@ -1465,7 +1500,18 @@
             "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/handle"
           },
           "minItems": 1,
-          "maxItems": 120,
+          "maxItems": 36,
+          "uniqueItems": true
+        },
+        "core": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/locator"
+        },
+        "covered_handles": {
+          "type": "array",
+          "items": {
+            "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+          },
+          "maxItems": 36,
           "uniqueItems": true
         }
       },
@@ -1531,6 +1577,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 500
+        },
+        "binding": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       },
       "required": [
@@ -1538,7 +1588,8 @@
         "decision",
         "reasons",
         "evidence_handles",
-        "justification"
+        "justification",
+        "binding"
       ]
     },
     "conflict": {
@@ -1762,6 +1813,66 @@
         "text",
         "publisher",
         "retention_basis"
+      ]
+    },
+    "verdictProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "decision": {
+          "enum": [
+            "supported",
+            "unsupported",
+            "insufficient"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "faithful",
+              "wrong-association",
+              "unsupported-assertion",
+              "missing-qualifier",
+              "missing-context",
+              "ambiguous-evidence",
+              "incorrect-attribution",
+              "out-of-scope"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "evidence_handles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "binding": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "revision",
+        "decision",
+        "reasons",
+        "evidence_handles",
+        "binding"
       ]
     }
   }

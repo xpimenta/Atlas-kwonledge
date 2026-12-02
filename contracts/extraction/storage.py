@@ -4,6 +4,7 @@ from contextlib import ExitStack, contextmanager
 import fcntl
 import os
 import stat
+from uuid import uuid4
 
 from ..research.execution import validate_for_publication
 from ..research.persistence import (
@@ -97,11 +98,54 @@ class Journal:
 
     @contextmanager
     def lock(self):
-        with open_workspace_file(self.root, self.directory + "/context.json") as stream:
+        with open_workspace_file(self.root, self.directory + "/owner.lock") as stream:
             fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
             yield stream
 
+    @contextmanager
+    def directory_fd(self):
+        with ExitStack() as stack:
+            fd = _open_root(stack, self.root)
+            device = os.fstat(fd).st_dev
+            parents = self.directory.split("/")
+            chain = [fd]
+            for name in parents:
+                _trusted_directory(fd, device)
+                _reject_alias(fd, name, allow_exact=True)
+                fd = _open_directory(stack, name, fd)
+                chain.append(fd)
+            _trusted_directory(fd, device)
+            _verify_chain(self.root, parents, chain)
+            yield fd
+            _verify_chain(self.root, parents, chain)
+
+    def inventory(self):
+        with self.directory_fd() as fd:
+            return set(os.listdir(fd))
+
+    def checkpoint(self, manifest):
+        # Called under the execution lock. Replacement keeps the previous
+        # checkpoint readable until the new one has been flushed.
+        with self.directory_fd() as fd:
+            _reject_alias(fd, "progress.json", allow_exact=True)
+            temporary = ".progress-" + uuid4().hex + ".tmp"
+            handle = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600, dir_fd=fd)
+            try:
+                with os.fdopen(handle, "wb") as stream:
+                    stream.write(encode(manifest))
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temporary, "progress.json", src_dir_fd=fd, dst_dir_fd=fd)
+                os.fsync(fd)
+            finally:
+                try:
+                    os.unlink(temporary, dir_fd=fd)
+                except FileNotFoundError:
+                    pass
+
     def begin(self, assignment, context):
+        self.write("progress.json", encode({"records": [], "measurement": None}))
         self.write("context.json", encode({"assignment": assignment, "context": context}))
 
     def seal(self, encoded):

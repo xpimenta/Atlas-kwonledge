@@ -22,13 +22,13 @@ def main(argv=None):
         command.add_argument("--originals", required=True)
         if name == "recover":
             command.add_argument("--execution-id", required=True)
+            command.add_argument("--test-mode", action="store_true")
     args = parser.parse_args(argv)
     try:
         from jsonschema import ValidationError
         from ..research.persistence import PublicationUnverifiedError
         from .contract import Rejected, decode, encode, validate_assignment
         from .execution import Extraction, recover
-        from .storage import load_sources
         from .verification import load_prompts
     except (ImportError, OSError, RuntimeError, ValueError):
         return _fail("E_SETUP", "Check the packaged schemas and declared dependencies.")
@@ -37,20 +37,23 @@ def main(argv=None):
         assignment = read_input(args.assignment, decode)
         originals = read_input(args.originals, decode)
         validate_assignment(assignment)
-        if args.command == "preflight":
-            rows, _ = load_sources(args.workspace_root, assignment, originals)
-            result = {"validated_contract_version": assignment["contract_version"], "source_count": len(rows)}
+        if args.command == "recover":
+            batch = recover(args.workspace_root, assignment, originals, args.execution_id, test_mode=args.test_mode)
         else:
-            if args.command == "recover":
-                batch = recover(args.workspace_root, assignment, originals, args.execution_id)
+            bundle = Path(__file__).resolve().parents[2]
+            source = bundle / "agents/a01-explorer/skills/extract-knowledge"
+            prompts = load_prompts(bundle if (bundle / "prompts").is_dir() else source)
+            runner = Extraction(args.workspace_root, assignment, originals, prompts=prompts)
+            if args.command == "preflight":
+                runner.preflight()
+                result = {"validated_contract_version": assignment["contract_version"], "source_count": len(runner.rows)}
             else:
-                bundle = Path(__file__).resolve().parents[2]
-                source = bundle / "agents/a01-explorer/skills/extract-knowledge"
-                prompts = load_prompts(bundle if (bundle / "prompts").is_dir() else source)
-                batch = Extraction(args.workspace_root, assignment, originals, prompts=prompts).run()
+                batch = runner.run()
+        if args.command != "preflight":
             result = {"outcome": batch["outcome"], "artifact_path": batch["context"]["artifact_path"],
                       "verified_publication": True, "accepted_units": len(batch["units"]),
-                      "coverage_gaps": batch["coverage_gaps"]}
+                      "test_mode": batch["context"]["test_mode"],
+                      "coverage_gaps": batch["coverage_gaps"], "accounting": batch["accounting"]}
         print(encode(result).decode("utf-8"))
     except PublicationUnverifiedError:
         return _fail("E_PUBLISH_UNVERIFIED", "Reconcile the execution before attempting another publication.")
