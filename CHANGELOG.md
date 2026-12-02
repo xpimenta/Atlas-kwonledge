@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Approve ADR-012 in Action 060. Prioritize a native A01→A02 handoff and a synthetic AI-901 learning cycle. Preserve the v0.1.0 implementation as a deferred profile and keep AC-002 open.
+
 - Implement extract-knowledge v0.1.0 and Extraction Contract v0.1.0 for A01.
 - Bind selected Research Contract v1.1.0 occurrences to observed representations, durable evidence, exact candidate revisions and independent verification.
 - Add bounded extraction, conflict comparison, immutable publication, per-execution recovery and a reproducible staging source bundle.

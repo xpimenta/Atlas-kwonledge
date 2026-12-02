@@ -1,6 +1,6 @@
 # LLM operation contracts and verification
 
-[ADR-010](adr/ADR-010.md) establishes the approved direction. This guide specifies the design pattern and evaluation method. The first implementation and pilot fixtures are recorded under [Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md).
+[ADR-012](adr/ADR-012.md) updates [ADR-010](adr/ADR-010.md) for native OpenBot execution. Use the bounded contracts, deterministic checks and empirical evaluation principles below. In the active extraction profile, A01 persists explicitly unvalidated raw candidates and A02 reviews source fidelity and technical correctness before publication. Apply independent verification beyond that role boundary when required by risk. The per-invocation dispatch, verifier receipts and evaluation bindings below describe the deferred v0.1.0 implementation. The [Action 060 acceptance plan](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-060--aceitação-do-perfil-nativo) governs adaptation of the procedure and preserves the historical fixtures and thresholds.
 
 ## Reusable operation contract
 
@@ -24,7 +24,7 @@ Preserve permitted evidence and sanitized records. Private model reasoning and g
 |---|---|
 | Low | Deterministic gating for reversible, low-consequence suggestions. Use annotated sampling to monitor semantic drift. |
 | Material | Define independent review coverage in the contract before running, with mandatory review for flagged cases and a deterministic sample if authorized. Escalate unresolved material cases. |
-| Critical | Every affected candidate requires independent verification and deterministic acceptance gating. Examples include an extraction accepted as source-supported or a semantic decision on authorization or consequential scope. Trusted policy owns authorization. |
+| Critical | Verify each affected decision before its effect. Use independent verification when required by the consequence and reversibility assessment. Trusted policy owns authorization. In the active extraction profile, A02 verifies source fidelity and technical correctness before publication. |
 
 Validate trusted inputs deterministically. Generate a bounded candidate, then validate structure, limits and evidence bindings. Where required, dispatch an independent verification request on the original authorized evidence and exact revision. Bind its execution, invocation, scope, constraints, criteria version and evidence context. Require the response to echo that binding. Persist controlled decisions, reasons and references and verify their projections on publication and recovery. Humans can review original evidence through an explicitly approved independent review route with equivalent recorded criteria.
 

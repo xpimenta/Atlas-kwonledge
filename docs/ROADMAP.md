@@ -1,6 +1,28 @@
 # Roadmap — ALAS v1.0
 
-Updated on 2026-12-01. Foundation is complete. FIX-001 adds the offline contract. FIX-002 implementation and scoped acceptance for discover-sources v0.2.0 are complete. OpenBot capabilities remain subject to runtime verification.
+Baseline vigente aprovada na Action 060. F01 está concluída. A sequência abaixo define a prioridade; as fases mantêm os seus IDs e detalham o trabalho. [ADR-012](adr/ADR-012.md)
+
+## Action 060 — Sequência do MVP
+
+| Ordem | Marco e estado | Dependência e evidência de saída |
+|---|---|---|
+| 1 | **Pendente.** Passagem funcional A01→A02 e secção de currículo para uma competência AI-901 (F02/F03). | Confirmar capacidades nativas, contas e modelos autorizados, permissões e custo incremental zero. Testar bruto rastreável, acesso à evidência, revisão da versão exata, rejeição de um candidato sintético defeituoso e recuperação sem duplicar o resultado. A02 publica apenas conhecimento validado. Evidência parcial para AC-002–004 e E2E-001. |
+| 2 | **Pendente.** Diagnóstico sintético e primeiro plano (F04/F05). | Após publicação da secção de currículo, antecipar o diagnóstico de A06. A03 interpreta os resultados e A04 produz o plano. Vincular os artefactos à atribuição sintética e ao objetivo do ensaio. Evidência parcial para AC-005/007/011/012 e E2E-002. |
+| 3 | **Pendente.** Sessão, avaliação independente, adaptação e coordenação mínima (F05/F06). | A05 ensina a partir do plano e currículo; A06 avalia com itens inéditos. A03 atualiza o perfil e A04 adapta a estratégia com base nos resultados. A00 coordena o percurso e regista dependências, resultados e falhas. Antecipar a coordenação mínima junto da primeira passagem. Registar intervenções humanas iniciais. Evidência parcial para AC-006/008–013 e E2E-003/004. |
+| 4 | **Pendente.** Robustez operacional progressiva (F02/F06). | Completar FIX-003 antes de aceitar WF-001. Verificar interrupção, recuperação em nova sessão e reinício completo, repetição segura, falhas e limites de autorização. Validar rotinas nativas, revisões espaçadas e proatividade no alvo. Cobrir AC-014 e E2E-005–008. |
+| 5 | **Pendente.** Aceitação integral do MVP e experimentação real (F07). | Cumprir os Must, o DoD e os cenários E2E aplicáveis. Completar currículo AI-901, retenção, simulados, três métodos e três ciclos de adaptação conforme a baseline. Adaptar e executar a avaliação empírica de extração com adjudicação independente e os limiares aprovados. Medir sucesso tecnológico e pedagógico separadamente. Dados privados só entram após os controlos e testes do [ADR-011](adr/ADR-011.md). |
+| 6 | **Pendente.** Atualização da skill global openbot-engineering. | Após evidência do ensaio e aprovação específica, propor alterações às referências, ao registo de capacidades, à experiência e ao changelog da skill. Consolidar preferência por execução nativa, validação complementar a jusante e recuperação por artefacto. Registar origem, versão, ambiente e limites da evidência. Manter requisitos e dados do Atlas no projeto. |
+
+O ensaio sintético demonstra a integração e a adaptação do plano. A aprendizagem real, a retenção, a proatividade e a aceitação integral exigem os ensaios e os controlos posteriores. AC-002 permanece aberto. [Aceitação](ACCEPTANCE.md) · [Requisitos MoSCoW](REQUIREMENTS.md)
+
+### Estado das capacidades na Action 060
+
+| Estado | Capacidade ou evidência |
+|---|---|
+| Implementado e testado offline | FIX-001, Research Contract v1.1.0, e extração v0.1.0 com contratos, validação, persistência, recuperação e avaliação estrutural do piloto. Preservam-se o código, os resultados, os datasets e os achados em aberto. |
+| Aceitação circunscrita | FIX-002, descoberta v0.2.0 e AC-001, com validação e recuperação em nova sessão reportadas. [Registo da release](FIX-002-RELEASE-ACCEPTANCE.md) |
+| Verificação experimental reportada | Actions 056–058: instalação nativa, persistência, recuperação e invocações temporárias com respostas estruturadas, no escopo observado. Comunicação interagentes tem evidência parcial de laboratório. Transferência autorizada de artefactos e recuperação do fluxo integrado ficam por verificar no alvo. |
+| Adiado | Motor semântico Python, callbacks para rotas V3/V4 dentro de A01, diário por invocação, reservas de chamadas, passes separados de cobertura e corroboração e recibos do piloto por operação. A avaliação empírica e os controlos determinísticos continuam necessários. [Aceitação da extração](EXTRACT-KNOWLEDGE-ACCEPTANCE.md) |
 
 ## F01 — Foundation [CONCLUÍDA]
 - [x] CL-001 Objetivos e escopo
@@ -36,15 +58,15 @@ The [platform capability register](PLATFORM-CAPABILITIES.md) defines evidence st
 - [ ] POC-OB-010 — Observability and context engineering.
 
 ## F03 — Knowledge Pipeline [EM ANDAMENTO]
-- [ ] F03.01 Clarificar, especificar, implementar e testar A01 Knowledge Explorer (AC-001/002).
-- [ ] F03.02 Definir artefatos e contratos técnicos mínimos para coleta e passagem de dados.
+- [ ] F03.01 Implementar e testar a extração nativa de A01 com conhecimento bruto rastreável (AC-002). Preservar a aceitação de descoberta (AC-001).
+- [ ] F03.02 Versionar o contrato mínimo do bruto e das decisões de A02, com evidência, integridade e recuperação.
 - [ ] F03.03 Executar pesquisa real AI-901 e revisar fontes vigentes.
-- [ ] F03.04 Clarificar, especificar, implementar e testar A02 Subject Matter Expert (AC-003/004).
-- [ ] F03.05 Integrar A01→A02 e validar base publicada e currículo; preparar E2E-001.
+- [ ] F03.04 Implementar e testar A02 para revisão de fidelidade e validação técnica (AC-003/004).
+- [ ] F03.05 Integrar A01→A02 nativamente e validar base publicada e currículo para uma competência. Adaptar EX-01–EX-15 e o procedimento empírico do piloto v0.2.0 para a aceitação posterior de E2E-001 e AC-002–004.
 
 ## F04 — Learning Intelligence
 - [ ] F04.01 Criar e validar A03 Learning Analyst (AC-005/006).
-- [ ] F04.02 Preparar diagnóstico inicial e perfil, usando diagnóstico independente quando A06 estiver disponível.
+- [ ] F04.02 Antecipar uma interface mínima de A06 para executar diagnóstico independente sintético antes de A03 produzir o perfil inicial.
 - [ ] F04.03 Criar e validar A04 Learning Strategist (AC-007/008).
 - [ ] F04.04 Definir métodos, hipóteses e primeiros experimentos.
 - [ ] F04.05 Gerar primeiro plano personalizado; completar diagnóstico e validar E2E-002 após integração com A06.
@@ -71,7 +93,7 @@ The [platform capability register](PLATFORM-CAPABILITIES.md) defines evidence st
 - [ ] F07.05 Documentar limitações, resultados, preparação para exame e propostas de evolução.
 
 ## Ordem de criação
-A01 → A02 → A03 → A04 → A05 → A06 → A00. Inicialmente coordenação humana; não tratar diagnóstico provisório como avaliação independente. O roadmap preserva essa ordem e completa dependências de A06 em F05; se necessário, testar antecipadamente uma interface mínima do avaliador sem alterar os papéis aprovados.
+A01 → A02, com coordenação mínima de A00. Antecipar A06 para o diagnóstico, seguir com A03, A04 e A05 e voltar a A06 para a avaliação posterior. A03 e A04 fecham o ciclo com perfil atualizado e plano adaptado. A coordenação humana inicial é admissível com registo de intervenção. As fases completam a configuração e a aceitação dos sete papéis.
 
 ## Ciclo reutilizável de implementação
 Clarification → Specification → Implementation → Testing → Validation → Integration. Para cada agente: Identity, Mission, Responsibilities, Boundaries, Inputs, Outputs, Tools, Memory, Instructions, Guardrails, Acceptance Criteria e Test Scenarios. Usar DoD em ACCEPTANCE.md.
@@ -96,7 +118,7 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is included in Atlas Knowledge v0.2.0. Scoped runtime use of the contract was reported under FIX-002.
 - [x] FIX-002 — Implement discover-sources v0.2.0 and remediate CR-015 publication identity and CR-016 safe CLI diagnostics (47 passing, including all 42 baseline tests).
 - [x] FIX-002 scoped acceptance — [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md). Native staging and promotion, functional research, fresh-session recovery and both historical checks were reported. Included in Atlas Knowledge v0.2.0.
-- [ ] Criar e testar extract-knowledge e catalog-knowledge.
+- [ ] Implementar e testar o perfil nativo de extração e catalogação. Preservar o perfil de execução v0.1.0 como implementação adiada.
 - [ ] Validar A01 segundo DoD e AC-001/002.
 - [ ] Criar A02 e testar validação técnica.
 - [ ] FIX-003 — Workflow State Management: checkpoints, retomada, teste após reinício do OpenBot.
@@ -106,13 +128,13 @@ Ver [TECHNICAL-DEBT.md](TECHNICAL-DEBT.md) para critérios de correção. A orga
 
 ## Action 046.1 — Arquitetura e planejamento
 
-**Incremento atual em F03.01–F03.02** · extract-knowledge v0.1.0 foi implementado e testado offline. A instalação de staging, as provas de runtime e a avaliação semântica de AC-002 estão pendentes. [Especificação](EXTRACT-KNOWLEDGE-SPECIFICATION.md) · [Registo da Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
+**Registo histórico de F03.01–F03.02** · extract-knowledge v0.1.0 foi implementado e testado offline. O perfil e as pendências de aceitação desse percurso ficam preservados. A Action 060 define o percurso ativo para AC-002. [Especificação](EXTRACT-KNOWLEDGE-SPECIFICATION.md) · [Registo da Action 047](EXTRACT-KNOWLEDGE-ACCEPTANCE.md)
 
-**Incrementos futuros** · Avaliar ingestão documental como skills de A01, governança de fontes por objetivo e extensões versionadas do Research Contract mediante aprovação. Integrar tratamento de conflitos curriculares com A02 e transferência automatizada de evidências quando acesso, integridade e recuperação estiverem demonstrados. Em F06, projetar clarify-learning-goal e o Learning Goal Contract com A00 e planejar a aceitação ponta a ponta de solicitações naturais. Agendar os cenários acadêmico e de referência após as respectivas dependências. A ordem de criação e as responsabilidades dos sete agentes continuam vigentes. [Design proposto](LEARNING-GOAL-DESIGN.md) · [Planejamento de aceitação](ACCEPTANCE.md#planejamento-de-aceitação-futura)
+**Incrementos futuros** · Avaliar ingestão documental como skills de A01, governança de fontes por objetivo e extensões versionadas do Research Contract mediante aprovação. Integrar tratamento de conflitos curriculares com A02 e transferência automatizada de evidências quando acesso, integridade e recuperação estiverem demonstrados. Em F06, projetar clarify-learning-goal e o Learning Goal Contract com A00 e planejar a aceitação ponta a ponta de solicitações naturais. Agendar os cenários acadêmico e de referência após as respectivas dependências. [Design proposto](LEARNING-GOAL-DESIGN.md) · [Planejamento de aceitação](ACCEPTANCE.md#planejamento-de-aceitação-futura)
 
 ## Action 051.A · Roadmap multiaprendiz
 
-O suporte multiaprendiz é um requisito aprovado. Os casos iniciais são preparação para Microsoft AI-901 e estudos universitários de enfermagem, com aprendizes distintos. Os marcos abaixo são futuros. O incremento extract-knowledge prossegue no escopo vigente e AC-002 segue aberto. [ADR-011](adr/ADR-011.md)
+O suporte multiaprendiz é um requisito aprovado. Os casos iniciais são preparação para Microsoft AI-901 e estudos universitários de enfermagem, com aprendizes distintos. Os marcos abaixo são futuros. Os ensaios iniciais do ciclo funcional usam dados sintéticos e fontes públicas autorizadas. Antes de implementar capacidades dependentes do aprendiz, definir os contratos de identidade e titularidade. O gate de autorização e isolamento efetivo precede a admissão de dados privados. [ADR-011](adr/ADR-011.md)
 
 | Ordem | Marco futuro | Dependência e resultado esperado |
 |---|---|---|

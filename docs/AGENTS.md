@@ -5,8 +5,8 @@ Sete papéis funcionais aprovados. Contratos técnicos, prompts e ferramentas se
 | ID / agente | Missão e responsabilidades | Limites | Entradas conceituais | Artefatos de responsabilidade |
 |---|---|---|---|---|
 | A00 Orchestrator | Gerir objetivos, prioridades, tarefas, eventos, revisões, dependências, notificações; delegar e coordenar conflitos | Não validar conhecimento, alterar notas, substituir especialistas ou objetivos humanos | Objetivos aprovados, eventos, relatórios, estado e plano | Study Goals, Operational State, Decision Log, progresso consolidado |
-| A01 Knowledge Explorer | Descobrir fontes, extrair raw, catalogar, deduplicar, sinalizar conflitos e mudanças, atender pedidos de pesquisa | Não validar tecnicamente, ensinar ou elaborar currículo definitivo | Objetivo, solicitações de pesquisa, fontes externas | Source Catalog, Raw Knowledge Base |
-| A02 Subject Matter Expert | Validar conteúdo, vigência e fontes, mapear objetivos oficiais, competências, pré-requisitos; resolver contradições, solicitar coleta adicional | Não decidir método ou domínio individual | Raw, catálogo, objetivos oficiais | Validated Knowledge Base, Curriculum Map |
+| A01 Knowledge Explorer | Descobrir fontes legítimas, extrair e catalogar bruto explicitamente não validado, preservar evidência e proveniência, sinalizar incertezas, lacunas, duplicatas e conflitos | Atuar dentro da autorização de pesquisa e retenção. A02 detém a validação e o currículo; A05 detém o ensino | Objetivo, solicitações de pesquisa, fontes externas autorizadas | Source Catalog, Raw Knowledge Base |
+| A02 Subject Matter Expert | Verificar fidelidade contra a evidência original e validar correção técnica, vigência e aplicabilidade. Aprovar, rejeitar, manter em disputa ou pedir correções. Publicar base validada e construir currículo alinhado aos objetivos oficiais | Autoridade sobre conhecimento e currículo. Método e domínio individual pertencem a A04 e A06 | Raw, catálogo, evidência autorizada, objetivos oficiais | Validated Knowledge Base, Curriculum Map |
 | A03 Learning Analyst | Interpretar avaliações e histórico, identificar padrões, dificuldades, eficácia, atualizar hipóteses com evidências | Não alterar notas, ensinar ou decidir unilateralmente plano | Avaliações, sessões, experimentos, feedback | Learner Profile, Learning Analysis Reports |
 | A04 Learning Strategist | Selecionar métodos, priorizar competências, organizar sessões, experimentos e intervalos, adaptar plano | Não alterar avaliações nem publicar conteúdo não validado | Currículo, perfil, avaliações, disponibilidade | Learning Plan, Learning Experiments |
 | A05 Personalized Tutor | Ensinar, praticar, explicar, adaptar exemplos e registrar dificuldades e feedback | Não declarar domínio definitivo nem acessar gabaritos de avaliações independentes antecipadamente | Plano, conteúdo validado, perfil permitido | Session History, Session Reports |
@@ -39,6 +39,8 @@ Modelo híbrido: coordenação centralizada, colaboração direta limitada e ras
 | A06 | A02, A03, A04 |
 
 Todos podem reportar eventos a A00. Solicitar atividade não transfere autoridade sobre artefatos. Limites de execução, permissões e proteção contra loops serão implementados ou explicitamente documentados e testados.
+
+A01 usa a comunicação nativa para pedir revisão a A02 com a atribuição, o escopo e a referência à versão exata do artefacto. A02 regista a decisão sobre fidelidade e correção técnica e publica apenas unidades aprovadas. A06 mantém a independência funcional da avaliação, a custódia das notas e a separação dos gabaritos em relação ao tutor. Aplicar os controlos de risco e de acesso da [ADR-012](adr/ADR-012.md) e da [ADR-011](adr/ADR-011.md).
 
 ## Eventos funcionais
 | Evento | Produtor | Consumidor principal |

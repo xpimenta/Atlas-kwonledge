@@ -32,8 +32,8 @@ Must: 15; Should: 3; Could: 3; Won't: 3. Implementação incremental; não se ex
 
 ## WF-A — Knowledge Pipeline
 1. A00 registra objetivo aprovado (ou coordenação humana inicial).
-2. A01 descobre, extrai e cataloga fontes, priorizando guia oficial do exame, Microsoft Learn e documentação oficial. Complementos: exemplos, cursos, vídeos, exercícios e simulados legítimos. Identificar versão, data, origem e duplicidades; sinalizar conflitos.
-3. A02 revisa veracidade, vigência, alinhamento aos objetivos oficiais, pré-requisitos e lacunas; solicita coleta adicional quando necessário.
+2. A01 descobre fontes, extrai e cataloga conhecimento bruto explicitamente não validado. Prioriza o guia oficial, Microsoft Learn e documentação oficial, com complementos legítimos. Regista origem, versão, data, evidência, duplicidades, conflitos aparentes e incerteza e solicita revisão a A02.
+3. A02 verifica fidelidade à evidência original e avalia separadamente correção técnica, vigência, alinhamento aos objetivos oficiais, pré-requisitos e lacunas. Regista a decisão para a revisão exata e solicita correção ou recolha adicional quando necessário. [ADR-012](adr/ADR-012.md)
 4. A02 publica base validada e mapa curricular rastreáveis. Não publicar material contraditório não resolvido.
 5. Atualizações relevantes acionam revisão, versionamento e análise de impacto no currículo (monitoramento autônomo de fontes é Should).
 

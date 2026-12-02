@@ -1,4 +1,18 @@
-# Action 047 · extract-knowledge v0.1.0
+# Aceitação de extract-knowledge
+
+## Action 060 · Aceitação do perfil nativo
+
+**AC-002 permanece aberto.** Este é o plano vigente para o novo perfil. Os registos das Actions 047–053 abaixo preservam resultados, condições de promoção e pendências do perfil v0.1.0. As Actions 056–058 registaram observações experimentais em escopo limitado. A passagem nativa A01→A02, a execução funcional e o piloto empírico do novo perfil aguardam verificação. [ADR-012](adr/ADR-012.md)
+
+- **A01 e AC-002.** Validar autorização, escopo, schema, vínculos e localizadores, integridade, persistência e recuperação. Medir a fidelidade do bruto contra a representação original autorizada, incluindo omissões, qualificadores, atribuição e referências. Avaliar o bruto produzido mesmo quando A02 o rejeita, para que a filtragem posterior não esconda erros de extração.
+- **A02 e AC-003/004.** Exercitar decisões de fidelidade e correção técnica separadamente, incluindo referências válidas com afirmações sem suporte, contradições, vigência, exclusões de cobertura e evidência insuficiente. Confirmar que apenas revisões aprovadas entram na base publicada e que o currículo deriva dessas revisões e dos objetivos oficiais. Exercitar a revisão independente adicional quando exigida pelo risco.
+- **Integração.** Em Atlas Lab, usar uma competência AI-901, uma fonte oficial pública autorizada e um candidato sintético com um qualificador omitido. Confirmar acesso e revisão da versão exata, decisão fundamentada, leitura do artefacto publicado e reconciliação de uma entrega repetida após interrupção, com um único resultado durável. Registar permissões efetivas, limites observáveis e ausência de custo incremental. Este ensaio fornece evidência parcial para E2E-001.
+
+Antes da promoção, versionar a adaptação de EX-01–EX-15 e do procedimento empírico do piloto v0.2.0. Preservar os datasets, oráculos, inventários, dossiês e limiares históricos. Manter denominadores fixos e distinguir casos ausentes, bloqueados, inválidos, insuficientes e concluídos. Medir as disposições de A02, incluindo falsas rejeições, e manter zero unidades publicadas sem a revisão exigida, zero referências fabricadas aceites e zero afirmações críticas publicadas sem suporte. Aplicar os limiares aprovados da tabela abaixo, incluindo fidelidade, qualificadores, conclusão de tarefa e regressões determinísticas. Documentar como cada métrica se aplica ao bruto ou à decisão de publicação antes de executar a avaliação.
+
+O procedimento revisto deve vincular execução real, configuração observável, atribuição, artefactos, decisões e adjudicação humana independente à mesma evidência e revisão. O adjudicador confirma execução, proveniência e a independência efetivamente exigida pelo caso. Os recibos por chamada e o requisito geral V3/V4 dentro de A01 pertencem ao perfil adiado. Os achados históricos continuam rastreáveis e os invariantes que protegem devem ser revalidados no perfil ativo. [Cenários EX](EXTRACT-KNOWLEDGE-SPECIFICATION.md#8-proposed-ac-002-acceptance-plan) · [Registo de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
+
+## Action 047 · Registo histórico de extract-knowledge v0.1.0
 
 **Estado** · Implementado e testado offline. AC-002 segue aberto para aceitação nativa e empírica.
 

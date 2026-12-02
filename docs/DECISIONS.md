@@ -47,6 +47,10 @@ OD-001–OD-006 estão aprovadas na baseline `ceaf95db458ae9d379748c912a5813403c
 
 O operador aprovou o suporte a múltiplos aprendizes, com identidade, objetivos, autorizações e dados de aprendizagem próprios. Em CL-004.3, o perfil global abrange o mesmo aprendiz, com uso de contexto entre objetivos sujeito à autorização. Os sete papéis e as suas autoridades mantêm-se. A confidencialidade efetiva é condição para admitir dados privados. [ADR-011](adr/ADR-011.md)
 
+## Action 060
+
+O operador aprovou a execução nativa, contas e modelos autorizados, código mínimo, responsabilidades separadas e robustez progressiva. OD-005 é substituída no percurso ativo pela validação de fidelidade e correção técnica por A02 antes da publicação, com verificação independente adicional quando exigida pelo risco. OD-001–004 e OD-006, KD-001–006 e DR-001–004 continuam a reger os controlos de aquisição, retenção, identidade, execução limitada, persistência e avaliação. O perfil de execução semântica v0.1.0 fica adiado e preservado. AC-002 permanece aberto. [ADR-012](adr/ADR-012.md) · [Roadmap](ROADMAP.md#action-060--sequência-do-mvp)
+
 ## Decisões em aberto
 - F02: identificação exata do OpenBot, versão, ambiente de execução, modelos/provedores, orçamento mensal, capacidades nativas e lacunas, limites concretos de execução e canais de notificações.
 - F03 em diante: contratos técnicos, formatos de dados, armazenamento, mecanismos de integração, critérios operacionais detalhados e corpus vigente da AI-901.

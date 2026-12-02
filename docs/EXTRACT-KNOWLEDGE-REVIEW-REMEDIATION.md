@@ -1,5 +1,7 @@
 # Action 050 · Remediação da revisão de extract-knowledge
 
+Este registo preserva os achados, correções e pendências das Actions 049–053 no perfil v0.1.0, adiado na Action 060. O plano vigente indica como revalidar os controlos no perfil nativo. [Aceitação da Action 060](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-060--aceitação-do-perfil-nativo)
+
 **Referências** · Implementação revista `864d5857917e93a8ac86b0eb733d8e90285ba85e`. Baseline aprovada `ceaf95db458ae9d379748c912a5813403cd2abc7`. Action 049 com veredicto *Changes required*.
 
 Os 12 achados foram reproduzidos com dados sintéticos numa cópia isolada do commit revisto. O estado **resolvido** abaixo refere-se à implementação e à regressão local. A decisão de fecho cabe à nova revisão independente.

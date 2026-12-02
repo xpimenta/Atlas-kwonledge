@@ -8,15 +8,15 @@ O [registro de aceitação do FIX-002](FIX-002-RELEASE-ACCEPTANCE.md) documenta 
 
 ## Implementação de AC-002
 
-A Action 047 registra os testes offline do contrato e do pacote extract-knowledge v0.1.0. A Action 050 prepara a correção dos achados da Action 049 para nova revisão independente. AC-002 segue aberto para Atlas Lab, execução funcional AI-901 e adjudicação independente com o piloto v0.2.0. [Plano de aceitação](EXTRACT-KNOWLEDGE-ACCEPTANCE.md) · [Registo de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
+AC-002 segue aberto. A Action 060 mantém o critério funcional e muda a fronteira de revisão. A01 entrega bruto rastreável explicitamente não validado e A02 revê fidelidade e correção técnica antes da publicação. O teste funcional AI-901, a passagem nativa em Atlas Lab e a avaliação empírica com adjudicação independente continuam pendentes. Adaptar EX-01–EX-15 e o procedimento do piloto v0.2.0 aos dois papéis, preservando casos, oráculos e limiares. [Plano vigente](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-060--aceitação-do-perfil-nativo) · [Registo histórico de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
 
 ## Critérios por agente
 | ID | Agente | Critério de aceitação |
 |---|---|---|
 | AC-001 | A01 | Descobrir fontes relevantes sem receber previamente todos os links |
 | AC-002 | A01 | Produzir conhecimento bruto rastreável às fontes |
-| AC-003 | A02 | Identificar informações incorretas, contraditórias ou desatualizadas |
-| AC-004 | A02 | Construir currículo alinhado aos objetivos oficiais do exame |
+| AC-003 | A02 | Verificar fidelidade à evidência original e identificar informações incorretas, contraditórias ou desatualizadas. Registar ambas as decisões para a revisão exata antes de publicar. |
+| AC-004 | A02 | Construir currículo a partir do conhecimento validado, com alinhamento rastreável aos objetivos oficiais do exame. |
 | AC-005 | A03 | Construir perfil inicial baseado em evidências |
 | AC-006 | A03 | Atualizar hipóteses sobre aprendizagem a partir dos resultados |
 | AC-007 | A04 | Produzir plano coerente com currículo e perfil |
@@ -31,7 +31,7 @@ A Action 047 registra os testes offline do contrato e do pacote extract-knowledg
 ## Cenários End-to-End
 | ID | Gatilho | Agentes principais | Resultado esperado |
 |---|---|---|---|
-| E2E-001 | Objetivo AI-901 | A00, A01, A02 | Base validada e currículo rastreável aos objetivos oficiais |
+| E2E-001 | Objetivo AI-901 | A00, A01, A02 | Passagem rastreável do bruto de A01 à base validada e ao currículo de A02, com decisões de fidelidade e correção vinculadas às revisões publicadas |
 | E2E-002 | Aluno sem perfil estabelecido | A06, A03, A04 | Diagnóstico, hipóteses e plano |
 | E2E-003 | Competência selecionada | A04, A05, A06, A03 | Sessão, avaliação e perfil atualizado |
 | E2E-004 | Avaliação insuficiente | A06, A03, A04, A00, A05 | Nova abordagem e reforço planejados automaticamente |
@@ -113,7 +113,7 @@ Este planejamento complementa a baseline aprovada. Os cenários de aceitação e
 
 | Cenário | Evidência esperada |
 |---|---|
-| Incremento atual, AC-002 | EX-01–EX-15 cobrem integridade e recuperação determinísticas, teste funcional AI-901 e fidelidade empiricamente avaliada. Registrar configurações, digests, limites, veredictos e resultados adjudicados. O escopo mantém pendentes o DoD integral de A01 e a aceitação de A02 e da integração. |
+| Incremento atual, AC-002–004 | Validar a passagem A01→A02, integridade e recuperação determinísticas e um caso funcional AI-901. Adaptar EX-01–EX-15 e o piloto para medir o bruto e a revisão antes da publicação. Registar configurações, digests, limites, decisões e adjudicação independente. O ensaio de uma competência cobre parte de E2E-001. |
 | A · Certificação profissional | Comparar “I want to prepare for AI-901” com uma solicitação detalhada equivalente. Avaliar equivalência material da especificação autorizada, das atribuições e da cobertura, além de perguntas necessárias, rastreabilidade e respeito às permissões. Complementa E2E-001 em incremento futuro. |
 | B · Exame acadêmico | Usar PDFs, slides e procedimentos fornecidos pelo professor para um cenário de enfermagem. Verificar tópicos, preservação da terminologia e do currículo, pesquisa complementar autorizada e divergências identificadas sem misturar protocolos. Confirmar que ensino e avaliação respeitam o escopo validado e distinguem expectativas do exame de orientação profissional. |
 | C · Aprendizagem por referência | Selecionar um livro e edição. Verificar proveniência específica da edição, cobertura do escopo autorizado e complementos compatíveis, com divergências rastreáveis. |
