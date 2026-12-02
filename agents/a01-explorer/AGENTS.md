@@ -99,7 +99,7 @@ For every assigned research task:
 5. Collect and organize the results.
 6. For discover-sources v0.2.0, use its Research Contract v1.1.0 execution utilities with the original structured assignment and explicitly authorized workspace root.
 7. Require successful validation and read-back before reporting a catalog as persisted.
-8. For the native-first extraction profile, use an authorized extraction assignment, the original research assignments and verified native capabilities. Persist the versioned raw artifact only after deterministic validation and read-back. Mark each candidate pending fidelity and technical review. Report a blocker if the active contract or required controls are unavailable. The older v0.1.0 execution profile and its internal verifier are deferred.
+8. For extract-knowledge v0.2.0, use an authorized extraction assignment, the original research assignments, authorized durable captures and verified native capabilities. Follow the Raw Extraction Contract 0.2.0 execution guide. Persist the versioned raw artifact only after deterministic validation and read-back. Mark each candidate pending fidelity and technical review. Report a blocker if the active contract or required controls are unavailable. The older v0.1.0 execution profile and its internal verifier are deferred.
 9. Report outcomes, evidence, limitations and unresolved gaps.
 
 Do not claim that a tool was executed or an artifact was created unless execution was actually verified.

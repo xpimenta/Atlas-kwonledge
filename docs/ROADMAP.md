@@ -6,12 +6,12 @@ Baseline vigente aprovada na Action 060. F01 está concluída. A sequência abai
 
 | Ordem | Marco e estado | Dependência e evidência de saída |
 |---|---|---|
-| 1 | **Pendente.** Passagem funcional A01→A02 e secção de currículo para uma competência AI-901 (F02/F03). | Confirmar capacidades nativas, contas e modelos autorizados, permissões e custo incremental zero. Testar bruto rastreável, acesso à evidência, revisão da versão exata, rejeição de um candidato sintético defeituoso e recuperação sem duplicar o resultado. A02 publica apenas conhecimento validado. Evidência parcial para AC-002–004 e E2E-001. |
+| 1 | **A01 implementada e testada offline na Action 064.** Passagem funcional A01→A02 pendente e secção de currículo para uma competência AI-901 (F02/F03). | Confirmar capacidades nativas, contas e modelos autorizados, permissões e custo incremental zero. Testar bruto rastreável, acesso à evidência, revisão da versão exata, rejeição de um candidato sintético defeituoso e recuperação sem duplicar o resultado. A02 publica apenas conhecimento validado. Evidência parcial para AC-002–004 e E2E-001. |
 | 2 | **Pendente.** Diagnóstico sintético e primeiro plano (F04/F05). | Após publicação da secção de currículo, antecipar o diagnóstico de A06. A03 interpreta os resultados e A04 produz o plano. Vincular os artefactos à atribuição sintética e ao objetivo do ensaio. Evidência parcial para AC-005/007/011/012 e E2E-002. |
 | 3 | **Pendente.** Sessão, avaliação independente, adaptação e coordenação mínima (F05/F06). | A05 ensina a partir do plano e currículo; A06 avalia com itens inéditos. A03 atualiza o perfil e A04 adapta a estratégia com base nos resultados. A00 coordena o percurso e regista dependências, resultados e falhas. Antecipar a coordenação mínima junto da primeira passagem. Registar intervenções humanas iniciais. Evidência parcial para AC-006/008–013 e E2E-003/004. |
 | 4 | **Pendente.** Robustez operacional progressiva (F02/F06). | Completar FIX-003 antes de aceitar WF-001. Verificar interrupção, recuperação em nova sessão e reinício completo, repetição segura, falhas e limites de autorização. Validar rotinas nativas, revisões espaçadas e proatividade no alvo. Cobrir AC-014 e E2E-005–008. |
 | 5 | **Pendente.** Aceitação integral do MVP e experimentação real (F07). | Cumprir os Must, o DoD e os cenários E2E aplicáveis. Completar currículo AI-901, retenção, simulados, três métodos e três ciclos de adaptação conforme a baseline. Adaptar e executar a avaliação empírica de extração com adjudicação independente e os limiares aprovados. Medir sucesso tecnológico e pedagógico separadamente. Dados privados só entram após os controlos e testes do [ADR-011](adr/ADR-011.md). |
-| 6 | **Pendente.** Atualização da skill global openbot-engineering. | Após evidência do ensaio e aprovação específica, propor alterações às referências, ao registo de capacidades, à experiência e ao changelog da skill. Consolidar preferência por execução nativa, validação complementar a jusante e recuperação por artefacto. Registar origem, versão, ambiente e limites da evidência. Manter requisitos e dados do Atlas no projeto. |
+| 6 | **Concluído na Action 063.** Atualização da skill global openbot-engineering para v0.6.0. | POC-OB-012 consolidou a evidência experimental reportada. CAP-OB-012–014 e LIM-OB-006–007 registam as capacidades e limitações observadas. [Registo experimental](PLATFORM-CAPABILITIES.md#actions-062063--execução-nativa-e-revisão-a-jusante) |
 
 O ensaio sintético demonstra a integração e a adaptação do plano. A aprendizagem real, a retenção, a proatividade e a aceitação integral exigem os ensaios e os controlos posteriores. AC-002 permanece aberto. [Aceitação](ACCEPTANCE.md) · [Requisitos MoSCoW](REQUIREMENTS.md)
 
@@ -23,6 +23,12 @@ O ensaio sintético demonstra a integração e a adaptação do plano. A aprendi
 | Aceitação circunscrita | FIX-002, descoberta v0.2.0 e AC-001, com validação e recuperação em nova sessão reportadas. [Registo da release](FIX-002-RELEASE-ACCEPTANCE.md) |
 | Verificação experimental reportada | Actions 056–058: instalação nativa, persistência, recuperação e invocações temporárias com respostas estruturadas, no escopo observado. Comunicação interagentes tem evidência parcial de laboratório. Transferência autorizada de artefactos e recuperação do fluxo integrado ficam por verificar no alvo. |
 | Adiado | Motor semântico Python, callbacks para rotas V3/V4 dentro de A01, diário por invocação, reservas de chamadas, passes separados de cobertura e corroboração e recibos do piloto por operação. A avaliação empírica e os controlos determinísticos continuam necessários. [Aceitação da extração](EXTRACT-KNOWLEDGE-ACCEPTANCE.md) |
+
+## Action 064 — Extração nativa de A01
+
+A implementação local de extract-knowledge v0.2.0 usa um turno semântico nativo e o Raw Extraction Contract 0.2.0. O utilitário vincula citações exatas a posições e digests na captura autorizada. A entrega contém candidatos explicitamente não validados e proveniência para A02. A Action 062 reportou que a revisão detetou um candidato deliberadamente defeituoso e corrigiu referências incorretas. A Action 063 consolidou os resultados na skill global v0.6.0. [Contrato do bruto](../contracts/extraction/RAW.md) · [Registo experimental](PLATFORM-CAPABILITIES.md#actions-062063--execução-nativa-e-revisão-a-jusante)
+
+O próximo passo de implementação é criar a revisão de um único candidato por A02, com disposições separadas de fidelidade e correção técnica vinculadas à revisão e à evidência exatas. Ensaiar a passagem A01→A02 em Atlas Lab com uma competência AI-901, uma fonte oficial pública autorizada e o caso sintético defeituoso, dentro dos controlos do ensaio. A integração nativa, a publicação, o currículo e a avaliação empírica ficam pendentes. AC-002, AC-003 e AC-004 permanecem abertos. [Plano de aceitação](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-060--aceitação-do-perfil-nativo)
 
 ## F01 — Foundation [CONCLUÍDA]
 - [x] CL-001 Objetivos e escopo
@@ -58,8 +64,10 @@ The [platform capability register](PLATFORM-CAPABILITIES.md) defines evidence st
 - [ ] POC-OB-010 — Observability and context engineering.
 
 ## F03 — Knowledge Pipeline [EM ANDAMENTO]
-- [ ] F03.01 Implementar e testar a extração nativa de A01 com conhecimento bruto rastreável (AC-002). Preservar a aceitação de descoberta (AC-001).
-- [ ] F03.02 Versionar o contrato mínimo do bruto e das decisões de A02, com evidência, integridade e recuperação.
+- [x] F03.01 Implementar a extração nativa de A01 e os testes offline do bruto rastreável. Preservada a implementação de descoberta (AC-001).
+- [ ] F03.01 Verificar em Atlas Lab a execução nativa da extração para AC-002.
+- [x] F03.02 Versionar o contrato do bruto, a referência de entrega e a recuperação local.
+- [ ] F03.02 Versionar a decisão mínima de A02, vinculada à revisão e à evidência exatas.
 - [ ] F03.03 Executar pesquisa real AI-901 e revisar fontes vigentes.
 - [ ] F03.04 Implementar e testar A02 para revisão de fidelidade e validação técnica (AC-003/004).
 - [ ] F03.05 Integrar A01→A02 nativamente e validar base publicada e currículo para uma competência. Adaptar EX-01–EX-15 e o procedimento empírico do piloto v0.2.0 para a aceitação posterior de E2E-001 e AC-002–004.
@@ -118,7 +126,8 @@ F01 encerrada. OpenBot 0.81.3 e Codex CLI 0.172.0 identificados; provider ChatGP
 - [x] FIX-001 — [Research Contract v1.1.0](../contracts/research/README.md) implemented and tested offline with synthetic fixtures, including CR-013 access and retrieval consistency and CR-014 structured execution attempts. Version 1.1.0 is included in Atlas Knowledge v0.2.0. Scoped runtime use of the contract was reported under FIX-002.
 - [x] FIX-002 — Implement discover-sources v0.2.0 and remediate CR-015 publication identity and CR-016 safe CLI diagnostics (47 passing, including all 42 baseline tests).
 - [x] FIX-002 scoped acceptance — [FIX-002 release acceptance](FIX-002-RELEASE-ACCEPTANCE.md). Native staging and promotion, functional research, fresh-session recovery and both historical checks were reported. Included in Atlas Knowledge v0.2.0.
-- [ ] Implementar e testar o perfil nativo de extração e catalogação. Preservar o perfil de execução v0.1.0 como implementação adiada.
+- [x] Implementar o perfil nativo de extração e testar offline. Preservado o perfil v0.1.0.
+- [ ] Validar a extração nativa no alvo e integrar a catalogação.
 - [ ] Validar A01 segundo DoD e AC-001/002.
 - [ ] Criar A02 e testar validação técnica.
 - [ ] FIX-003 — Workflow State Management: checkpoints, retomada, teste após reinício do OpenBot.

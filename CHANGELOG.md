@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Implement extract-knowledge v0.2.0 and Raw Extraction Contract 0.2.0 in Action 064. Use native A01 extraction and deterministic authorization, exact quote binding, immutable publication and read-back. Deliver explicitly unvalidated candidates to A02 through a versioned artifact reference. Preserve discover-sources, the v0.1.0 package, historical datasets and acceptance thresholds. AC-002–004 remain open. [Raw extraction contract](contracts/extraction/RAW.md)
+- Record Action 062's reported native task execution, downstream detection of a defective candidate and correction of evidence references. Record the completed Action 063 update of openbot-engineering to v0.6.0. [Capability record](docs/PLATFORM-CAPABILITIES.md#actions-062063--execução-nativa-e-revisão-a-jusante)
+
 - Approve ADR-012 in Action 060. Prioritize a native A01→A02 handoff and a synthetic AI-901 learning cycle. Preserve the v0.1.0 implementation as a deferred profile and keep AC-002 open.
 
 - Implement extract-knowledge v0.1.0 and Extraction Contract v0.1.0 for A01.

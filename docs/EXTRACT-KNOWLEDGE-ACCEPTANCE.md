@@ -2,7 +2,7 @@
 
 ## Action 060 · Aceitação do perfil nativo
 
-**AC-002 permanece aberto.** Este é o plano vigente para o novo perfil. Os registos das Actions 047–053 abaixo preservam resultados, condições de promoção e pendências do perfil v0.1.0. As Actions 056–058 registaram observações experimentais em escopo limitado. A passagem nativa A01→A02, a execução funcional e o piloto empírico do novo perfil aguardam verificação. [ADR-012](adr/ADR-012.md)
+**AC-002 permanece aberto.** Este é o plano vigente para o novo perfil. Os registos das Actions 047–053 abaixo preservam resultados, condições de promoção e pendências do perfil v0.1.0. As Actions 056–058 registaram observações experimentais em escopo limitado. A Action 062 reportou recuperação de artefactos em sessões de tarefa, deteção de um candidato sintético defeituoso e correção de referências. A Action 064 implementou o perfil v0.2.0 e os seus testes offline. A passagem nativa A01→A02 para este contrato, a execução funcional e o piloto empírico aguardam verificação. [Registo experimental](PLATFORM-CAPABILITIES.md#actions-062063--execução-nativa-e-revisão-a-jusante) · [Testes determinísticos](../tests/extraction/test_raw.py) [ADR-012](adr/ADR-012.md)
 
 - **A01 e AC-002.** Validar autorização, escopo, schema, vínculos e localizadores, integridade, persistência e recuperação. Medir a fidelidade do bruto contra a representação original autorizada, incluindo omissões, qualificadores, atribuição e referências. Avaliar o bruto produzido mesmo quando A02 o rejeita, para que a filtragem posterior não esconda erros de extração.
 - **A02 e AC-003/004.** Exercitar decisões de fidelidade e correção técnica separadamente, incluindo referências válidas com afirmações sem suporte, contradições, vigência, exclusões de cobertura e evidência insuficiente. Confirmar que apenas revisões aprovadas entram na base publicada e que o currículo deriva dessas revisões e dos objetivos oficiais. Exercitar a revisão independente adicional quando exigida pelo risco.
@@ -11,6 +11,10 @@
 Antes da promoção, versionar a adaptação de EX-01–EX-15 e do procedimento empírico do piloto v0.2.0. Preservar os datasets, oráculos, inventários, dossiês e limiares históricos. Manter denominadores fixos e distinguir casos ausentes, bloqueados, inválidos, insuficientes e concluídos. Medir as disposições de A02, incluindo falsas rejeições, e manter zero unidades publicadas sem a revisão exigida, zero referências fabricadas aceites e zero afirmações críticas publicadas sem suporte. Aplicar os limiares aprovados da tabela abaixo, incluindo fidelidade, qualificadores, conclusão de tarefa e regressões determinísticas. Documentar como cada métrica se aplica ao bruto ou à decisão de publicação antes de executar a avaliação.
 
 O procedimento revisto deve vincular execução real, configuração observável, atribuição, artefactos, decisões e adjudicação humana independente à mesma evidência e revisão. O adjudicador confirma execução, proveniência e a independência efetivamente exigida pelo caso. Os recibos por chamada e o requisito geral V3/V4 dentro de A01 pertencem ao perfil adiado. Os achados históricos continuam rastreáveis e os invariantes que protegem devem ser revalidados no perfil ativo. [Cenários EX](EXTRACT-KNOWLEDGE-SPECIFICATION.md#8-proposed-ac-002-acceptance-plan) · [Registo de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
+
+### Action 064 · Evidência determinística offline
+
+Oito regressões do perfil 0.2.0 cobrem o fluxo da CLI em processos separados, seleção de fonte, citações inexistentes ou ambíguas, offsets Unicode, adulteração, replay concorrente, revisões, lacunas e contradições. A regressão completa inclui 82 testes de extração e avaliação e 47 do Research Contract. O pacote de staging 0.2.0 reproduziu o manifesto e passou `prepare`, `publish` e `verify` com captura sintética. Os pacotes canónico e de staging 0.1.0 coincidiram byte a byte com os produzidos pela baseline publicada `e364a43`. Estes resultados estabelecem os controlos de software exercitados. A execução nativa e a avaliação semântica continuam pendentes.
 
 ## Action 047 · Registo histórico de extract-knowledge v0.1.0
 
@@ -87,17 +91,17 @@ O dataset e o oráculo passam a v0.2.0. SEM-04 exige exclusividade explícita pa
 
 O código do harness e os testes sintéticos exemplificam o formato completo. A Action 050 executou zero dos 36 casos do piloto com modelos reais. [Harness](../tests/extraction/evaluate.py) · [Exemplos com dublês](../tests/extraction/test_evaluation.py)
 
-## Pacote e gate de staging
+## Pacote e gate de staging v0.1.0
 
-O script de empacotamento gera um diretório novo e um manifesto SHA-256 irmão. O candidato de staging usa o nome `extract-knowledge-staging`. Os dois perfis têm o mesmo inventário de 26 ficheiros e diferem no campo `name` do frontmatter de `SKILL.md`. [Script](../scripts/package-extract-knowledge.sh) · [Execução do skill](../agents/a01-explorer/skills/extract-knowledge/EXECUTION.md)
+Para reproduzir o pacote histórico, selecione explicitamente v0.1.0. O script de empacotamento gera um diretório novo e um manifesto SHA-256 irmão. O candidato de staging usa o nome `extract-knowledge-staging`. Os dois perfis têm o mesmo inventário de 26 ficheiros e diferem no campo `name` do frontmatter de `SKILL.md`. [Script](../scripts/package-extract-knowledge.sh) · [Execução do skill](../agents/a01-explorer/skills/extract-knowledge/historical/0.1.0/EXECUTION.md)
 
 ```sh
 work=$(mktemp -d "${TMPDIR:-/tmp}/extract-knowledge.XXXXXXXX")
 work=$(cd "$work" && pwd -P)
-scripts/package-extract-knowledge.sh "$work/canonical"
-scripts/package-extract-knowledge.sh "$work/canonical-repeat"
-scripts/package-extract-knowledge.sh "$work/staging" staging
-scripts/package-extract-knowledge.sh "$work/staging-repeat" staging
+scripts/package-extract-knowledge.sh "$work/canonical" canonical 0.1.0
+scripts/package-extract-knowledge.sh "$work/canonical-repeat" canonical 0.1.0
+scripts/package-extract-knowledge.sh "$work/staging" staging 0.1.0
+scripts/package-extract-knowledge.sh "$work/staging-repeat" staging 0.1.0
 cmp "$work/canonical.sha256" "$work/canonical-repeat.sha256"
 cmp "$work/staging.sha256" "$work/staging-repeat.sha256"
 ```

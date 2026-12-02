@@ -45,6 +45,16 @@ The [Action 041 record](FIX-002-RELEASE-ACCEPTANCE.md) consolidates operator-pro
 
 Explorer's synthetic external canary read and denied write provide another scoped observation for LIM-OB-004. Workspace only remains insufficient as a confidentiality boundary. Runtime metadata did not expose the operator-confirmed local scripts setting. The functional research run reported partial attempt observability under LIM-OB-002. Synthetic partial and unavailable observability passed in Lab.
 
+## Actions 062–063 — Execução nativa e revisão a jusante
+
+**Evidência experimental reportada.** Resumo do operador consolidado na Action 063 em 2026-12-02 no POC-OB-012 da skill global openbot-engineering v0.6.0. A versão exata do OpenBot, o provedor, a configuração do host e as datas individuais do ensaio ficaram por identificar. Os artefactos, logs e dados de faturação originais aguardam verificação independente.
+
+- O Atlas Lab reportou a execução de `openbot.start_task` a partir da conversa principal e rejeição de tentativas em conversas laterais na configuração ensaiada. Criação da tarefa, execução e acesso ao artefacto são observações distintas. A execução temporária com `collaboration.spawn_agent` foi observada noutro runtime de colaboração.
+- Sessões de tarefa separadas acederam a artefactos persistidos. A revisão a jusante detetou um candidato deliberadamente defeituoso, identificou e corrigiu referências de evidência incorretas e persistiu resultados estruturados verificados por leitura de retorno e hashes.
+- A Action 064 usa referências calculadas a partir de citações exatas da captura. Cobertura semântica, repetição da entrega e recuperação da revisão em nova sessão continuam por verificar. A autorização de despesa regista um limite. O custo incremental real do ensaio anterior requer telemetria de faturação. [ADR-012](adr/ADR-012.md) · [Contrato do bruto](../contracts/extraction/RAW.md)
+
+A atualização global concluída na Action 063 registou CAP-OB-012–014, LIM-OB-006–007 e orientações de workflows, avaliação de engenharia e observabilidade no changelog v0.6.0.
+
 ## Experimental roadmap
 
 | Experiment | Status | Evidence to collect |
