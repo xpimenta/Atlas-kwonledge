@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Action 073: add versioned learner identity, goal ownership and explicit operation authorization contracts, synthetic fixtures and offline regression checks. Consolidate Actions 071/072/072.A evidence and designate synthetic A06 diagnostic as next implementation. Runtime confidentiality and AC-002–004 remain open. [Contracts](contracts/identity/README.md)
+
 - Implement verified single-unit knowledge publication and the native `build-curriculum` skill in Action 069. Pin the authorized scope, preserve exact provenance and prerequisites, and record partial or uncovered competency coverage. Verify offline publication and recovery. [Versioned contracts](contracts/curriculum/README.md)
 - Record Action 068's reported native discovery, extraction and complementary review in Atlas Lab. Distinguish CLI process recovery from fresh OpenBot session recovery. AC-002–004 remain open. [Acceptance record](docs/EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-068--execução-reportada-no-atlas-lab)
 

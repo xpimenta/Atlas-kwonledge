@@ -73,3 +73,16 @@ Evidência reportada pelo operador, registada em 2026-12-03. A configuração ex
 | POC-OB-008 — Routines and proactivity | Planned | Authorized triggers, schedules and visible outcomes. |
 | POC-OB-009 — Tables | Planned | Native table availability, supported operations and access boundaries. |
 | POC-OB-010 — Observability and context engineering | Planned | Native and script evidence boundaries, available attempt fields and context behavior across sessions. |
+
+## Actions 071, 072 e 072.A — consolidação na Action 073
+
+Fonte: relato e descrição de screenshots fornecidos pelo operador em 2026-12-03; esta ação não executou experiências nem voltou a inspecionar o OpenBot.
+
+| Classe de evidência | Resultado e limite |
+|---|---|
+| UI diretamente observada pelo operador | Screenshots confirmaram visualmente a passagem A01 Staging→A02 Staging, resposta e identidades correspondentes. A inspeção nativa de histórico devolveu “This thread is not available.” |
+| Execução reportada | Action 071: recuperação de revisão aprovada em sessão OpenBot nova, publicação/verificação de uma unidade validada e mapa AI-901 parcial, com recuperação determinística sem novo turno semântico. Actions 072/072.A: identidades staging persistentes; A02 reportou acesso aos artefactos, SHA-256, candidato/revisão correspondentes e recuperação da aprovação sem reavaliação semântica. Comandos subjacentes não auditados independentemente. Nenhum skill instalado nos dois agentes staging. |
+| Artefactos verificados independentemente | Nenhum novo artefacto de runtime foi auditado nesta Action 073. Os contratos e testes locais são evidência offline distinta dos relatos nativos. |
+| Por testar | Entrega duplicada nativa, reinício completo, confidencialidade efetiva e integração dos skills nas identidades staging. |
+
+O Trace UI expôs duração, tokens, cached input, chamadas de modelo/ferramenta, erros e custo apresentado. Um trace observado mostrou 8 s, 13,1K tokens, 67,3K cached input, duas chamadas de modelo, duas de ferramenta, zero erros e USD 0,02 apresentados. A relação com faturação incremental permanece não verificada; não extrapolar para o workflow completo. POC-OB-004–006 têm evidência parcial reportada adicional; as linhas históricas “Planned” acima descrevem o estado anterior, não aceitação completa atual. [Aceitação](ACCEPTANCE.md#action-073--fundação-de-identidade)

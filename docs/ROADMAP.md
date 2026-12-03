@@ -174,3 +174,13 @@ O suporte multiaprendiz é um requisito aprovado. Os casos iniciais são prepara
 | 7 | Exportação e eliminação independentes | Exercitar exportação e eliminação autorizadas por aprendiz. Verificar os objetivos afetados, derivados, tarefas pendentes e retenções aplicáveis. Preservar dados dos outros aprendizes e conhecimento público partilhável. |
 
 O isolamento efetivo é uma condição de entrada de dados privados em qualquer marco. As escolhas de topologia e armazenamento dependem das evidências no ambiente alvo. [LIM-OB-004](PLATFORM-CAPABILITIES.md#poc-ob-003--workspace-only-filesystem-access) · [Cenários de aceitação](ACCEPTANCE.md#aceitação-futura-multiaprendiz)
+
+## Action 073 — Fundação e próximo incremento
+
+Actions 071, 072 e 072.A acrescentaram recuperação reportada em nova sessão OpenBot, publicação de uma unidade e currículo parcial e comunicação entre identidades staging persistentes. A UI foi confirmada visualmente pelo operador; execução e integridade foram reportadas pelos agentes. [Evidência e limites](PLATFORM-CAPABILITIES.md#actions-071-072-e-072a--consolidação-na-action-073). Reinício completo, repetição nativa e confidencialidade continuam pendentes; AC-002–004 abertos.
+
+- [x] Fundação mínima de identidade/titularidade v0.1.0, verificação determinística e fixtures de dois aprendizes/três objetivos; regressões offline. Cumpre a parcela lógica inicial do marco 1 da Action 051.A, sem concluir ciclo de vida administrativo ou isolamento.
+- [ ] **Próxima implementação: diagnóstico sintético inicial A06**, uma competência AI-901, objetivo `ai901-a`, com autorização antes de contexto/processamento/persistência e avaliação vinculada ao aprendiz/objetivo. Usar conhecimento público validado autorizado e explicitar lacunas do currículo parcial; preservar separação de gabaritos. Não implementar nesta ação.
+- [ ] A03 → A04 → A05 após o diagnóstico, usando a [interface mínima](../contracts/identity/README.md#future-skills).
+
+Sem integração WhatsApp, dados reais ou admissão de dados privados antes do gate ADR-011.

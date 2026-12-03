@@ -134,3 +134,11 @@ Cenários planeados na Action 051.A, com execução pendente. Usar dados sintét
 | Prevenção de acesso cruzado | Pedidos com vínculo ausente, revogado ou forjado e tentativas de leitura ou escrita no contexto de outro aprendiz são bloqueados. Verificar o resultado nas ferramentas autorizadas e após retomada. |
 | Encaminhamento de mensagens e notificações | Mensagens de remetentes de WhatsApp vinculados entram no contexto correto e as notificações chegam apenas ao destino autorizado. Um remetente desconhecido, vínculo ambíguo ou destino revogado bloqueia o encaminhamento correspondente. |
 | Sessões concorrentes | Duas sessões simultâneas, incluindo retomada ou repetição de tarefa, mantêm registos, efeitos e entregas no contexto autorizado de cada aprendiz e objetivo. |
+
+## Action 073 — Fundação de identidade
+
+Actions 071/072/072.A sustentam progresso parcial do pipeline e comunicação staging, com as classes e limites de evidência no [registo de capacidades](PLATFORM-CAPABILITIES.md#actions-071-072-e-072a--consolidação-na-action-073). Recuperação em nova sessão difere de reinício completo. A confirmação visual de mensagens não audita os comandos reportados. AC-002, AC-003 e AC-004 permanecem abertos.
+
+A Action 073 implementa [contratos 0.1.0](../contracts/identity/README.md), dois aprendizes sintéticos e três objetivos. Dez testes offline cobrem autorização válida, ausência/ambiguidade, acesso cruzado, objetivo sem permissão, todos os estados inativos, revogação antes de persistir e reutilização pública com projeção sem identidade do aprendiz. Isto satisfaz a fundação lógica mínima; não fecha a aceitação multiaprendiz em runtime, nem comprova confidencialidade, autenticidade de principal ou eficácia pedagógica. A06 ainda não implementado.
+
+Verificação local em 2026-12-03, baseline `8229ddd43ab22cee5f6d08c87eb8cedf7692ba84`: `.venv/bin/python -m unittest discover -s tests/<suite> -q` passou nas suites identity (10), curriculum (3), review (10), extraction (82) e contracts (47): **152 testes aprovados**. `git diff --check` sem erros. A tentativa inicial com o Python do sistema não tinha `jsonschema`; foi usado o ambiente virtual já existente, sem instalar dependências.

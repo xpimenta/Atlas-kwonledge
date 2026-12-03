@@ -1,0 +1,72 @@
+{
+  "contract_version": "0.1.0",
+  "revision": 1,
+  "learners": [
+    {
+      "learner_id": "synthetic-a",
+      "state": "active"
+    },
+    {
+      "learner_id": "synthetic-b",
+      "state": "active"
+    }
+  ],
+  "goals": [
+    {
+      "goal_id": "ai901-a",
+      "learner_id": "synthetic-a",
+      "state": "active",
+      "title": "AI-901 / speech diagnostic"
+    },
+    {
+      "goal_id": "practice-a",
+      "learner_id": "synthetic-a",
+      "state": "active",
+      "title": "Independent practice"
+    },
+    {
+      "goal_id": "ai901-b",
+      "learner_id": "synthetic-b",
+      "state": "active",
+      "title": "AI-901 / separate learner"
+    }
+  ],
+  "grants": [
+    {
+      "principal_id": "synthetic-operator",
+      "learner_id": "synthetic-a",
+      "goal_id": "ai901-a",
+      "state": "active",
+      "operations": [
+        "context.read",
+        "learner.process",
+        "artifact.persist",
+        "knowledge.reuse"
+      ]
+    },
+    {
+      "principal_id": "synthetic-operator",
+      "learner_id": "synthetic-a",
+      "goal_id": "practice-a",
+      "state": "active",
+      "operations": [
+        "context.read",
+        "learner.process",
+        "artifact.persist",
+        "knowledge.reuse"
+      ]
+    },
+    {
+      "principal_id": "synthetic-operator",
+      "learner_id": "synthetic-b",
+      "goal_id": "ai901-b",
+      "state": "active",
+      "operations": [
+        "context.read",
+        "learner.process",
+        "artifact.persist",
+        "knowledge.reuse"
+      ]
+    }
+  ]
+}
