@@ -142,3 +142,18 @@ Actions 071/072/072.A sustentam progresso parcial do pipeline e comunicação st
 A Action 073 implementa [contratos 0.1.0](../contracts/identity/README.md), dois aprendizes sintéticos e três objetivos. Dez testes offline cobrem autorização válida, ausência/ambiguidade, acesso cruzado, objetivo sem permissão, todos os estados inativos, revogação antes de persistir e reutilização pública com projeção sem identidade do aprendiz. Isto satisfaz a fundação lógica mínima; não fecha a aceitação multiaprendiz em runtime, nem comprova confidencialidade, autenticidade de principal ou eficácia pedagógica. A06 ainda não implementado.
 
 Verificação local em 2026-12-03, baseline `8229ddd43ab22cee5f6d08c87eb8cedf7692ba84`: `.venv/bin/python -m unittest discover -s tests/<suite> -q` passou nas suites identity (10), curriculum (3), review (10), extraction (82) e contracts (47): **152 testes aprovados**. `git diff --check` sem erros. A tentativa inicial com o Python do sistema não tinha `jsonschema`; foi usado o ambiente virtual já existente, sem instalar dependências.
+
+## Action 075 — Diagnóstico independente A06
+
+O [primeiro incremento](A06-INDEPENDENT-DIAGNOSTIC.md) implementa contratos,
+instruções, gabarito prévio separado, validação, pontuação, publicação e recuperação
+para `synthetic-a` / `ai901-a`. Catorze testes A06 offline passam; o exemplo controlado
+dá 3/6, com aprovação A02 **simulada**, cobertura parcial, domínio insuficientemente
+estabelecido e retenção não medida. As regressões anteriores também passam.
+
+AC-011 permanece aberto: falta execução independente no OpenBot e avaliação da
+qualidade semântica contra critérios preestabelecidos. AC-012 permanece aberto:
+perguntas distinguem dimensões de desempenho imediato, mas compreensão versus
+memorização não está empiricamente demonstrada e retenção exige avaliação posterior.
+AC-002, AC-003 e AC-004 continuam abertos. Nenhum dado real, isolamento efetivo,
+perfil A03 ou adaptação de plano é demonstrado por estes testes de software.

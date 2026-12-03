@@ -1,0 +1,20 @@
+{
+  "manifest_schema_version": "0.1.0",
+  "id": "A06",
+  "name": "Atlas Independent Assessor",
+  "role": "Independent Assessor",
+  "version": "0.1.0",
+  "project": "atlas-knowledge",
+  "foundation_version": "1.0",
+  "runtime": {"platform": "OpenBot"},
+  "instructions": "AGENTS.md",
+  "skills": [{
+    "name": "diagnose-competency",
+    "version": "0.1.0",
+    "assessment_contract_version": "0.1.0",
+    "identity_contract_version": "0.1.0",
+    "deployment_status": "source_ready_pending_atlas_lab",
+    "path": "skills/diagnose-competency"
+  }],
+  "additional_spend_authorized": false
+}

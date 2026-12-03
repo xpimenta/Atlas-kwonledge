@@ -1,0 +1,121 @@
+{
+  "evidence_status": "simulated-approval",
+  "native_execution": "not-executed",
+  "expected_scores": [
+    2,
+    0,
+    1
+  ],
+  "result": {
+    "agent_id": "A06",
+    "assessment": {
+      "artifact_path": "artifacts/assessment/0.1.0/synthetic-a/ai901-a/A075-DIAG-001/assessment.json",
+      "artifact_sha256": "5f450d89af6110644c4b97e753d4a89fe5bc00eb812c1d9e8d788656b5e441c0"
+    },
+    "assignment": {
+      "artifact_path": "artifacts/assessment/0.1.0/synthetic-a/ai901-a/A075-DIAG-001/assignment.json",
+      "artifact_sha256": "b3cce332661b442f5d3b07597485735f9791e53b7a686e67cadf05242aef240b"
+    },
+    "assignment_id": "A075-DIAG-001",
+    "binding": {
+      "contract_version": "0.1.0",
+      "goal_id": "ai901-a",
+      "learner_id": "synthetic-a"
+    },
+    "classification": "Básico",
+    "contract_version": "0.1.0",
+    "earned": 3,
+    "evidence_status": "simulated-approval",
+    "items": [
+      {
+        "dimension": "recall",
+        "earned": 2,
+        "item_id": "q1",
+        "judgments": {
+          "c1": {
+            "met": true,
+            "quote": "Speech recognition produces a text transcript.",
+            "rationale": "The synthetic answer meets this pre-established criterion."
+          },
+          "c2": {
+            "met": true,
+            "quote": "Speech recognition produces a text transcript.",
+            "rationale": "The synthetic answer meets this pre-established criterion."
+          }
+        },
+        "objective_id": "recognition",
+        "possible": 2,
+        "status": "answered"
+      },
+      {
+        "dimension": "understanding",
+        "earned": 0,
+        "item_id": "q2",
+        "judgments": {
+          "c1": {
+            "met": false,
+            "quote": "The recording becomes another audio file; it does not represent the utterance as text.",
+            "rationale": "The synthetic answer does not establish this pre-established criterion."
+          },
+          "c2": {
+            "met": false,
+            "quote": "The recording becomes another audio file; it does not represent the utterance as text.",
+            "rationale": "The synthetic answer does not establish this pre-established criterion."
+          }
+        },
+        "objective_id": "recognition",
+        "possible": 2,
+        "status": "answered"
+      },
+      {
+        "dimension": "application",
+        "earned": 1,
+        "item_id": "q3",
+        "judgments": {
+          "c1": {
+            "met": true,
+            "quote": "Use speech recognition on the recording. I cannot explain how the output meets the need.",
+            "rationale": "The synthetic answer meets this pre-established criterion."
+          },
+          "c2": {
+            "met": false,
+            "quote": "Use speech recognition on the recording. I cannot explain how the output meets the need.",
+            "rationale": "The synthetic answer does not establish this pre-established criterion."
+          }
+        },
+        "objective_id": "recognition",
+        "possible": 2,
+        "status": "answered"
+      }
+    ],
+    "keyset": {
+      "artifact_path": "artifacts/assessment/0.1.0/synthetic-a/ai901-a/A075-DIAG-001/answer-key.json",
+      "artifact_sha256": "47c6ea0c9b588cfc947de945145cdf0b876ee0785009e1c61ae792a2f34c2682"
+    },
+    "percentage": 50.0,
+    "possible": 6,
+    "responses": {
+      "artifact_path": "artifacts/assessment/0.1.0/synthetic-a/ai901-a/A075-DIAG-001/responses.json",
+      "artifact_sha256": "e83398b09d76a0c1638eda34f25b1f35459bf00bb0b101ec9c6194b4c8c71ac5"
+    }
+  },
+  "handoff": {
+    "contract_version": "0.1.0",
+    "assignment_id": "A075-DIAG-001",
+    "binding": {
+      "contract_version": "0.1.0",
+      "learner_id": "synthetic-a",
+      "goal_id": "ai901-a"
+    },
+    "agent_id": "A06",
+    "event": "AssessmentCompleted",
+    "result": {
+      "artifact_path": "artifacts/assessment/0.1.0/synthetic-a/ai901-a/A075-DIAG-001/result.json",
+      "artifact_sha256": "048c27691f89f5091fd38cbeecc1a13eeb75390146c3ce1a858050dd196006db"
+    },
+    "competency_evidence": {
+      "artifact_path": "artifacts/assessment/0.1.0/synthetic-a/ai901-a/A075-DIAG-001/competency-evidence.json",
+      "artifact_sha256": "53fcb3dba19747925250eaea1c0668bac6df9c942f874f42f2737de5fa00fae4"
+    }
+  }
+}

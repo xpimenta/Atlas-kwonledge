@@ -184,3 +184,17 @@ Actions 071, 072 e 072.A acrescentaram recuperação reportada em nova sessão O
 - [ ] A03 → A04 → A05 após o diagnóstico, usando a [interface mínima](../contracts/identity/README.md#future-skills).
 
 Sem integração WhatsApp, dados reais ou admissão de dados privados antes do gate ADR-011.
+
+## Action 075 — Incremento A06 em código-fonte
+
+- [x] Diagnóstico sintético inicial para `synthetic-a` / `ai901-a`: contratos,
+  gabarito congelado, três dimensões, CLI de passagem nativa e testes offline.
+- [ ] Menor passo seguinte: um ensaio nativo A06 autorizado em Atlas Lab, sem gasto
+  adicional, sobre uma unidade/currículo previamente validados no runtime. Congelar
+  rubrica antes das respostas e comparar a correção com expectativas predefinidas;
+  verificar retomada e os dois artefactos do handoff A03 sem implementar A03.
+
+A síntese de fala mantém-se fora das perguntas enquanto não houver cobertura
+validada. Retenção, isolamento, dados reais e AC-002/003/004/011/012 permanecem
+pendentes. O registo da Action 073 acima é histórico.
+[Relatório](A06-INDEPENDENT-DIAGNOSTIC.md)

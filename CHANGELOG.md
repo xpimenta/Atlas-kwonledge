@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Action 075: implement source-only A06 independent diagnostic 0.1.0, frozen assessor keys, three dimension-specific short answers, identity-bound native handoff CLI, deterministic aggregation, immutable publication/recovery, synthetic example and offline regressions. Native semantic execution, confidentiality and AC-002/003/004/011/012 remain open. [Report](docs/A06-INDEPENDENT-DIAGNOSTIC.md)
+
 - Action 073: add versioned learner identity, goal ownership and explicit operation authorization contracts, synthetic fixtures and offline regression checks. Consolidate Actions 071/072/072.A evidence and designate synthetic A06 diagnostic as next implementation. Runtime confidentiality and AC-002–004 remain open. [Contracts](contracts/identity/README.md)
 
 - Implement verified single-unit knowledge publication and the native `build-curriculum` skill in Action 069. Pin the authorized scope, preserve exact provenance and prerequisites, and record partial or uncovered competency coverage. Verify offline publication and recovery. [Versioned contracts](contracts/curriculum/README.md)

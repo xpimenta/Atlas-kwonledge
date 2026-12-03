@@ -76,3 +76,13 @@ Eventos não pressupõem broker, fila ou mecanismo nativo. A implementação dev
 ## Interface de identidade — Action 073
 
 Antes dos futuros skills A06/A03/A04/A05, aplicar os [contratos de identidade e titularidade 0.1.0](../contracts/identity/README.md): aprendiz e objetivo explícitos, autorização atual antes de acesso/processamento/persistência e vínculos em todos os artefactos. Grants de operação não substituem a matriz de autoridade nem a separação de gabaritos. A implementação atual é offline e sintética; nenhuma instrução de agente em produção foi alterada.
+
+## Action 075 — Primeiro incremento A06
+
+A06 tem agora [instruções](../agents/a06-independent-assessor/AGENTS.md), manifesto
+e skill `diagnose-competency` em código-fonte, com avaliação independente limitada
+a dados sintéticos e ao conhecimento coberto. Os [contratos 0.1.0](../contracts/assessment/README.md)
+preservam a autoridade da nota em A06 e entregam a A03 evidência rastreável, sem
+implementar interpretação do perfil. Integração e execução semântica nativas
+continuam por verificar; a separação de gabaritos é lógica, sem alegação de
+confidencialidade efetiva. [Relatório e procedimento](A06-INDEPENDENT-DIAGNOSTIC.md)

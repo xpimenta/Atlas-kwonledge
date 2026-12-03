@@ -23,3 +23,11 @@ A Action 066 implementou `validate-knowledge` v0.1.0 para a revisão de um candi
 `agents/` contém definições versionáveis. `tests/` contém cenários e evidências sanitizadas. `contracts/`, `workflows/` e `scripts/` serão preenchidos incrementalmente.
 
 A configuração do agente e da Skill deve ser exportada da instalação real. A promoção de v0.2.0 usou o mecanismo nativo do OpenBot. O deployment continua manual. Não versionar credenciais, memórias, conversas, catálogos reais, avaliações pessoais nem arquivos internos de runtime.
+
+**Action 075 — A06** · Diagnóstico independente inicial implementado em código-fonte
+para `synthetic-a` / `ai901-a`, com gabarito prévio separado, contratos 0.1.0,
+CLI de passagem nativa, exemplo sintético e regressões offline. A fixture cobre
+apenas reconhecimento/transcrição; síntese permanece não avaliada. Execução
+semântica OpenBot e confidencialidade não demonstradas. AC-002/003/004/011/012
+continuam abertos. [Relatório](docs/A06-INDEPENDENT-DIAGNOSTIC.md) ·
+[Contratos](contracts/assessment/README.md)

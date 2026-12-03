@@ -1,0 +1,761 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.example/contracts/assessment/0.1.0",
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "assignment": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "data_class": {
+          "const": "authorized-synthetic"
+        },
+        "knowledge": {
+          "$ref": "#/$defs/reference"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/reference"
+        },
+        "evidence_status": {
+          "enum": [
+            "simulated-approval",
+            "runtime-validated"
+          ]
+        },
+        "competency": {
+          "const": "AI-901 / speech recognition and speech synthesis"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "data_class",
+        "knowledge",
+        "curriculum",
+        "evidence_status",
+        "competency"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "dimension": {
+          "enum": [
+            "recall",
+            "understanding",
+            "application"
+          ]
+        },
+        "objective_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "support": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "unambiguous": {
+          "const": true
+        }
+      },
+      "required": [
+        "item_id",
+        "dimension",
+        "objective_id",
+        "prompt",
+        "support",
+        "unambiguous"
+      ],
+      "additionalProperties": false
+    },
+    "criterion": {
+      "type": "object",
+      "properties": {
+        "criterion_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "requirement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "support": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement",
+        "support"
+      ],
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "expected_answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterion"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "expected_answer",
+        "criteria"
+      ],
+      "additionalProperties": false
+    },
+    "keyset": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "assignment_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "assignment_sha256",
+        "items",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9-]{1,64}$"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "item_id",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "keyset_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "items",
+        "instructions",
+        "keyset_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "responses": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "assessment_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "answers": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "assessment_sha256",
+        "answers"
+      ],
+      "additionalProperties": false
+    },
+    "judgment": {
+      "type": "object",
+      "properties": {
+        "met": {
+          "type": "boolean"
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "met",
+        "quote",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "grading": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "keyset_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "responses_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unambiguous": {
+          "const": true
+        },
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/judgment"
+            },
+            "maxProperties": 12
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "contract_version",
+        "keyset_sha256",
+        "responses_sha256",
+        "unambiguous",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "dimension": {
+          "enum": [
+            "recall",
+            "understanding",
+            "application"
+          ]
+        },
+        "objective_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "status": {
+          "enum": [
+            "answered",
+            "missing"
+          ]
+        },
+        "earned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "possible": {
+          "const": 2
+        },
+        "judgments": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/judgment"
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "item_id",
+        "dimension",
+        "objective_id",
+        "status",
+        "earned",
+        "possible",
+        "judgments"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "assignment": {
+          "$ref": "#/$defs/reference"
+        },
+        "keyset": {
+          "$ref": "#/$defs/reference"
+        },
+        "assessment": {
+          "$ref": "#/$defs/reference"
+        },
+        "responses": {
+          "$ref": "#/$defs/reference"
+        },
+        "evidence_status": {
+          "enum": [
+            "simulated-approval",
+            "runtime-validated"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "earned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "possible": {
+          "const": 6
+        },
+        "percentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "classification": {
+          "enum": [
+            "Insuficiente",
+            "Básico",
+            "Intermediário",
+            "Proficiente",
+            "Avançado"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "assignment",
+        "keyset",
+        "assessment",
+        "responses",
+        "evidence_status",
+        "items",
+        "earned",
+        "possible",
+        "percentage",
+        "classification"
+      ],
+      "additionalProperties": false
+    },
+    "competency-evidence": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "result": {
+          "$ref": "#/$defs/reference"
+        },
+        "knowledge": {
+          "$ref": "#/$defs/reference"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/reference"
+        },
+        "evidence_status": {
+          "enum": [
+            "simulated-approval",
+            "runtime-validated"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "coverage": {
+          "const": "partial"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "mastery": {
+          "const": "insufficient-evidence"
+        },
+        "retention": {
+          "const": "not-assessed"
+        },
+        "reasoning": {
+          "const": "not-separately-assessed"
+        },
+        "interpretation_owner": {
+          "const": "A03"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "result",
+        "knowledge",
+        "curriculum",
+        "evidence_status",
+        "observations",
+        "coverage",
+        "gaps",
+        "mastery",
+        "retention",
+        "reasoning",
+        "interpretation_owner"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "const": "synthetic-a"
+            },
+            "goal_id": {
+              "const": "ai901-a"
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "event": {
+          "const": "AssessmentCompleted"
+        },
+        "result": {
+          "$ref": "#/$defs/reference"
+        },
+        "competency_evidence": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "event",
+        "result",
+        "competency_evidence"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
