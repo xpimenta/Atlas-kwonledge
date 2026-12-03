@@ -103,3 +103,15 @@ fixtures only; the image context loader is a controlled test double, not runtime
 validation or evidence of sufficient diagnostic content. Three-item adequacy is a
 native generation judgment for the subsequent experiment. Insufficient coverage
 stops the run without a keyset or score; no new result type or scoring method.
+
+## Action 080.B — assessment 0.3.0
+
+The [0.3.0 schema](assessment-0.3.0.schema.json) adds multi-unit support. The
+assignment and independent scope authorization fix the curriculum 0.2.0 receipt
+and its full authorization, including the exact unit set. The context loader
+supplies original unit inputs to A02 verification. Each item and each criterion
+binds one or more verbatim excerpts to validated unit digests in the objective
+contribution's supporting units. A03's local evidence keeps the exact curriculum
+receipt and preserves the gaps, limitations and contradictions. Scoring and
+the separate learner projection follow the historical rules. See the [native
+procedure](../../agents/a06-independent-assessor/skills/diagnose-competency/EXECUTION.md).

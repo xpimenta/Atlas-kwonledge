@@ -157,3 +157,18 @@ perguntas distinguem dimensões de desempenho imediato, mas compreensão versus
 memorização não está empiricamente demonstrada e retenção exige avaliação posterior.
 AC-002, AC-003 e AC-004 continuam abertos. Nenhum dado real, isolamento efetivo,
 perfil A03 ou adaptação de plano é demonstrado por estes testes de software.
+
+## Actions 079–080.B — conhecimento e avaliação com múltiplas unidades
+
+A Action 079 parou por cobertura insuficiente. A Action 079.A não validou os três
+candidatos restantes da Action 068 nem demonstrou a sua adequação conjunta.
+
+A Action 080.A concluiu a implementação do currículo multiunidade 0.2.0 no A02.
+A Action 080.B concluiu a integração no A06 através do contrato de avaliação
+0.3.0. A suite offline passou com **191 testes**. O próximo passo é o ensaio
+multiunidade no Atlas Lab, mediante autorização própria, para verificar a
+execução nativa e a suficiência semântica do conhecimento aprovado. Se a
+cobertura for insuficiente, o A06 deve parar antes das perguntas e sem nota.
+
+A aceitação formal continua pendente. Todos os critérios que estavam abertos
+permanecem abertos. [Relatório de implementação e guia do ensaio](A080-MULTI-UNIT-KNOWLEDGE.md).

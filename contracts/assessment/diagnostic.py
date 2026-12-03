@@ -6,15 +6,16 @@ from jsonschema import Draft202012Validator
 from referencing import Resource
 from ..extraction.contract import decode, encode, require, sha
 from ..identity import authorization
-from ..curriculum import publication
+from ..curriculum import multi_unit, publication
 
 VERSION = '0.1.0'
+MULTI_VERSION = '0.3.0'
 SCHEMAS = {version: json.loads(Path(__file__).with_name(f'assessment-{version}.schema.json').read_text())
-           for version in (VERSION, '0.2.0')}
+           for version in (VERSION, '0.2.0', MULTI_VERSION)}
 SCHEMA = SCHEMAS[VERSION]  # Preserve the historical schema/default for existing callers.
 for schema in SCHEMAS.values():
     Draft202012Validator.check_schema(schema)
-REGISTRY = publication.REGISTRY.with_resources(
+REGISTRY = multi_unit.REGISTRY.with_resources(
     (schema['$id'], Resource.from_contents(schema)) for schema in SCHEMAS.values())
 
 
@@ -34,10 +35,11 @@ def verified_context(root, review_request, review_digest, data_class, curriculum
 
 
 class Diagnostic:
-    """Trusted caller provides current registry, principal, verified context loader and status.
+    """Trusted caller provides current registry, principal, context inputs and status.
 
     Callbacks run synchronously. No provider SDK, routing engine or keyword grader.
     Storage and callback authenticity remain the caller's trust boundary.
+    On 0.3.0 the loader supplies ordered original A02 unit inputs, never a record.
     """
     def __init__(self, root, current_registry, principal, assignment, context_loader, evidence_status,
                  scope_authorization=None):
@@ -45,11 +47,16 @@ class Diagnostic:
         require(assignment['evidence_status'] == evidence_status, 'E_EVIDENCE_STATUS')
         self.version = assignment['contract_version']
         self.scope_authorization = deepcopy(scope_authorization)
-        if self.version == '0.2.0':
+        if self.version in ('0.2.0', MULTI_VERSION):
             validate(scope_authorization, 'scope-authorization', self.version)
             fields = SCHEMAS[self.version]['$defs']['scope-authorization']['properties']
             require(scope_authorization == {k: assignment[k] for k in fields if k in assignment},
                     'E_SCOPE_AUTHORIZATION')
+        if self.version == MULTI_VERSION:
+            auth = assignment['curriculum_authorization']
+            multi_unit.validate(auth, 'authorization')
+            require(assignment['binding'] == auth['binding'], 'E_RESOURCE_OWNER')
+            require(assignment['competency'] == auth['competency'], 'E_COMPETENCY_SCOPE')
         self.root = Path(root)
         self.registry = current_registry
         self.principal = principal
@@ -59,6 +66,8 @@ class Diagnostic:
 
     def guard(self, operation, effect):
         request = {**self.assignment['binding'], 'principal_id': self.principal, 'operation': operation}
+        if self.version == MULTI_VERSION:
+            multi_unit.authorize_reuse(self.registry, request, self.assignment['curriculum_authorization']['units'])
         if self.version == '0.2.0' and 'public_knowledge' in self.assignment:
             public = authorization.reuse_public(self.registry, {**request, 'operation': 'knowledge.reuse'},
                                                 self.assignment['public_knowledge'])
@@ -67,6 +76,15 @@ class Diagnostic:
         return authorization.guarded(self.registry, request, self.assignment['binding'], effect)
 
     def context(self):
+        if self.version == MULTI_VERSION:
+            def load():
+                reference = self.assignment['curriculum']
+                runner = multi_unit.Curriculum(self.root, self.registry, self.principal,
+                                               self.assignment['curriculum_authorization'], self.loader())
+                receipt, curriculum = runner.verify_record(reference['artifact_sha256'])
+                require(reference['artifact_path'] == receipt['artifact_path'], 'E_CONTEXT_BINDING')
+                return curriculum['units'], curriculum
+            return self.guard('context.read', load)
         knowledge, curriculum, kr, cr = self.guard('context.read', self.loader)
         for name, reference in (('knowledge', kr), ('curriculum', cr)):
             require(self.assignment[name] == {k: reference[k] for k in ('artifact_path', 'artifact_sha256')},
@@ -116,6 +134,9 @@ class Diagnostic:
         require(len({i['item_id'] for i in items}) == 3, 'E_ITEM_IDS')
         require({i['dimension'] for i in items} == {'recall', 'understanding', 'application'}, 'E_DIMENSIONS')
         require(set(plan['keys']) == {i['item_id'] for i in items}, 'E_KEY_SET')
+        if self.version == MULTI_VERSION:
+            texts = {u['reference']['artifact_sha256']: u['validated_knowledge']['raw_candidate']['text']
+                     for u in knowledge}
         for item in items:
             if self.version == '0.2.0':
                 require(item['objective_id'] in self.assignment['curriculum_authorization']['objectives'],
@@ -126,7 +147,13 @@ class Diagnostic:
             key = plan['keys'][item['item_id']]
             require(len({c['criterion_id'] for c in key['criteria']}) == 2, 'E_CRITERION_IDS')
             for supported in [item, *key['criteria']]:
-                require(supported['support'] in knowledge['raw_candidate']['text'], 'E_UNSUPPORTED_ITEM')
+                if self.version == MULTI_VERSION:
+                    for excerpt in supported['support']:
+                        unit = excerpt['unit_sha256']
+                        require(unit in objective['supporting_units'], 'E_SUPPORT_UNIT')
+                        require(excerpt['quote'] in texts[unit], 'E_UNSUPPORTED_ITEM')
+                else:
+                    require(supported['support'] in knowledge['raw_candidate']['text'], 'E_UNSUPPORTED_ITEM')
 
     def learner_view(self, plan):
         return {**self.base, 'keyset_sha256': sha(encode(plan)), 'instructions': 'Answer independently in your own words, without consultation. No teaching or feedback until submission.',
@@ -135,6 +162,8 @@ class Diagnostic:
     def generation_input(self):
         """Guarded input handoff immediately before a native semantic turn."""
         knowledge, curriculum = self.context()
+        if self.version == MULTI_VERSION:
+            require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
             self.read('answer-key', 'keyset')
@@ -158,11 +187,16 @@ class Diagnostic:
 
     def freeze(self, generate):
         knowledge, curriculum = self.context()
+        if self.version == MULTI_VERSION:
+            require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
             plan = self.read('answer-key', 'keyset')
         except FileNotFoundError:
             plan = self.guard('learner.process', lambda: generate(deepcopy(self.assignment), deepcopy(knowledge), deepcopy(curriculum)))
+            if self.version == MULTI_VERSION:
+                require(plan is not None, 'E_INSUFFICIENT_COVERAGE')
+                knowledge, curriculum = self.context()
         self.check_keys(plan, knowledge, curriculum)
         self.save('answer-key', plan, 'keyset')
         assessment = self.learner_view(plan)
@@ -227,14 +261,29 @@ class Diagnostic:
         except FileNotFoundError:
             grading = self.guard('learner.process', lambda: judge(deepcopy(plan), deepcopy(responses)))
             result = self.score(plan, responses, grading)
+            if self.version == MULTI_VERSION:
+                _, curriculum = self.context()
         require(result == self.score(plan, responses, grading), 'E_RESULT_INTEGRITY')
         receipt = self.save('result', result, 'result')
         evidence = {**self.base, 'agent_id': 'A06', 'result': {k: receipt[k] for k in ('artifact_path', 'artifact_sha256')},
-                    'knowledge': self.assignment['knowledge'], 'curriculum': self.assignment['curriculum'],
+                    'curriculum': self.assignment['curriculum'],
                     'evidence_status': self.assignment['evidence_status'], 'observations': result['items'], 'coverage': 'partial',
-                    'gaps': curriculum['raw_coverage_gaps'] + [v['gap'] for v in curriculum['assessments'].values()],
                     'mastery': 'insufficient-evidence', 'retention': 'not-assessed',
                     'reasoning': 'not-separately-assessed', 'interpretation_owner': 'A03'}
+        if self.version == MULTI_VERSION:
+            evidence['curriculum_context'] = {
+                'assessments': curriculum['assessments'],
+                'unresolved_contradictions': curriculum['unresolved_contradictions'],
+                'units': [{
+                    'reference': {k: unit['reference'][k] for k in ('artifact_path', 'artifact_sha256')},
+                    'raw_coverage_gaps': unit['validated_knowledge']['raw_coverage_gaps'],
+                    'limitations': unit['validated_knowledge']['raw_candidate']['limitations'],
+                    'apparent_contradictions': unit['apparent_contradictions'],
+                } for unit in curriculum['units']],
+            }
+        else:
+            evidence.update(knowledge=self.assignment['knowledge'],
+                            gaps=curriculum['raw_coverage_gaps'] + [v['gap'] for v in curriculum['assessments'].values()])
         evidence_receipt = self.save('competency-evidence', evidence, 'competency-evidence')
         handoff = {**self.base, 'agent_id': 'A06', 'event': 'AssessmentCompleted',
                    'result': {k: receipt[k] for k in ('artifact_path', 'artifact_sha256')},
@@ -261,15 +310,19 @@ def main(argv=None):
     parser.add_argument('--scope-authorization')
     args = parser.parse_args(argv)
     try:
+        assignment = read_input(args.assignment, decode)
+
         def loader():
             upstream = read_input(args.upstream, decode)
+            if assignment.get('contract_version') == MULTI_VERSION:
+                return upstream
             review_request = knowledge.prepare(args.workspace_root, upstream['extraction_assignment'],
                                                upstream['originals'], upstream['data_class'],
                                                upstream['review_authorization'])
             return verified_context(args.workspace_root, review_request, upstream['review_sha256'],
                                     upstream['data_class'], upstream['curriculum_authorization'])
         diagnostic = Diagnostic(args.workspace_root, lambda: read_input(args.registry, decode), args.principal,
-                                read_input(args.assignment, decode), loader, args.evidence_status,
+                                assignment, loader, args.evidence_status,
                                 read_input(args.scope_authorization, decode) if args.scope_authorization else None)
         if args.command == 'prepare':
             result = diagnostic.generation_input()

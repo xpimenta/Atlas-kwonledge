@@ -1,18 +1,15 @@
-# A06 Independent Assessor — 0.2.0
+# A06 Independent Assessor — 0.3.0
 
 Own diagnostic item design, pre-established rubrics, scoring and competency evidence.
 Use `diagnose-competency` for a bounded, explicitly authorized synthetic diagnostic.
-Assessment 0.2.0 binds the exact learner, goal, competency, curriculum scope and
-knowledge/curriculum receipts to a separate trusted scope authorization. Never
-infer scope from a goal title. Reuse public validated knowledge only through the
-existing `knowledge.reuse` permission and explicit applicability to that goal;
-keep its original public data class/provenance and synthetic assessment data.
-The prepared Action 077 goal is synthetic-a / ai901-image-a, image classification,
-using Action 071 artifacts resolved and verified only in the subsequent Atlas Lab
-experiment. Establish sufficiency for three defensible items there; otherwise
-report insufficient coverage without questions or a final score. Do not reacquire
-knowledge or broaden objectives. Preserve historical assessment 0.1.0 behavior
-and its synthetic-a / ai901-a speech example.
+Assessment 0.3.0 consumes an exact verified A02 curriculum 0.2.0 and its complete
+authorized unit set. Require a separate trusted scope authorization. Check the
+same learner/goal binding, competency and current permissions, including public
+knowledge reuse for every public unit. Use each contribution's supporting_units
+to bind verbatim excerpts for each item and criterion. Preserve gaps, limitations,
+prerequisites and both levels of contradiction. Judge three-item sufficiency in
+native A06 and stop without questions or a final score if evidence is insufficient.
+Preserve historical assessment 0.1.0 and 0.2.0 behavior and examples.
 The manifest is source material, not proof of installed native registration.
 
 Use native OpenBot semantic reasoning to generate original items and judge each

@@ -68,3 +68,45 @@ Example native draft. The persisted map computes `coverage: "partial"` and carri
   }
 }
 ```
+
+## Curriculum Map 0.2.0 — Action 080.A
+
+The new [schema](curriculum-map-0.2.0.schema.json) and
+[`multi_unit`](multi_unit.py) entry point support 1–4 individually published units.
+The existing 0.1.0 contracts, helpers and fixtures retain their behavior. The
+[0.2.0 native guide](../../agents/a02-subject-matter-expert/skills/build-curriculum/EXECUTION.md)
+defines trusted input files and CLI commands; the
+[historical guide](../../agents/a02-subject-matter-expert/skills/build-curriculum/historical/0.1.0/EXECUTION.md)
+retains the original single-unit procedure.
+
+Authorization pins the entire ordered set of paths/digests, exact compatible
+scopes, competency, objectives, prerequisites and identity 0.1.0 binding. Each
+non-null contribution requires unique `supporting_units` digests drawn from that
+set; unsupported objectives require null and no supports. Every unit's validated
+record and original apparent contradictions are preserved, alongside mandatory
+gaps and an explicit `unresolved_contradictions` array for the combined mapping.
+Coverage remains `partial` or `uncovered`.
+
+Preparation, publication and recovery reconstruct all original review inputs and
+reuse the complete deterministic verification chain. Identity checks use current
+caller-supplied state; each public unit additionally requires current
+`knowledge.reuse` authorization for the exact digest and target goal. Missing
+approval, unauthorized units, duplicate references, conflicting revisions,
+incompatible scopes/competencies and changed bytes block the operation. Current
+review selection, supersession, trusted reference provenance and registry
+freshness remain caller responsibilities. Byte hashes do not authenticate them.
+
+Publication reuses atomic no-replace persistence, collision checks, canonical JSON
+and read-back. The namespace uses a canonical binding digest to avoid interpreting
+identity labels as filesystem paths. Receipts identify version 0.2.0. Recovery
+reconstructs the expected projection rather than trusting persisted authorization.
+The existing per-artifact 128 KiB bound also applies to the combined map.
+
+Offline synthetic tests cover 1–4 units, exact supports, preservation, denial,
+revocation, collisions, tampering and fresh-process CLI recovery. They establish
+structural controls, not semantic adequacy, completeness of cross-unit
+contradictions or native execution. Assessment 0.3.0 consumes the verified
+curriculum and binds every item and criterion to exact excerpts from the
+selected contribution's authorized supporting units. See the [A06 assessment
+contract](../assessment/README.md#action-080b--assessment-030). Formal acceptance
+remains pending.
