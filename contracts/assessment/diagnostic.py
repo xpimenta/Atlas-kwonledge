@@ -3,17 +3,26 @@ from copy import deepcopy
 import json
 from pathlib import Path
 from jsonschema import Draft202012Validator
+from referencing import Resource
 from ..extraction.contract import decode, encode, require, sha
 from ..identity import authorization
 from ..curriculum import publication
 
 VERSION = '0.1.0'
-SCHEMA = json.loads(Path(__file__).with_name('assessment-0.1.0.schema.json').read_text())
-Draft202012Validator.check_schema(SCHEMA)
+SCHEMAS = {version: json.loads(Path(__file__).with_name(f'assessment-{version}.schema.json').read_text())
+           for version in (VERSION, '0.2.0')}
+SCHEMA = SCHEMAS[VERSION]  # Preserve the historical schema/default for existing callers.
+for schema in SCHEMAS.values():
+    Draft202012Validator.check_schema(schema)
+REGISTRY = publication.REGISTRY.with_resources(
+    (schema['$id'], Resource.from_contents(schema)) for schema in SCHEMAS.values())
 
 
-def validate(value, definition):
-    Draft202012Validator({'$ref': '#/$defs/' + definition, '$defs': SCHEMA['$defs']}).validate(value)
+def validate(value, definition, version=None):
+    version = version or (value.get('contract_version', VERSION) if isinstance(value, dict) else VERSION)
+    require(isinstance(version, str) and version in SCHEMAS, 'E_CONTRACT_VERSION')
+    Draft202012Validator({'$ref': SCHEMAS[version]['$id'] + '#/$defs/' + definition},
+                        registry=REGISTRY).validate(value)
 
 
 def verified_context(root, review_request, review_digest, data_class, curriculum_authorization):
@@ -30,9 +39,17 @@ class Diagnostic:
     Callbacks run synchronously. No provider SDK, routing engine or keyword grader.
     Storage and callback authenticity remain the caller's trust boundary.
     """
-    def __init__(self, root, current_registry, principal, assignment, context_loader, evidence_status):
+    def __init__(self, root, current_registry, principal, assignment, context_loader, evidence_status,
+                 scope_authorization=None):
         validate(assignment, 'assignment')
         require(assignment['evidence_status'] == evidence_status, 'E_EVIDENCE_STATUS')
+        self.version = assignment['contract_version']
+        self.scope_authorization = deepcopy(scope_authorization)
+        if self.version == '0.2.0':
+            validate(scope_authorization, 'scope-authorization', self.version)
+            fields = SCHEMAS[self.version]['$defs']['scope-authorization']['properties']
+            require(scope_authorization == {k: assignment[k] for k in fields if k in assignment},
+                    'E_SCOPE_AUTHORIZATION')
         self.root = Path(root)
         self.registry = current_registry
         self.principal = principal
@@ -42,6 +59,11 @@ class Diagnostic:
 
     def guard(self, operation, effect):
         request = {**self.assignment['binding'], 'principal_id': self.principal, 'operation': operation}
+        if self.version == '0.2.0' and 'public_knowledge' in self.assignment:
+            public = authorization.reuse_public(self.registry, {**request, 'operation': 'knowledge.reuse'},
+                                                self.assignment['public_knowledge'])
+            require(public['artifact_sha256'] == self.assignment['knowledge']['artifact_sha256'],
+                    'E_PUBLIC_KNOWLEDGE_BINDING')
         return authorization.guarded(self.registry, request, self.assignment['binding'], effect)
 
     def context(self):
@@ -51,10 +73,27 @@ class Diagnostic:
                     'E_CONTEXT_BINDING')
         publication.validate(knowledge, publication.VALIDATED)
         publication.validate(curriculum, publication.CURRICULUM)
+        if self.version == '0.2.0':
+            # Exact trusted authorization, not a title/keyword comparison or semantic validator.
+            auth = self.assignment['curriculum_authorization']
+            publication.validate(auth, publication.CURRICULUM, 'authorization')
+            require(self.assignment['competency'] == auth['competency'], 'E_COMPETENCY_SCOPE')
+            require(curriculum['authorization'] == auth, 'E_CURRICULUM_AUTHORIZATION')
+            require(knowledge['scope'] == auth['scope'], 'E_CURRICULUM_SCOPE')
+            require(set(curriculum['assessments']) == set(auth['objectives']), 'E_OBJECTIVE_SET')
+            require(curriculum['validated_path'] == self.assignment['knowledge']['artifact_path'] and
+                    auth['validated_sha256'] == self.assignment['knowledge']['artifact_sha256'],
+                    'E_CONTEXT_BINDING')
+            for name, value in (('knowledge', knowledge), ('curriculum', curriculum)):
+                require(sha(encode(value)) == self.assignment[name]['artifact_sha256'], 'E_CONTEXT_BINDING')
+            if 'public_knowledge' in self.assignment:
+                require(knowledge['data_class'] == 'authorized-public', 'E_PUBLIC_KNOWLEDGE_CLASS')
+            else:
+                require(knowledge['data_class'] == self.assignment['data_class'], 'E_PUBLIC_REUSE_REQUIRED')
         return knowledge, curriculum
 
     def path(self, stage):
-        return f"artifacts/assessment/{VERSION}/{self.assignment['binding']['learner_id']}/{self.assignment['binding']['goal_id']}/{self.assignment['assignment_id']}/{stage}.json"
+        return f"artifacts/assessment/{self.version}/{self.assignment['binding']['learner_id']}/{self.assignment['binding']['goal_id']}/{self.assignment['assignment_id']}/{stage}.json"
 
     def save(self, stage, value, definition):
         validate(value, definition)
@@ -78,6 +117,9 @@ class Diagnostic:
         require({i['dimension'] for i in items} == {'recall', 'understanding', 'application'}, 'E_DIMENSIONS')
         require(set(plan['keys']) == {i['item_id'] for i in items}, 'E_KEY_SET')
         for item in items:
+            if self.version == '0.2.0':
+                require(item['objective_id'] in self.assignment['curriculum_authorization']['objectives'],
+                        'E_UNAUTHORIZED_OBJECTIVE')
             objective = curriculum['assessments'].get(item['objective_id'])
             require(objective is not None and objective['contribution'] is not None, 'E_UNCOVERED_OBJECTIVE')
             # Exact excerpts bind support; native A06 still checks semantic entailment and ambiguity.
@@ -148,6 +190,7 @@ class Diagnostic:
 
     def score(self, plan, responses, grading):
         validate(grading, 'grading')
+        require(grading['contract_version'] == self.version, 'E_ASSESSMENT_BINDING')
         require(grading['keyset_sha256'] == sha(encode(plan)) and grading['responses_sha256'] == sha(encode(responses)), 'E_GRADING_BINDING')
         require(set(grading['items']) == set(responses['answers']), 'E_GRADING_SET')
         scores = []
@@ -178,7 +221,7 @@ class Diagnostic:
         self.submit(responses)
         try:
             result = self.read('result', 'result')
-            grading = {'contract_version': VERSION, 'keyset_sha256': sha(encode(plan)),
+            grading = {'contract_version': self.version, 'keyset_sha256': sha(encode(plan)),
                        'responses_sha256': sha(encode(responses)), 'unambiguous': True,
                        'items': {i['item_id']: i['judgments'] for i in result['items'] if i['status'] == 'answered'}}
         except FileNotFoundError:
@@ -215,6 +258,7 @@ def main(argv=None):
     for name in ('workspace-root', 'registry', 'principal', 'assignment', 'upstream', 'evidence-status'):
         parser.add_argument('--' + name, required=True)
     parser.add_argument('--responses-sha256')
+    parser.add_argument('--scope-authorization')
     args = parser.parse_args(argv)
     try:
         def loader():
@@ -225,7 +269,8 @@ def main(argv=None):
             return verified_context(args.workspace_root, review_request, upstream['review_sha256'],
                                     upstream['data_class'], upstream['curriculum_authorization'])
         diagnostic = Diagnostic(args.workspace_root, lambda: read_input(args.registry, decode), args.principal,
-                                read_input(args.assignment, decode), loader, args.evidence_status)
+                                read_input(args.assignment, decode), loader, args.evidence_status,
+                                read_input(args.scope_authorization, decode) if args.scope_authorization else None)
         if args.command == 'prepare':
             result = diagnostic.generation_input()
         elif args.command == 'grade-input':

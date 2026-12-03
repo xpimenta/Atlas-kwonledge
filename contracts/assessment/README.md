@@ -61,3 +61,45 @@ are synthetic software test doubles, not observed native generation/grading qual
 [Saved local output](../../tests/assessment/fixtures/example-0.1.0.json) records the
 same simulated status. [Tests](../../tests/assessment/test_diagnostic.py) exercise
 negative inputs, authorization changes, integrity, immutability and recovery.
+
+## Action 077 — assessment 0.2.0
+
+The [0.2.0 schema](assessment-0.2.0.schema.json) adds explicit authorized competency
+and curriculum scope; 0.1.0 and its saved speech example remain unchanged. Shared
+item, criterion, judgment and score definitions reuse 0.1.0. Identity stays 0.1.0.
+`VERSION` remains the historical API/example default; dispatch and storage use the
+assignment's exact supported version. No migration or rewriting of old artifacts.
+
+New assignments use path-safe learner/goal IDs, the existing A02 competency object
+and full `curriculum_authorization`. Supply a separate trusted `scope_authorization`
+API argument or CLI `--scope-authorization` file matching exactly assignment ID,
+binding, competency, both path+hash references, curriculum authorization and optional
+`public_knowledge`. This is an operator-controlled authorization input, not a model
+output or an authentication mechanism. An unrelated goal's curriculum is not admitted
+by a matching title or a general operation grant. The legacy A02 schema has no learner
+binding; the exact scope authorization explicitly binds its references to this goal.
+
+Before semantic generation/grading, context validation checks exact authorized
+competency, full curriculum authorization/scope/objective set, validated-unit link
+and canonical record digests. Item validation checks authorized objective membership
+as well as the existing non-null contribution and excerpt requirements. These are
+deterministic bindings, not an additional semantic review layer. Full A02 lineage
+verification still belongs to `verified_context` inside the guarded context loader.
+
+For public knowledge require identity 0.1.0 `public_reference` in `public_knowledge`:
+validated/public/reuse-authorized, original provenance, exact knowledge hash and
+explicit applicability to the target goal. Every guarded operation rechecks current
+`knowledge.reuse` permission and applicability, including replay. Public upstream
+data must remain `authorized-public`; assignment/assessment data remains
+`authorized-synthetic`. Omitting reuse authorization cannot turn public knowledge
+into synthetic knowledge. Public reference assertions and current registry/principal
+still depend on the trusted caller; hashes do not authenticate their origin.
+
+The prepared image goal and Lab resolution steps are in the
+[execution guide](../../agents/a06-independent-assessor/skills/diagnose-competency/EXECUTION.md).
+Actual Action 071 artifacts are intentionally external and were not accessed.
+The [scope regressions](../../tests/assessment/test_scope_binding.py) use simulated
+fixtures only; the image context loader is a controlled test double, not runtime
+validation or evidence of sufficient diagnostic content. Three-item adequacy is a
+native generation judgment for the subsequent experiment. Insufficient coverage
+stops the run without a keyset or score; no new result type or scoring method.

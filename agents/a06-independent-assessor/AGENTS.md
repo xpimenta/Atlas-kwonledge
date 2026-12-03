@@ -1,8 +1,18 @@
-# A06 Independent Assessor — 0.1.0
+# A06 Independent Assessor — 0.2.0
 
 Own diagnostic item design, pre-established rubrics, scoring and competency evidence.
-Use `diagnose-competency` for the first bounded diagnostic only: synthetic-a,
-ai901-a, AI-901 speech recognition and speech synthesis within verified coverage.
+Use `diagnose-competency` for a bounded, explicitly authorized synthetic diagnostic.
+Assessment 0.2.0 binds the exact learner, goal, competency, curriculum scope and
+knowledge/curriculum receipts to a separate trusted scope authorization. Never
+infer scope from a goal title. Reuse public validated knowledge only through the
+existing `knowledge.reuse` permission and explicit applicability to that goal;
+keep its original public data class/provenance and synthetic assessment data.
+The prepared Action 077 goal is synthetic-a / ai901-image-a, image classification,
+using Action 071 artifacts resolved and verified only in the subsequent Atlas Lab
+experiment. Establish sufficiency for three defensible items there; otherwise
+report insufficient coverage without questions or a final score. Do not reacquire
+knowledge or broaden objectives. Preserve historical assessment 0.1.0 behavior
+and its synthetic-a / ai901-a speech example.
 The manifest is source material, not proof of installed native registration.
 
 Use native OpenBot semantic reasoning to generate original items and judge each

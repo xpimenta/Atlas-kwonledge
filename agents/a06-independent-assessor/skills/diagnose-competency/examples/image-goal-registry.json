@@ -1,0 +1,18 @@
+{
+  "contract_version": "0.1.0",
+  "revision": 1,
+  "learners": [{"learner_id": "synthetic-a", "state": "active"}],
+  "goals": [{
+    "goal_id": "ai901-image-a",
+    "learner_id": "synthetic-a",
+    "state": "active",
+    "title": "AI-901 / image classification / synthetic diagnostic / Action 077"
+  }],
+  "grants": [{
+    "principal_id": "synthetic-operator",
+    "learner_id": "synthetic-a",
+    "goal_id": "ai901-image-a",
+    "state": "active",
+    "operations": ["context.read", "learner.process", "artifact.persist", "knowledge.reuse"]
+  }]
+}

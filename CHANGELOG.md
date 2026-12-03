@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Action 077: add assessment 0.2.0 with separately authorized competency, learner/goal and exact A02 scope/reference bindings; apply existing public knowledge reuse authorization while preserving public provenance and synthetic assessment data. Preserve 0.1.0 speech behavior; prepare the image-classification goal, offline scope regressions and subsequent Action 071 Lab resolution guide. Native three-item adequacy and all open acceptance criteria remain pending. [Report](docs/A06-DIAGNOSTIC-SCOPE-BINDING.md)
+
 - Action 075: implement source-only A06 independent diagnostic 0.1.0, frozen assessor keys, three dimension-specific short answers, identity-bound native handoff CLI, deterministic aggregation, immutable publication/recovery, synthetic example and offline regressions. Native semantic execution, confidentiality and AC-002/003/004/011/012 remain open. [Report](docs/A06-INDEPENDENT-DIAGNOSTIC.md)
 
 - Action 073: add versioned learner identity, goal ownership and explicit operation authorization contracts, synthetic fixtures and offline regression checks. Consolidate Actions 071/072/072.A evidence and designate synthetic A06 diagnostic as next implementation. Runtime confidentiality and AC-002–004 remain open. [Contracts](contracts/identity/README.md)

@@ -1,5 +1,10 @@
 # Action 075 — Diagnóstico independente A06
 
+Atualização posterior: a [Action 077](A06-DIAGNOSTIC-SCOPE-BINDING.md) acrescenta
+assessment 0.2.0 e autorização explícita de escopo, preservando este exemplo e o
+contrato 0.1.0. A suficiência dos artefactos Action 071 para três itens será
+estabelecida no ensaio nativo subsequente.
+
 Baseline: `65d55e61e33656c740cabd9d559b14bb99f6b82e`.
 Verificação local em 2026-12-03. Incremento implementado e testado offline;
 execução semântica OpenBot **não executada**. Não foram efetuados commit, push,

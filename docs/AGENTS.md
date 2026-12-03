@@ -86,3 +86,9 @@ preservam a autoridade da nota em A06 e entregam a A03 evidência rastreável, s
 implementar interpretação do perfil. Integração e execução semântica nativas
 continuam por verificar; a separação de gabaritos é lógica, sem alegação de
 confidencialidade efetiva. [Relatório e procedimento](A06-INDEPENDENT-DIAGNOSTIC.md)
+
+A Action 077 acrescenta assessment 0.2.0 com autorização explícita de competência,
+titularidade, escopo curricular e referências exatas, aplicando `knowledge.reuse`
+para conhecimento público validado. Preserva o exemplo histórico de fala e prepara
+o objetivo sintético de classificação de imagens para o próximo Atlas Lab.
+[Decisões, testes e limites](A06-DIAGNOSTIC-SCOPE-BINDING.md).
