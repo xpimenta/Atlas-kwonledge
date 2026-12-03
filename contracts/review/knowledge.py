@@ -155,7 +155,8 @@ def publish(root, request, draft):
     return receipt(request, record, encoded)
 
 
-def verify(root, request, expected_digest=None):
+def load_verified(root, request, expected_digest=None):
+    """Reconstruct the exact stored review and return its receipt and record."""
     if expected_digest is not None:
         validate_type(expected_digest, "digest")
     encoded = read_workspace(root, artifact_path(request), MAX_REVIEW_BYTES)
@@ -177,7 +178,11 @@ def verify(root, request, expected_digest=None):
     draft["technical"] = {key: value for key, value in record["technical"].items() if key != "evidence"}
     draft["technical"]["evidence_quotes"] = quotes
     require(encode(project(request, draft)) == encoded, "E_REVIEW_BINDING")
-    return receipt(request, record, encoded)
+    return receipt(request, record, encoded), record
+
+
+def verify(root, request, expected_digest=None):
+    return load_verified(root, request, expected_digest)[0]
 
 
 def main(argv=None):

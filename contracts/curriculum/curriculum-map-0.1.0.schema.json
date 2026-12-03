@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-knowledge.local/contracts/curriculum/curriculum-map-0.1.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "agent_id",
+    "input_sha256",
+    "authorization",
+    "validated_path",
+    "raw_coverage_gaps",
+    "coverage",
+    "assessments"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "agent_id": {
+      "const": "A02"
+    },
+    "input_sha256": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+    },
+    "authorization": {
+      "$ref": "#/$defs/authorization"
+    },
+    "validated_path": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/path"
+    },
+    "raw_coverage_gaps": {
+      "$ref": "https://atlas-knowledge.local/contracts/extraction/raw-extraction-0.2.0.schema.json#/properties/coverage_gaps"
+    },
+    "coverage": {
+      "enum": [
+        "partial",
+        "uncovered"
+      ]
+    },
+    "assessments": {
+      "$ref": "#/$defs/assessments"
+    }
+  },
+  "$defs": {
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "validated_sha256",
+        "scope",
+        "competency",
+        "objectives"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "validated_sha256": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+        },
+        "scope": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/scope"
+        },
+        "competency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "exam",
+            "guide_url",
+            "effective_date",
+            "section"
+          ],
+          "properties": {
+            "exam": {
+              "const": "AI-901"
+            },
+            "guide_url": {
+              "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+            },
+            "effective_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "section": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "objectives": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 12,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement",
+              "prerequisites"
+            ],
+            "properties": {
+              "statement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "prerequisites": {
+                "type": "array",
+                "maxItems": 12,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "input_sha256",
+        "assessments"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "input_sha256": {
+          "$ref": "https://atlas-knowledge.local/contracts/extraction/extraction-types-0.1.0.schema.json#/$defs/digest"
+        },
+        "assessments": {
+          "$ref": "#/$defs/assessments"
+        }
+      }
+    },
+    "assessments": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 12,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "maxLength": 64
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contribution",
+          "gap"
+        ],
+        "properties": {
+          "contribution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 750,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 750,
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

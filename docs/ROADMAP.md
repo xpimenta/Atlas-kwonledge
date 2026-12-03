@@ -6,7 +6,7 @@ Baseline vigente aprovada na Action 060. F01 está concluída. A sequência abai
 
 | Ordem | Marco e estado | Dependência e evidência de saída |
 |---|---|---|
-| 1 | **A01 e revisão unitária de A02 disponíveis em código e testadas offline.** Passagem funcional A01→A02 e secção de currículo AI-901 pendentes (F02/F03). | Confirmar capacidades nativas, contas e modelos autorizados, permissões e custo incremental zero. Testar bruto rastreável, acesso à evidência, revisão da versão exata, rejeição de um candidato sintético defeituoso e recuperação sem duplicar o resultado. A02 publica apenas conhecimento validado. Evidência parcial para AC-002–004 e E2E-001. |
+| 1 | **Passagem A01→A02 reportada em Atlas Lab.** Publicação unitária e um recorte de currículo AI-901 implementados e testados offline (F02/F03). | Verificar a publicação e o mapa com o candidato aprovado da Action 068 e um recorte autorizado. Exercitar entrega duplicada, nova sessão OpenBot, integração entre agentes e o lock no alvo. Evidência parcial para AC-002–004 e E2E-001. |
 | 2 | **Pendente.** Diagnóstico sintético e primeiro plano (F04/F05). | Após publicação da secção de currículo, antecipar o diagnóstico de A06. A03 interpreta os resultados e A04 produz o plano. Vincular os artefactos à atribuição sintética e ao objetivo do ensaio. Evidência parcial para AC-005/007/011/012 e E2E-002. |
 | 3 | **Pendente.** Sessão, avaliação independente, adaptação e coordenação mínima (F05/F06). | A05 ensina a partir do plano e currículo; A06 avalia com itens inéditos. A03 atualiza o perfil e A04 adapta a estratégia com base nos resultados. A00 coordena o percurso e regista dependências, resultados e falhas. Antecipar a coordenação mínima junto da primeira passagem. Registar intervenções humanas iniciais. Evidência parcial para AC-006/008–013 e E2E-003/004. |
 | 4 | **Pendente.** Robustez operacional progressiva (F02/F06). | Completar FIX-003 antes de aceitar WF-001. Verificar interrupção, recuperação em nova sessão e reinício completo, repetição segura, falhas e limites de autorização. Validar rotinas nativas, revisões espaçadas e proatividade no alvo. Cobrir AC-014 e E2E-005–008. |
@@ -39,6 +39,12 @@ O próximo passo é executar uma passagem autorizada A01→A02 em Atlas Lab para
 ## Action 067.A — Revisão do candidato completo
 
 A Action 067 suspendeu a publicação após reproduzir uma aprovação offline que ignorava uma limitação contraditória e uma incerteza. O contrato de A02 agora exige avaliações de fidelidade e correção técnica para todos os campos estruturados fornecidos, com evidência vinculada, e bloqueia a aprovação se algum parecer obrigatório faltar ou deixar uma questão material por resolver. As regressões offline exercitam o caso contraditório e a aprovação de um candidato coerente. A passagem nativa no Atlas Lab e a avaliação semântica continuam pendentes. AC-002, AC-003 e AC-004 permanecem abertos. [Contrato de revisão](../contracts/review/README.md)
+
+## Actions 068 e 069 · Publicação e currículo de A02
+
+A Action 068 reportou descoberta, extração de quatro candidatos brutos e revisão complementar em Atlas Lab. A02 aprovou um candidato real e devolveu `correction_required` para um candidato sintético defeituoso separado. Um novo processo CLI recuperou a revisão sem outro turno semântico. Entrega nativa duplicada, recuperação em nova sessão OpenBot, integração persistente entre agentes e verificação completa do lock continuam por testar. [Aceitação do perfil nativo](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-068--execução-reportada-no-atlas-lab)
+
+A Action 069 implementou publicação imutável de uma unidade aprovada e `build-curriculum` para um recorte AI-901. Os testes offline usaram um candidato sintético. O próximo passo é reutilizar a revisão real reportada, com inputs autorizados, e verificar a unidade e o mapa parcial em Atlas Lab. AC-002, AC-003 e AC-004 permanecem abertos. [Contratos e exemplo](../contracts/curriculum/README.md)
 
 ## F01 — Foundation [CONCLUÍDA]
 - [x] CL-001 Objetivos e escopo
@@ -80,7 +86,7 @@ The [platform capability register](PLATFORM-CAPABILITIES.md) defines evidence st
 - [x] F03.02 Versionar a decisão mínima de A02, vinculada à revisão e à evidência exatas.
 - [ ] F03.03 Executar pesquisa real AI-901 e revisar fontes vigentes.
 - [x] F03.04 Implementar a revisão de fidelidade e validação técnica de um candidato por A02 e testar offline.
-- [ ] F03.04 Verificar A02 em Atlas Lab e implementar a publicação de conhecimento validado e currículo (AC-003/004).
+- [ ] F03.04 Verificar A02 em Atlas Lab, incluindo publicação de conhecimento validado e currículo. A revisão foi reportada na Action 068 e os contratos de saída passaram testes offline na Action 069 (AC-003/004).
 - [ ] F03.05 Integrar A01→A02 nativamente e validar base publicada e currículo para uma competência. Adaptar EX-01–EX-15 e o procedimento empírico do piloto v0.2.0 para a aceitação posterior de E2E-001 e AC-002–004.
 
 ## F04 — Learning Intelligence

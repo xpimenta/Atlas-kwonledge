@@ -3,7 +3,7 @@
   "id": "A02",
   "name": "Atlas Subject Matter Expert",
   "role": "Subject Matter Expert",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "project": "atlas-knowledge",
   "foundation_version": "1.0",
   "runtime": {
@@ -18,6 +18,14 @@
       "raw_extraction_contract_version": "0.2.0",
       "deployment_status": "source_ready_pending_atlas_lab",
       "path": "skills/validate-knowledge"
+    },
+    {
+      "name": "build-curriculum",
+      "version": "0.1.0",
+      "validated_knowledge_contract_version": "0.1.0",
+      "curriculum_contract_version": "0.1.0",
+      "deployment_status": "source_ready_pending_atlas_lab",
+      "path": "skills/build-curriculum"
     }
   ],
   "additional_spend_authorized": false

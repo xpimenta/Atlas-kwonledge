@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Implement verified single-unit knowledge publication and the native `build-curriculum` skill in Action 069. Pin the authorized scope, preserve exact provenance and prerequisites, and record partial or uncovered competency coverage. Verify offline publication and recovery. [Versioned contracts](contracts/curriculum/README.md)
+- Record Action 068's reported native discovery, extraction and complementary review in Atlas Lab. Distinguish CLI process recovery from fresh OpenBot session recovery. AC-002–004 remain open. [Acceptance record](docs/EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-068--execução-reportada-no-atlas-lab)
+
 - Require evidence-bound fidelity and technical assessments of each structured qualifier, limitation, stated uncertainty and apparent contradiction in Action 067.A. Block approval when any required assessment is missing, unsupported or insufficient. [Review contract](contracts/review/README.md)
 - Implement A02 `validate-knowledge` and Knowledge Review Contract 0.1.0 in Action 066. Reuse A01 raw evidence checks and persist one replay-safe A02 review per exact authorized request, with separate fidelity and technical judgments and an approval gate for evidence and risk. Native integration, validated knowledge publication and curriculum remain pending. [Review contract](contracts/review/README.md)
 

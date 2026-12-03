@@ -6,9 +6,10 @@ Use the active Raw Extraction Contract 0.2.0 and an independently supplied Extra
 
 Confirm the scope, capture provenance, retention and processing rights, authorized workspace and intended recipient. The trusted caller supplies `authorized-public` or `authorized-synthetic` as the data class. Use an isolated, approved configuration for handling evidence and confirm zero incremental expenditure for the native turn and any authorized correction. Exclude private learner data under ADR-011.
 
-The approved isolated CPython 3.9 macOS arm64 environment uses the packaged hash-locked requirements. Run from the effective bundle. The originals file maps each selected catalog path to its original research assignment. All arguments below come from the trusted caller.
+The approved isolated CPython 3.9 macOS arm64 environment uses the packaged hash-locked requirements. Resolve the bundle, Python executable, workspace, assignment and originals to approved absolute paths. Use the physical workspace path without symlinks or dot components. The originals file maps each selected catalog path to its original research assignment. All arguments below come from the trusted caller.
 
 ```sh
+cd "$bundle" &&
 "$py" -B -m contracts.extraction.raw prepare \
   --workspace-root "$workspace" --assignment "$assignment" --originals "$originals" \
   --data-class "$data_class"
@@ -26,6 +27,6 @@ Use the prepared objective, scope and constraints. Interpret the supplied repres
 
 ## Publish and hand off
 
-Pass the draft as JSON on standard input through the authorized tool. Keep the payload separate from shell code and keep verbatim evidence out of durable draft files. Run the same command with `publish` instead of `prepare`. The process checks bounds, candidate shape and evidence bindings, then persists an immutable raw artifact and confirms read-back. Exit 0 means the command completed with its reported outcome. Exit 1 reports a controlled failure. Exit 2 reports incorrect command usage. On a correctable draft failure, make at most one authorized correction within the assignment's time, retry and total-call limits. On a publication uncertainty, reconcile the same payload before any new attempt.
+Send the complete JSON draft through a separate tool stdin input that closes the stream. If the evidence retention terms permit a private temporary file, direct stdin from that approved absolute path with `< "$draft"` and remove the file after use. Keep the payload separate from shell code and keep verbatim evidence out of durable draft files. Run the same command with `publish` instead of `prepare`. The process checks bounds, candidate shape and evidence bindings, then persists an immutable raw artifact and confirms read-back. Exit 0 means the command completed with its reported outcome. Exit 1 reports a controlled failure. Exit 2 reports incorrect command usage. On a correctable draft failure, make at most one authorized correction within the assignment's time, retry and total-call limits. On a publication uncertainty, reconcile the same payload before any new attempt.
 
 Use the JSON receipt as the minimal A02 request with the authorized assignment and scope. On receipt, run `verify` with the same trusted arguments and add `--artifact-sha256 "$artifact_sha256"` to check the artifact, its source bindings and locators using the independently authorized inputs. Verify recipient access separately. Report verified artifact availability to A00 and record native delivery and A02 completion separately. A verified artifact contains unvalidated knowledge candidates.

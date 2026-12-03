@@ -4,9 +4,10 @@
 
 Use an isolated, authorized OpenBot configuration with zero incremental expenditure. Obtain the independently authorized workspace, data class, extraction assignment and original research assignments used by A01. Require a trusted review authorization with the exact artifact SHA-256, candidate ID, revision ID, reference date and risk classification. A handoff identifies a target. Authorization comes from the trusted caller. Resolve these inputs before exposing evidence. Admit only authorized public or synthetic data under ADR-011. Confirm processing, retention and logging permissions for the captured text.
 
-Run from the root of the authorized Atlas source checkout using the isolated CPython environment and existing hash-locked dependencies. The review utility and its schemas live in the source checkout. The native skill consists of this guide and its frontmatter file. The command arguments come from the trusted caller.
+Use the isolated CPython environment and existing hash-locked dependencies. Resolve the checkout, Python executable, workspace, assignment, originals and review authorization to approved absolute paths. Use the physical workspace path without symlinks or dot components. The review utility and its schemas live in the source checkout. The native skill consists of this guide and its frontmatter file. The command arguments come from the trusted caller.
 
 ```sh
+cd "$checkout" &&
 "$py" -B -m contracts.review.knowledge prepare \
   --workspace-root "$workspace" --assignment "$assignment" --originals "$originals" \
   --data-class "$data_class" --authorization "$review_authorization"
@@ -29,6 +30,6 @@ Return JSON matching the `draft` definition in `contracts/review/knowledge-revie
 
 ## Persist and report
 
-Run the same command with `publish` instead of `prepare`, passing the draft as JSON on standard input through the authorized tool. Keep the payload separate from shell code. Use `verify` with the same trusted arguments and `--review-sha256 "$review_sha256"` to check the receipt in another process. A successful command exits 0. Controlled failures exit 1 and usage errors exit 2. Reconcile publication uncertainty using `verify` before retrying. An identical result is safe to replay. A different result for the same request requires reconciliation with A00.
+Run the same command with `publish` instead of `prepare`, passing the complete draft through a separate tool stdin input that closes the stream. If the evidence retention terms permit a private temporary file, direct stdin from that approved absolute path with `< "$draft"` and remove the file after use. Keep the payload separate from shell code. Use `verify` with the same trusted arguments and `--review-sha256 "$review_sha256"` to check the receipt in another process. A successful command exits 0. Controlled failures exit 1 and usage errors exit 2. Reconcile publication uncertainty using `verify` before retrying. An identical result is safe to replay. A different result for the same request requires reconciliation with A00.
 
-Report the disposition and immutable review reference to the authorized requester. Direct a correction or evidence request to A01 as allowed by the communication matrix. A changed artifact, revision or evidence requires fresh authorization for the revised input and a new review. This workflow records A02's decision only.
+Report the disposition and immutable review reference to the authorized requester. Direct a correction or evidence request to A01 as allowed by the communication matrix. A changed artifact, revision or evidence requires fresh authorization for the revised input and a new review. Use the [publication guidance](../build-curriculum/EXECUTION.md#publish-the-approved-unit) after an approved result to verify and publish the exact reviewed unit.

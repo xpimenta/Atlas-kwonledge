@@ -8,7 +8,7 @@ O [registro de aceitação do FIX-002](FIX-002-RELEASE-ACCEPTANCE.md) documenta 
 
 ## Implementação de AC-002
 
-AC-002 segue aberto. A Action 060 mantém o critério funcional e muda a fronteira de revisão. A01 entrega bruto rastreável explicitamente não validado e A02 revê fidelidade e correção técnica antes da publicação. O teste funcional AI-901, a passagem nativa em Atlas Lab e a avaliação empírica com adjudicação independente continuam pendentes. Adaptar EX-01–EX-15 e o procedimento do piloto v0.2.0 aos dois papéis, preservando casos, oráculos e limiares. [Plano vigente](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-060--aceitação-do-perfil-nativo) · [Registo histórico de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
+AC-002 segue aberto. A Action 060 mantém o critério funcional e muda a fronteira de revisão. A01 entrega bruto rastreável explicitamente não validado e A02 revê fidelidade e correção técnica antes da publicação. A Action 068 reportou a passagem nativa em Atlas Lab e a recuperação da revisão num novo processo CLI. A Action 069 verificou offline a publicação e o currículo com dados sintéticos. O percurso funcional AI-901 até ao currículo e a avaliação empírica com adjudicação independente continuam pendentes. AC-003 e AC-004 também permanecem abertos. [Relato do Atlas Lab](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-068--execução-reportada-no-atlas-lab) Adaptar EX-01–EX-15 e o procedimento do piloto v0.2.0 aos dois papéis, preservando casos, oráculos e limiares. [Plano vigente](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-060--aceitação-do-perfil-nativo) · [Registo histórico de remediação](EXTRACT-KNOWLEDGE-REVIEW-REMEDIATION.md)
 
 ## Critérios por agente
 | ID | Agente | Critério de aceitação |
@@ -113,7 +113,7 @@ Este planejamento complementa a baseline aprovada. Os cenários de aceitação e
 
 | Cenário | Evidência esperada |
 |---|---|
-| Incremento atual, AC-002–004 | Validar a passagem A01→A02, integridade e recuperação determinísticas e um caso funcional AI-901. Adaptar EX-01–EX-15 e o piloto para medir o bruto e a revisão antes da publicação. Registar configurações, digests, limites, decisões e adjudicação independente. O ensaio de uma competência cobre parte de E2E-001. |
+| Incremento atual, AC-002–004 | Completar a verificação da passagem A01→A02, a recuperação no alvo e um caso funcional AI-901 até ao currículo. Adaptar EX-01–EX-15 e o piloto para medir o bruto e a revisão antes da publicação. Registar configurações, digests, limites, decisões e adjudicação independente. O ensaio de uma competência cobre parte de E2E-001. |
 | A · Certificação profissional | Comparar “I want to prepare for AI-901” com uma solicitação detalhada equivalente. Avaliar equivalência material da especificação autorizada, das atribuições e da cobertura, além de perguntas necessárias, rastreabilidade e respeito às permissões. Complementa E2E-001 em incremento futuro. |
 | B · Exame acadêmico | Usar PDFs, slides e procedimentos fornecidos pelo professor para um cenário de enfermagem. Verificar tópicos, preservação da terminologia e do currículo, pesquisa complementar autorizada e divergências identificadas sem misturar protocolos. Confirmar que ensino e avaliação respeitam o escopo validado e distinguem expectativas do exame de orientação profissional. |
 | C · Aprendizagem por referência | Selecionar um livro e edição. Verificar proveniência específica da edição, cobertura do escopo autorizado e complementos compatíveis, com divergências rastreáveis. |

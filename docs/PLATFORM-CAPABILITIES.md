@@ -55,6 +55,10 @@ Explorer's synthetic external canary read and denied write provide another scope
 
 A atualização global concluída na Action 063 registou CAP-OB-012–014, LIM-OB-006–007 e orientações de workflows, avaliação de engenharia e observabilidade no changelog v0.6.0.
 
+## Action 068 · Skills versionadas no Atlas Lab
+
+Evidência reportada pelo operador, registada em 2026-12-03. A configuração exata, os logs e os artefactos aguardam verificação independente. O ensaio reportou descoberta e extração nativas com quatro candidatos brutos, uma aprovação real e `correction_required` num caso sintético defeituoso separado. A recuperação da revisão num novo processo CLI dispensou outro turno semântico. Continuam por testar a entrega nativa duplicada, a nova sessão OpenBot, a integração persistente entre agentes e a verificação completa do lock de dependências. A Action 069 acrescenta regressões offline para os contratos de publicação e currículo. [Relato e aceitação no projeto](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-068--execução-reportada-no-atlas-lab)
+
 ## Experimental roadmap
 
 | Experiment | Status | Evidence to collect |

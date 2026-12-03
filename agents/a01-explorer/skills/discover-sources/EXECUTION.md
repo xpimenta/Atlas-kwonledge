@@ -1,18 +1,19 @@
 # discover-sources execution guide
 
-Run the offline CLI from the repository root or the verified installed skill root using the operator-provisioned Python 3.9+ environment. The bundle contains the canonical contract under `contracts/research/` and the dependency input as `requirements.txt`. From the repository, install dependencies with `python -m pip install -r tests/contracts/requirements.txt` in a dedicated virtual environment.
+Run the offline CLI using the operator-provisioned Python 3.9+ environment. The verified skill bundle contains the canonical contract under `contracts/research/` and the dependency input as `requirements.txt`. Set `bundle` to the approved absolute path of the repository root or installed skill root and `py` to the approved absolute path of the Python executable. From the repository, install the declared dependencies with `"$py" -m pip install -r "$bundle/tests/contracts/requirements.txt"` in the dedicated environment.
 
 ```sh
-python -B -m contracts.research.cli --help
-python -B -m contracts.research.cli begin /approved/input/assignment.json
-python -B -m contracts.research.cli utc-now
-python -B -m contracts.research.cli identify /approved/input/verified-url.json
-python -B -m contracts.research.cli publish --workspace-root /approved/workspace \
+cd "$bundle" || exit 1
+"$py" -B -m contracts.research.cli --help
+"$py" -B -m contracts.research.cli begin /approved/input/assignment.json
+"$py" -B -m contracts.research.cli utc-now
+"$py" -B -m contracts.research.cli identify /approved/input/verified-url.json
+"$py" -B -m contracts.research.cli publish --workspace-root /approved/workspace \
   --run /approved/input/run.json --assignment /approved/input/assignment.json \
   /approved/input/evidence.json
 ```
 
-Substitute actual operator-approved paths. The working directory must contain the reviewed CLI package. Use the approved Python executable and environment. JSON inputs may use `-` for stdin, once per command. Use private execution state within the authorized workspace or a trusted caller's memory. Keep the original assignment separately from the write-once run context. Save only the `run` object from `begin` as `run.json`. Its sibling `effective_preferences` lists the values for research. Keep nulls and omissions as supplied. The utility assigns the UUID and records the local UTC clock at execution start and during catalog construction after research. `utc-now` exposes the clock for instrumentation at the actual event boundary. Keep script-generated timing and execution evidence distinct from OpenBot's native tool telemetry. Never use script output to infer native tool-call identities or backfill call or retrieval times.
+Substitute actual operator-approved absolute paths, including the repository or bundle and the isolated Python executable. JSON inputs may use `-` for stdin, once per command. Use a tool that writes the complete JSON and closes stdin, or redirect stdin from an approved absolute path using `< "$payload"`. Use private execution state within the authorized workspace or a trusted caller's memory. Keep the original assignment separately from the write-once run context. Save only the `run` object from `begin` as `run.json`. Its sibling `effective_preferences` lists the values for research. Keep nulls and omissions as supplied. The utility assigns the UUID and records the local UTC clock at execution start and during catalog construction after research. `utc-now` exposes the clock for instrumentation at the actual event boundary. Keep script-generated timing and execution evidence distinct from OpenBot's native tool telemetry. Never use script output to infer native tool-call identities or backfill call or retrieval times.
 
 `identify` takes a JSON string containing the observed verified URL and returns the normalized URL and stable source ID. Evidence contains exactly `sources`, `coverage_gaps`, `limitations`, `attempt_observability` and `attempts`. Provide source rows from the catalog schema with generated `source_id` and `validation_status` omitted. Preserve the observed and verified URLs in their respective fields. To link an attempt to a source, set the attempt's `source_id` to the identifier returned by `identify`. The canonical contract documents every field and the synthetic test fixture illustrates the final shape.
 
@@ -34,8 +35,8 @@ Use `validate-catalog PATH` for offline read-only structural and semantic valida
 
 ```sh
 shasum -a 256 "$historic_first" "$historic_second"
-python -B -m contracts.research.cli validate-catalog "$historic_first"
-python -B -m contracts.research.cli validate-catalog "$historic_second"
+"$py" -B -m contracts.research.cli validate-catalog "$historic_first"
+"$py" -B -m contracts.research.cli validate-catalog "$historic_second"
 shasum -a 256 "$historic_first" "$historic_second"
 ```
 
