@@ -1,0 +1,11 @@
+{
+  "manifest_schema_version": "0.1.0",
+  "id": "A05",
+  "name": "Atlas Personalized Tutor",
+  "role": "Personalized Tutor",
+  "version": "0.1.0",
+  "runtime": {"platform": "OpenBot"},
+  "instructions": "AGENTS.md",
+  "skills": [{"name": "tutor-session", "version": "0.1.0", "path": "skills/tutor-session", "deployment_status": "source_ready_pending_atlas_lab"}],
+  "additional_spend_authorized": false
+}

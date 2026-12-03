@@ -1,0 +1,839 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/report",
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_sha256"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A03"
+        },
+        "event": {
+          "const": "LearnerProfileUpdated"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "profile": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "profile"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "authorization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        }
+      },
+      "required": [
+        "authorization_id",
+        "binding",
+        "minutes"
+      ]
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "enum": [
+            "profile",
+            "curriculum"
+          ]
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/.+"
+        }
+      },
+      "required": [
+        "artifact",
+        "pointer"
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/support"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "text",
+        "support"
+      ]
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rationale": {
+          "$ref": "#/$defs/decision"
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "objective_id",
+        "priority",
+        "rationale",
+        "knowledge"
+      ]
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "objective_id",
+        "instruction",
+        "minutes",
+        "knowledge"
+      ]
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "provisional"
+        },
+        "hypothesis": {
+          "$ref": "#/$defs/decision"
+        },
+        "expected_observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "supporting_observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "challenging_observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "success_criterion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            }
+          },
+          "required": [
+            "metric",
+            "threshold",
+            "unit"
+          ]
+        },
+        "observed_outcomes": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "status",
+        "hypothesis",
+        "expected_observations",
+        "supporting_observation",
+        "challenging_observation",
+        "success_criterion",
+        "observed_outcomes"
+      ]
+    },
+    "followup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "const": "A06"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "independent": {
+          "const": true
+        },
+        "questions_and_keys": {
+          "const": "excluded"
+        }
+      },
+      "required": [
+        "owner",
+        "requirements",
+        "independent",
+        "questions_and_keys"
+      ]
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/objective"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "method": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "provisional"
+            },
+            "choice": {
+              "$ref": "#/$defs/decision"
+            }
+          },
+          "required": [
+            "status",
+            "choice"
+          ]
+        },
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minutes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "activities": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/activity"
+              },
+              "minItems": 1,
+              "maxItems": 40
+            }
+          },
+          "required": [
+            "minutes",
+            "activities"
+          ]
+        },
+        "experiment": {
+          "$ref": "#/$defs/experiment"
+        },
+        "followup": {
+          "$ref": "#/$defs/followup"
+        },
+        "remaining_gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "objectives",
+        "method",
+        "session",
+        "experiment",
+        "followup",
+        "remaining_gaps"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A04"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/reference"
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "evidence_status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "coverage": {
+          "const": "partial"
+        },
+        "draft": {
+          "$ref": "#/$defs/draft"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "binding",
+        "source",
+        "curriculum",
+        "budget",
+        "evidence_status",
+        "coverage",
+        "draft"
+      ]
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A04"
+        },
+        "event": {
+          "const": "LearningPlanUpdated"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "plan": {
+          "$ref": "#/$defs/reference"
+        },
+        "teaching_context": {
+          "$ref": "#/$defs/draft"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "plan",
+        "teaching_context"
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "authorization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "execute": {
+          "const": true
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "plan": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "required": [
+        "authorization_id",
+        "session_id",
+        "binding",
+        "execute",
+        "minutes",
+        "plan"
+      ]
+    },
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "enum": [
+            "explanation",
+            "worked_example",
+            "participation_request",
+            "learner_response",
+            "feedback",
+            "adaptation",
+            "activity_completed",
+            "completion",
+            "interruption"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "artifact_path": {
+                "type": "string",
+                "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+              },
+              "artifact_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "artifact_path",
+              "artifact_sha256"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "basis_turns": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inference"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "basis_turns",
+              "status",
+              "text"
+            ]
+          }
+        },
+        "elapsed_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "time_source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "activity",
+        "kind",
+        "text",
+        "knowledge",
+        "observations",
+        "elapsed_seconds",
+        "time_source"
+      ]
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A05"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "source": {
+          "$ref": "#/$defs/handoff"
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "completed",
+            "interrupted"
+          ]
+        },
+        "turns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/turn"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "binding",
+        "source",
+        "execution",
+        "revision",
+        "previous",
+        "status",
+        "turns"
+      ]
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A05"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ]
+        },
+        "record": {
+          "$ref": "#/$defs/session"
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "artifact_path": {
+                "type": "string",
+                "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+              },
+              "artifact_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "artifact_path",
+              "artifact_sha256"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "completed_activities": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "incomplete_activities": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "remaining_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "experiment_observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "effectiveness": {
+          "const": "not_established"
+        },
+        "assessment": {
+          "const": "formative_only"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "binding",
+        "session",
+        "record",
+        "knowledge",
+        "completed_activities",
+        "incomplete_activities",
+        "remaining_gaps",
+        "experiment_observations",
+        "effectiveness",
+        "assessment"
+      ]
+    },
+    "completed_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A05"
+        },
+        "event": {
+          "const": "LearningSessionCompleted"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "report": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "interrupted"
+          ]
+        },
+        "consumers": {
+          "const": [
+            "A03",
+            "A06"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "report",
+        "status",
+        "consumers"
+      ]
+    }
+  }
+}

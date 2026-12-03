@@ -96,3 +96,14 @@ Primeiro perfil A03 concluído, preservando o diagnóstico sintético Action 085
 sobre classificação versus geração de imagens. Não demonstra preferências, eficácia,
 retenção nem cobertura integral. [Registo e limites](A089-INITIAL-LEARNING-PLAN.md).
 A04 permanece apenas preparado em código-fonte; todos os AC continuam abertos.
+
+## Action 091 — plano A04 reportado na Action 092
+
+Fonte: brief do utilizador em 2026-12-03; ambiente Atlas Lab nativo reportado,
+versão/provider não especificados, sem acesso aos artefactos ou auditoria independente.
+Primeiro plano A04 nativo concluído: sessão sintética autorizada de 15 minutos,
+exemplos resolvidos, explicações guiadas e prática de seleção de categorias.
+Hipótese pedagógica provisória; critério prospetivo >=75% dos critérios aplicáveis
+numa avaliação independente posterior. Nenhuma sessão de aprendizagem executada.
+Este relato atualiza o estado histórico de A04 acima; não demonstra funcionamento A05.
+[Implementação, limites e próximo ensaio](A092-PERSONALIZED-TUTOR.md).

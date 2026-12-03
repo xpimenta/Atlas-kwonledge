@@ -92,3 +92,11 @@ titularidade, escopo curricular e referências exatas, aplicando `knowledge.reus
 para conhecimento público validado. Preserva o exemplo histórico de fala e prepara
 o objetivo sintético de classificação de imagens para o próximo Atlas Lab.
 [Decisões, testes e limites](A06-DIAGNOSTIC-SCOPE-BINDING.md).
+
+## Action 092 — A05 Personalized Tutor
+
+A05 dispõe de identidade, skill nativa tutor-session, contratos 0.1.0 de sessão e
+relatório e fronteira fina de progressão/recuperação. Consome LearningPlanUpdated
+0.1.0 e publica LearningSessionCompleted para A03/A06 sem os executar.
+[Contratos](../contracts/tutoring/README.md) · [Guia nativo](../agents/a05-personalized-tutor/skills/tutor-session/EXECUTION.md).
+Execução nativa e todos os critérios de aceitação permanecem abertos.

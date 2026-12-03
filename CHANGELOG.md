@@ -63,3 +63,13 @@ closure; semantic entailment and authenticated runtime integration remain unveri
 - Recorded Action 088 operator-reported runtime evidence without inspecting Lab artifacts.
   All acceptance criteria remain OPEN, explicitly AC-007 and AC-008. No native run,
   deployment, commit, push or expenditure.
+
+## Action 092 — A05 Personalized Tutor (source only)
+
+- Added A05 identity and native tutor-session, standalone session/report 0.1.0 schemas,
+  explicit execution/time authorization, exact A04 binding and upstream revalidation.
+- Added immutable interaction checkpoints, recovery, formative evidence, interruption,
+  terminal reporting and LearningSessionCompleted for A03/A06 without executing consumers.
+- Recorded Action 091 as operator-reported runtime evidence and prepared the native guide.
+  All AC remain OPEN, explicitly AC-009/010; no native execution, deployment or expenditure.
+  [Report](docs/A092-PERSONALIZED-TUTOR.md)

@@ -179,3 +179,10 @@ permanecem abertos. [Relatório de implementação e guia do ensaio](A080-MULTI-
 These reports are operator-supplied, not independently verified artifacts. Action
 084 remains PARTIAL without grade. No acceptance criterion is closed by Action
 086, including AC-005 and AC-006. Action 086.A adds 13 passing synthetic regressions; the 191 existing regressions remain passing. Native verification remains pending.
+
+## Action 092 — A05 apenas em código-fonte
+
+Todos os critérios de aceitação permanecem OPEN, incluindo explicitamente AC-009 e
+AC-010. Contratos e regressões sintéticas não demonstram ensino nativo, eficácia,
+domínio ou retenção. Action 091 é apenas evidência runtime reportada pelo utilizador,
+sem auditoria dos artefactos. [Relatório](A092-PERSONALIZED-TUTOR.md).
