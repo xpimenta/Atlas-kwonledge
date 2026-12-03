@@ -31,3 +31,10 @@ apenas reconhecimento/transcrição; síntese permanece não avaliada. Execuçã
 semântica OpenBot e confidencialidade não demonstradas. AC-002/003/004/011/012
 continuam abertos. [Relatório](docs/A06-INDEPENDENT-DIAGNOSTIC.md) ·
 [Contratos](contracts/assessment/README.md)
+
+**Action 089 — A04** · Plano inicial com orçamento explícito, um experimento
+provisório e handoff LearningPlanUpdated 0.1.0 em código-fonte.
+[Contrato](contracts/learning_plan/README.md) ·
+[Relatório](docs/A089-INITIAL-LEARNING-PLAN.md) ·
+[Guia nativo](agents/a04-learning-strategist/skills/plan-learning/EXECUTION.md).
+Todos os critérios de aceitação permanecem abertos, incluindo AC-007 e AC-008.

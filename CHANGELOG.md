@@ -53,3 +53,13 @@ verification. Syntax checked only; schema packaging and regressions pending.
 Enforced standalone learner-profile JSON Schema 0.1.0, added A03 manifest and 13
 synthetic regressions. Preserved 191 existing tests. No native execution or acceptance
 closure; semantic entailment and authenticated runtime integration remain unverified.
+
+## Action 089 — A04 Initial Learning Plan (source only)
+
+- Added A04 identity and native plan-learning 0.1.0, standalone learning-plan schema,
+  explicit trusted study budget, evidence-bound draft and LearningPlanUpdated for A05.
+- Reused A03/A02 provenance verification, identity/public reuse and immutable publication;
+  added offline synthetic regressions and a native execution/recovery guide.
+- Recorded Action 088 operator-reported runtime evidence without inspecting Lab artifacts.
+  All acceptance criteria remain OPEN, explicitly AC-007 and AC-008. No native run,
+  deployment, commit, push or expenditure.

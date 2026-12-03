@@ -1,0 +1,11 @@
+{
+  "manifest_schema_version": "0.1.0",
+  "id": "A04",
+  "name": "Atlas Learning Strategist",
+  "role": "Learning Strategist",
+  "version": "0.1.0",
+  "runtime": {"platform": "OpenBot"},
+  "instructions": "AGENTS.md",
+  "skills": [{"name": "plan-learning", "version": "0.1.0", "path": "skills/plan-learning", "deployment_status": "source_ready_pending_atlas_lab"}],
+  "additional_spend_authorized": false
+}

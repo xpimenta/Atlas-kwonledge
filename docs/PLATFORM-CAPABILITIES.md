@@ -86,3 +86,13 @@ Fonte: relato e descrição de screenshots fornecidos pelo operador em 2026-12-0
 | Por testar | Entrega duplicada nativa, reinício completo, confidencialidade efetiva e integração dos skills nas identidades staging. |
 
 O Trace UI expôs duração, tokens, cached input, chamadas de modelo/ferramenta, erros e custo apresentado. Um trace observado mostrou 8 s, 13,1K tokens, 67,3K cached input, duas chamadas de modelo, duas de ferramenta, zero erros e USD 0,02 apresentados. A relação com faturação incremental permanece não verificada; não extrapolar para o workflow completo. POC-OB-004–006 têm evidência parcial reportada adicional; as linhas históricas “Planned” acima descrevem o estado anterior, não aceitação completa atual. [Aceitação](ACCEPTANCE.md#action-073--fundação-de-identidade)
+
+## Action 088 — evidência A03 reportada na Action 089
+
+Fonte: brief do utilizador, registado em 2026-12-03; ambiente nativo reportado,
+versão/provider não fornecidos, sem auditoria independente ou acesso a artefactos.
+Primeiro perfil A03 concluído, preservando o diagnóstico sintético Action 085
+(2/2 recordação, 1/2 compreensão, 0/2 aplicação, 3/6 total), com hipótese provisória
+sobre classificação versus geração de imagens. Não demonstra preferências, eficácia,
+retenção nem cobertura integral. [Registo e limites](A089-INITIAL-LEARNING-PLAN.md).
+A04 permanece apenas preparado em código-fonte; todos os AC continuam abertos.
