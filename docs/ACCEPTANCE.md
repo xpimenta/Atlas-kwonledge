@@ -172,3 +172,10 @@ cobertura for insuficiente, o A06 deve parar antes das perguntas e sem nota.
 
 A aceitação formal continua pendente. Todos os critérios que estavam abertos
 permanecem abertos. [Relatório de implementação e guia do ensaio](A080-MULTI-UNIT-KNOWLEDGE.md).
+
+## Action 086 evidence status
+
+[Reported Actions 082–085 and A03 source increment](A086-INITIAL-LEARNER-PROFILE.md).
+These reports are operator-supplied, not independently verified artifacts. Action
+084 remains PARTIAL without grade. No acceptance criterion is closed by Action
+086, including AC-005 and AC-006. Action 086.A adds 13 passing synthetic regressions; the 191 existing regressions remain passing. Native verification remains pending.

@@ -1,0 +1,11 @@
+{
+  "manifest_schema_version": "0.1.0",
+  "id": "A03",
+  "name": "Atlas Learning Analyst",
+  "role": "Learning Analyst",
+  "version": "0.1.0",
+  "runtime": {"platform": "OpenBot"},
+  "instructions": "AGENTS.md",
+  "skills": [{"name": "analyze-learner", "version": "0.1.0", "path": "skills/analyze-learner", "deployment_status": "source_ready_pending_atlas_lab"}],
+  "additional_spend_authorized": false
+}

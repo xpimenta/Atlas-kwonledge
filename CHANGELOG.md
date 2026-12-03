@@ -41,3 +41,15 @@
 - A01 configured; discover-sources v0.1.0 created and tested with reservations.
 - Context recovery demonstrated with known semantic gaps.
 - Technical debt and roadmap updated.
+
+## Action 086 — incomplete source increment
+
+Added A03 initial-profile native instructions, guarded immutable publication helper
+and future Lab guide. Recorded operator-reported runtime evidence separately from
+verification. Syntax checked only; schema packaging and regressions pending.
+
+## Action 086.A — offline completion
+
+Enforced standalone learner-profile JSON Schema 0.1.0, added A03 manifest and 13
+synthetic regressions. Preserved 191 existing tests. No native execution or acceptance
+closure; semantic entailment and authenticated runtime integration remain unverified.

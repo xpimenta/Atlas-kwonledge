@@ -213,3 +213,11 @@ cobertura for insuficiente, o A06 deve parar antes das perguntas e sem nota.
 
 A aceitação formal continua pendente. Todos os critérios que estavam abertos
 permanecem abertos. [Relatório de implementação e guia do ensaio](A080-MULTI-UNIT-KNOWLEDGE.md).
+
+## Action 086 — A03 source increment (incomplete)
+
+[Implementation status and reported Actions 082–085 evidence](A086-INITIAL-LEARNER-PROFILE.md).
+Native execution is pending; all acceptance criteria remain open.
+
+Action 086.A completes the offline schema and regression increment: 204 tests
+(191 existing + 13 A03). Native verification remains pending; all criteria open.
