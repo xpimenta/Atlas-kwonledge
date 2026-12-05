@@ -1,11 +1,11 @@
 ---
 name: analyze-learner
-description: Construct an initial learner profile from authorized A06 evidence.
+description: Construct initial or bounded longitudinal profiles from authorized evidence.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
-Follow ../../AGENTS.md and EXECUTION.md. Use exactly one native semantic turn to
+Initial mode: follow ../../AGENTS.md and EXECUTION.md. Use exactly one native semantic turn to
 return all seven categories in contracts/learner_profile/profile.py. Each entry has
 text and nonempty support: artifact (result or competency_evidence) and JSON pointer.
 Cite the exact item judgments for performance, strengths and observed gaps. Mark
@@ -13,3 +13,10 @@ misconceptions only when supported; otherwise state insufficient evidence. Mark 
 hypothesis provisional and state evidence needed to test it. Include coverage gaps,
 uncertainty, unknown characteristics and evidence still required. Evidence references
 are structural guarantees; semantic entailment remains native model judgment.
+
+Action 097: dispatch explicitly by task. Initial analysis retains profile.py and
+contract 0.1.0. Longitudinal analysis uses longitudinal.py and contract 0.2.0, with
+all authorized descriptors and separate chronology/procedural references. Follow
+LONGITUDINAL.md. One native turn returns the entire analysis object, including
+comparability and one disposition per prior hypothesis. Do not select or adapt
+methods, access keys, infer causal learning, mastery, retention or experiment success.

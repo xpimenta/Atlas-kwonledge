@@ -186,3 +186,12 @@ Todos os critérios de aceitação permanecem OPEN, incluindo explicitamente AC-
 AC-010. Contratos e regressões sintéticas não demonstram ensino nativo, eficácia,
 domínio ou retenção. Action 091 é apenas evidência runtime reportada pelo utilizador,
 sem auditoria dos artefactos. [Relatório](A092-PERSONALIZED-TUTOR.md).
+
+## Action 097 — análise longitudinal em código-fonte
+
+Contrato A03 0.2.0, regressões offline e guia nativo preparados. Relatos Actions
+094–096.A não foram verificados por artefactos; intervenção incompleta e experimento
+inevaluável. Todos os critérios abertos permanecem abertos, incluindo AC-005 e
+AC-006. [Implementação e limites](A097-LONGITUDINAL-LEARNING-ANALYSIS.md).
+Validação offline: 270 testes aprovados (252 anteriores e 18 novos), com
+`git diff --check` limpo. Não equivale a aceitação nativa ou pedagógica.

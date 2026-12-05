@@ -19,7 +19,7 @@ CATEGORIES = ('observed_performance', 'strengths', 'gaps_and_misconceptions',
               'provisional_hypotheses', 'limitations', 'unknown_characteristics', 'evidence_required')
 
 
-def complete(root, registry, principal, handoff, analyze):
+def verify_assessment(root, registry, principal, handoff):
     diagnostic.validate(handoff, 'handoff', '0.3.0')
     source = deepcopy(handoff)
     binding = source['binding']
@@ -41,6 +41,12 @@ def complete(root, registry, principal, handoff, analyze):
     require(evidence['result'] == source['result'], 'E_PROFILE_RESULT')
     require(evidence['observations'] == result['items'], 'E_PROFILE_OBSERVATIONS')
     require(evidence['evidence_status'] == result['evidence_status'], 'E_PROFILE_PROVENANCE')
+    return source, result, evidence, guard
+
+
+def complete(root, registry, principal, handoff, analyze):
+    source, result, evidence, guard = verify_assessment(root, registry, principal, handoff)
+    binding = source["binding"]
     key = sha(encode(source))
     path = f"artifacts/learner-profile/{VERSION}/{key}.json"
     base = dict(contract_version=VERSION, agent_id='A03', binding=binding,

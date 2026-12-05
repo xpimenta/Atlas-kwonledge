@@ -11,3 +11,46 @@ establish integrity, not authorship. Provenance validation checks A06 schemas,
 assignment/ownership, evidence/result linkage and identical original observations;
 it does not reopen scoring or inspect the key. Native semantic validity remains
 unverified. Publication uses existing bounded reads and immutable collision checks.
+
+# Longitudinal profile 0.2.0 — Action 097
+
+`longitudinal.complete(root, registry, principal, sources, verification, analyze)`
+adds one bounded transition from a historical 0.1.0 profile to an immutable 0.2.0
+profile. `sources` follows the independent, self-contained JSON Schema. `verification`
+contains the existing A05 inputs (`curriculum`, `a02_authorization`, `inputs`,
+`execution`) and `assessment_scopes` keyed `initial` and `subsequent`, authenticated
+by the caller. The callback receives verified context, numerical comparison and
+experiment disposition, once. No new framework or dependency is introduced.
+
+Exact descriptors, assignment/assessment/response/result/evidence references,
+current authorization, A02 provenance, A04 recovery and the full terminal A05 chain
+are checked with existing utilities. Key references remain opaque: no key is opened
+and grades are never recalculated. Original artifacts are referenced, not rewritten.
+Chronology is a separately authorized caller attestation, strictly ordered and bound
+to descriptor digests; timestamps are not inferred from paths or artifact status.
+Procedural limitations have their own digest-bound, identity-bound, reported-runtime
+record and must never be inserted into an A06 result or presented as audited facts.
+Authorization IDs identify caller-authenticated attestations; they are not signatures.
+
+The current experiment contract has no unambiguous applicable-criterion membership.
+This increment therefore always emits `unevaluable`, reason
+`criterion-membership-not-unambiguously-defined`, `success: null`. It never uses the
+overall score as the experiment metric. Numerical differences preserve the A06
+numbers; comparability is a separate native judgment. Hypothesis updates must cover
+each prior hypothesis exactly once with a supported/challenged/inconclusive disposition.
+References resolve structurally; entailment, completeness and pedagogical quality
+remain unverified native semantic responsibilities.
+
+Recovery uses the same sources and revalidates current authority, digests and context
+before returning an existing publication without semantic work. An acknowledgement
+lost after immutable publication is recoverable. Failure before durable publication
+has no completed analysis to recover: stop and reconcile manually; no automatic
+semantic retry or promise of exactly-once model execution.
+
+The A04 0.2.0 handoff includes the exact new profile receipt and predecessor descriptor,
+with `adaptation: A04-decision-required`. A04 must dispatch by contract_version,
+reauthorize and verify both receipts and longitudinal provenance, preserve scores,
+uncertainty and experiment unevaluability, then seek the evidence needed for its
+own subsequent decision. No strategy choice or A04 adaptation is implemented.
+`plan.complete` continues accepting historical 0.1.0 only; do not coerce 0.2.0 into
+that shape. Repeated 0.2.0→0.2.0 updates are outside this bounded increment.

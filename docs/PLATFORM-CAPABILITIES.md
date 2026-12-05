@@ -107,3 +107,15 @@ Hipótese pedagógica provisória; critério prospetivo >=75% dos critérios apl
 numa avaliação independente posterior. Nenhuma sessão de aprendizagem executada.
 Este relato atualiza o estado histórico de A04 acima; não demonstra funcionamento A05.
 [Implementação, limites e próximo ensaio](A092-PERSONALIZED-TUTOR.md).
+
+## Actions 094–096.A — relato consolidado na Action 097
+
+Fonte: brief do utilizador em 2026-12-05; datas de execução, versão/provider e
+artefactos não fornecidos/auditados. Action 094 sem resultado especificado; Action
+095 interrompida após 2/4 atividades; Action 096 parada antes da geração por
+novidade; Action 096.A avaliação sintética posterior 6/6 (inicial Action 085: 3/6).
+Intervenção incompleta, comparabilidade/independência limitadas e experimento
+inevaluável por pertença ambígua dos critérios. Acesso a respostas anteriores após
+congelamento e grading isolado são relatos procedimentais, não conteúdo de
+artefactos verificado. Nenhuma aceitação, eficácia ou aprendizagem real demonstrada.
+[Registo, limites e guia](A097-LONGITUDINAL-LEARNING-ANALYSIS.md).

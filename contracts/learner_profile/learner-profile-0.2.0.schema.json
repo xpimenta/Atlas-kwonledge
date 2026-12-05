@@ -1,0 +1,1461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.local/learner-profile/0.2.0",
+  "$ref": "#/$defs/profile",
+  "$defs": {
+    "plan_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_sha256"
+      ]
+    },
+    "old_a06_binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "goal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "old_handoff": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A03"
+        },
+        "event": {
+          "const": "LearnerProfileUpdated"
+        },
+        "binding": {
+          "$ref": "#/$defs/old_a06_binding"
+        },
+        "profile": {
+          "$ref": "#/$defs/old_a06_reference"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    "old_a06_reference": {
+      "$ref": "#/$defs/old_v0_1_0_reference"
+    },
+    "old_v0_1_0_reference": {
+      "type": "object",
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "a06_handoff": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.3.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/a06_binding"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "event": {
+          "const": "AssessmentCompleted"
+        },
+        "result": {
+          "$ref": "#/$defs/a06_reference"
+        },
+        "competency_evidence": {
+          "$ref": "#/$defs/a06_reference"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "event",
+        "result",
+        "competency_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "a06_binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "goal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "a06_reference": {
+      "$ref": "#/$defs/assessment_assessment_0.1.0.schema_reference"
+    },
+    "assessment_assessment_0.1.0.schema_reference": {
+      "type": "object",
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "plan_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A04"
+        },
+        "event": {
+          "const": "LearningPlanUpdated"
+        },
+        "binding": {
+          "$ref": "#/$defs/plan_binding"
+        },
+        "plan": {
+          "$ref": "#/$defs/plan_reference"
+        },
+        "teaching_context": {
+          "$ref": "#/$defs/plan_draft"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "plan",
+        "teaching_context"
+      ]
+    },
+    "plan_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ]
+    },
+    "plan_draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plan_objective"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "method": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "provisional"
+            },
+            "choice": {
+              "$ref": "#/$defs/plan_decision"
+            }
+          },
+          "required": [
+            "status",
+            "choice"
+          ]
+        },
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minutes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "activities": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/plan_activity"
+              },
+              "minItems": 1,
+              "maxItems": 40
+            }
+          },
+          "required": [
+            "minutes",
+            "activities"
+          ]
+        },
+        "experiment": {
+          "$ref": "#/$defs/plan_experiment"
+        },
+        "followup": {
+          "$ref": "#/$defs/plan_followup"
+        },
+        "remaining_gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plan_decision"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "objectives",
+        "method",
+        "session",
+        "experiment",
+        "followup",
+        "remaining_gaps"
+      ]
+    },
+    "plan_objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rationale": {
+          "$ref": "#/$defs/plan_decision"
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plan_reference"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "objective_id",
+        "priority",
+        "rationale",
+        "knowledge"
+      ]
+    },
+    "plan_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plan_support"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "text",
+        "support"
+      ]
+    },
+    "plan_support": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "enum": [
+            "profile",
+            "curriculum"
+          ]
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/.+"
+        }
+      },
+      "required": [
+        "artifact",
+        "pointer"
+      ]
+    },
+    "plan_activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plan_reference"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "objective_id",
+        "instruction",
+        "minutes",
+        "knowledge"
+      ]
+    },
+    "plan_experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "provisional"
+        },
+        "hypothesis": {
+          "$ref": "#/$defs/plan_decision"
+        },
+        "expected_observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "supporting_observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "challenging_observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "success_criterion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            }
+          },
+          "required": [
+            "metric",
+            "threshold",
+            "unit"
+          ]
+        },
+        "observed_outcomes": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "status",
+        "hypothesis",
+        "expected_observations",
+        "supporting_observation",
+        "challenging_observation",
+        "success_criterion",
+        "observed_outcomes"
+      ]
+    },
+    "plan_followup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "const": "A06"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "independent": {
+          "const": true
+        },
+        "questions_and_keys": {
+          "const": "excluded"
+        }
+      },
+      "required": [
+        "owner",
+        "requirements",
+        "independent",
+        "questions_and_keys"
+      ]
+    },
+    "session_completed_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A05"
+        },
+        "event": {
+          "const": "LearningSessionCompleted"
+        },
+        "binding": {
+          "$ref": "#/$defs/session_binding"
+        },
+        "report": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "interrupted"
+          ]
+        },
+        "consumers": {
+          "const": [
+            "A03",
+            "A06"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "report",
+        "status",
+        "consumers"
+      ]
+    },
+    "session_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ]
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "previous": {
+          "$ref": "#/$defs/old_handoff"
+        },
+        "initial": {
+          "$ref": "#/$defs/a06_handoff"
+        },
+        "subsequent": {
+          "$ref": "#/$defs/a06_handoff"
+        },
+        "plan": {
+          "$ref": "#/$defs/plan_handoff"
+        },
+        "session": {
+          "$ref": "#/$defs/session_completed_handoff"
+        },
+        "chronology": {
+          "$ref": "#/$defs/plan_reference"
+        },
+        "procedural_evidence": {
+          "$ref": "#/$defs/plan_reference"
+        }
+      },
+      "required": [
+        "previous",
+        "initial",
+        "subsequent",
+        "plan",
+        "session",
+        "chronology",
+        "procedural_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "chronology": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "binding": {
+          "$ref": "#/$defs/old_a06_binding"
+        },
+        "authorization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "source": {
+          "const": "caller-attested"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "initial",
+                  "previous",
+                  "plan",
+                  "session",
+                  "subsequent"
+                ]
+              },
+              "descriptor_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "stage",
+              "descriptor_sha256",
+              "at"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "contract_version",
+        "binding",
+        "authorization_id",
+        "source",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "procedural_evidence": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "binding": {
+          "$ref": "#/$defs/old_a06_binding"
+        },
+        "authorization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "source": {
+          "const": "reported-runtime"
+        },
+        "verification": {
+          "const": "not-independently-verified"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "contract_version",
+        "binding",
+        "authorization_id",
+        "source",
+        "verification",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "observed_performance_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "persistent_strengths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "persistent_difficulties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "intervention_limitations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "experiment_evaluability": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "procedural_and_assessment_quality_limitations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "unknown_characteristics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "evidence_required": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "enum": [
+                        "previous",
+                        "initial_result",
+                        "initial_evidence",
+                        "subsequent_result",
+                        "subsequent_evidence",
+                        "plan",
+                        "session",
+                        "chronology",
+                        "procedural_evidence"
+                      ]
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    }
+                  },
+                  "required": [
+                    "artifact",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "comparability": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "limited",
+                "not_established",
+                "supported_with_limitations"
+              ]
+            },
+            "rationale": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8000
+                },
+                "support": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "artifact": {
+                        "enum": [
+                          "previous",
+                          "initial_result",
+                          "initial_evidence",
+                          "subsequent_result",
+                          "subsequent_evidence",
+                          "plan",
+                          "session",
+                          "chronology",
+                          "procedural_evidence"
+                        ]
+                      },
+                      "pointer": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8000
+                      }
+                    },
+                    "required": [
+                      "artifact",
+                      "pointer"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "text",
+                "support"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "status",
+            "rationale"
+          ],
+          "additionalProperties": false
+        },
+        "hypothesis_updates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "prior_pointer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000
+              },
+              "disposition": {
+                "enum": [
+                  "supported",
+                  "challenged",
+                  "inconclusive"
+                ]
+              },
+              "rationale": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  },
+                  "support": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "artifact": {
+                          "enum": [
+                            "previous",
+                            "initial_result",
+                            "initial_evidence",
+                            "subsequent_result",
+                            "subsequent_evidence",
+                            "plan",
+                            "session",
+                            "chronology",
+                            "procedural_evidence"
+                          ]
+                        },
+                        "pointer": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000
+                        }
+                      },
+                      "required": [
+                        "artifact",
+                        "pointer"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "text",
+                  "support"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "prior_pointer",
+              "disposition",
+              "rationale"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "observed_performance_changes",
+        "persistent_strengths",
+        "persistent_difficulties",
+        "intervention_limitations",
+        "experiment_evaluability",
+        "procedural_and_assessment_quality_limitations",
+        "unknown_characteristics",
+        "evidence_required",
+        "comparability",
+        "hypothesis_updates"
+      ],
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "initial_earned": {
+          "type": "number"
+        },
+        "initial_possible": {
+          "type": "number"
+        },
+        "subsequent_earned": {
+          "type": "number"
+        },
+        "subsequent_possible": {
+          "type": "number"
+        },
+        "earned_difference": {
+          "type": "number"
+        },
+        "percentage_point_difference": {
+          "type": "number"
+        },
+        "semantic_equivalence": {
+          "const": "not-implied"
+        }
+      },
+      "required": [
+        "initial_earned",
+        "initial_possible",
+        "subsequent_earned",
+        "subsequent_possible",
+        "earned_difference",
+        "percentage_point_difference",
+        "semantic_equivalence"
+      ],
+      "additionalProperties": false
+    },
+    "experiment": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "unevaluable"
+        },
+        "reason": {
+          "const": "criterion-membership-not-unambiguously-defined"
+        },
+        "success": {
+          "const": null
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "success"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "agent_id": {
+          "const": "A03"
+        },
+        "binding": {
+          "$ref": "#/$defs/old_a06_binding"
+        },
+        "sources": {
+          "type": "object",
+          "properties": {
+            "previous": {
+              "$ref": "#/$defs/old_handoff"
+            },
+            "initial": {
+              "$ref": "#/$defs/a06_handoff"
+            },
+            "subsequent": {
+              "$ref": "#/$defs/a06_handoff"
+            },
+            "plan": {
+              "$ref": "#/$defs/plan_handoff"
+            },
+            "session": {
+              "$ref": "#/$defs/session_completed_handoff"
+            },
+            "chronology": {
+              "$ref": "#/$defs/plan_reference"
+            },
+            "procedural_evidence": {
+              "$ref": "#/$defs/plan_reference"
+            }
+          },
+          "required": [
+            "previous",
+            "initial",
+            "subsequent",
+            "plan",
+            "session",
+            "chronology",
+            "procedural_evidence"
+          ],
+          "additionalProperties": false
+        },
+        "comparison": {
+          "$ref": "#/$defs/comparison"
+        },
+        "experiment": {
+          "$ref": "#/$defs/experiment"
+        },
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "binding",
+        "sources",
+        "comparison",
+        "experiment",
+        "analysis"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "agent_id": {
+          "const": "A03"
+        },
+        "event": {
+          "const": "LearnerProfileUpdated"
+        },
+        "binding": {
+          "$ref": "#/$defs/old_a06_binding"
+        },
+        "profile": {
+          "$ref": "#/$defs/plan_reference"
+        },
+        "previous": {
+          "$ref": "#/$defs/old_handoff"
+        },
+        "adaptation": {
+          "const": "A04-decision-required"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "profile",
+        "previous",
+        "adaptation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

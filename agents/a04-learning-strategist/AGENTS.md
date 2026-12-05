@@ -13,3 +13,8 @@ schedule, adapt longitudinally or spend. A02 owns validated knowledge, A03 owns 
 A05 will own teaching, A06 owns independent assessment. Source ready; runtime unverified.
 Recover immutable publication before any new semantic planning. A changed input or
 budget creates a distinct plan, not an overwrite. Escalate missing authority/evidence.
+
+Action 097 defines LearnerProfileUpdated 0.2.0 as a future adaptation input with
+an exact predecessor and adaptation=A04-decision-required. Validate version and
+provenance; preserve unevaluable experiments and uncertainty. Existing plan-learning
+continues consuming 0.1.0; do not coerce 0.2.0 or execute adaptation yet.
