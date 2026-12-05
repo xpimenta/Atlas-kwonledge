@@ -100,3 +100,11 @@ relatório e fronteira fina de progressão/recuperação. Consome LearningPlanUp
 0.1.0 e publica LearningSessionCompleted para A03/A06 sem os executar.
 [Contratos](../contracts/tutoring/README.md) · [Guia nativo](../agents/a05-personalized-tutor/skills/tutor-session/EXECUTION.md).
 Execução nativa e todos os critérios de aceitação permanecem abertos.
+
+## Action 100 — adaptação A04
+
+`adapt-learning` 0.2.0 consome o perfil longitudinal e predecessor exatos para
+manter, ajustar, substituir ou adiar estratégia, sem obrigar intervenção. Publica
+uma decisão imutável recuperável; A05/A06 históricos não podem executar o novo
+handoff. [Contrato](../contracts/learning_plan/ADAPTIVE.md) · [Relatório](A100-ADAPTIVE-LEARNING-STRATEGY.md).
+Todos os critérios abertos, incluindo AC-007 e AC-008, permanecem abertos.

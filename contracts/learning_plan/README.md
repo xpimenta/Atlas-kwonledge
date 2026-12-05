@@ -15,3 +15,7 @@ The numeric experiment criterion is prospective, not observed evidence or a grad
 Expected/observed distinction is structural; observed_outcomes must remain empty.
 The A05 projection includes only the teaching draft, never raw A06 keys or private rubric.
 See the [native guide](../../agents/a04-learning-strategist/skills/plan-learning/EXECUTION.md).
+
+Action 100 adds the independent [adaptive 0.2.0 contract](ADAPTIVE.md) and
+`adaptive.complete`; initial 0.1.0 remains unchanged. New downstream execution is
+explicitly blocked pending compatible A05/A06 interfaces.

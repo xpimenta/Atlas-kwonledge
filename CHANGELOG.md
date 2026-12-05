@@ -75,3 +75,13 @@ closure; semantic entailment and authenticated runtime integration remain unveri
 - Recorded Action 091 as operator-reported runtime evidence and prepared the native guide.
   All AC remain OPEN, explicitly AC-009/010; no native execution, deployment or expenditure.
   [Report](docs/A092-PERSONALIZED-TUTOR.md)
+
+## Action 100 — 2026-12-05
+
+- A04 adaptive learning-plan 0.2.0, independent schema, verified predecessor and
+  longitudinal recovery, current authorization, optional bounded intervention.
+- Prospective explicit criterion metric; original experiment remains unevaluable;
+  historical A05/A06 execution blocked pending compatible handoffs.
+- Synthetic regressions, native execution guide and Action 099 reported evidence
+  recorded in docs/A100-ADAPTIVE-LEARNING-STRATEGY.md. No native run or deployment;
+  acceptance criteria including AC-007/AC-008 remain open.
