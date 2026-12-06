@@ -108,3 +108,11 @@ manter, ajustar, substituir ou adiar estratégia, sem obrigar intervenção. Pub
 uma decisão imutável recuperável; A05/A06 históricos não podem executar o novo
 handoff. [Contrato](../contracts/learning_plan/ADAPTIVE.md) · [Relatório](A100-ADAPTIVE-LEARNING-STRATEGY.md).
 Todos os critérios abertos, incluindo AC-007 e AC-008, permanecem abertos.
+
+## Action 103 — A00 mínimo
+
+A00 dispõe de identidade, skill coordinate-learning e estado operacional 0.1.0
+em código-fonte. Prepara uma passagem autorizada A06 → A03 → A04 com checkpoints,
+deduplicação e reconciliação, sem envio nativo neste incremento. Defer permanece
+ponto de paragem e os consumidores adaptativos históricos continuam bloqueados.
+[Relatório](A103-MINIMAL-NATIVE-ORCHESTRATOR.md). AC-013/AC-014 continuam abertos.

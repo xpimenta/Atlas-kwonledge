@@ -1,0 +1,11 @@
+{
+  "manifest_schema_version": "0.1.0",
+  "id": "A00",
+  "name": "Atlas Orchestrator",
+  "role": "Orchestrator",
+  "version": "0.1.0",
+  "runtime": {"platform": "OpenBot"},
+  "instructions": "AGENTS.md",
+  "skills": [{"name": "coordinate-learning", "version": "0.1.0", "path": "skills/coordinate-learning", "deployment_status": "source_ready_not_deployed"}],
+  "additional_spend_authorized": false
+}

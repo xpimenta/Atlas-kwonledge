@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:atlas:operational-state:0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "assignment_id",
+    "binding",
+    "stage",
+    "agent_id",
+    "responsibility",
+    "input",
+    "output",
+    "delivery",
+    "completion",
+    "dependencies",
+    "pending_authorizations",
+    "blockers",
+    "interruption_reason",
+    "hops",
+    "hop_limit",
+    "events",
+    "history",
+    "revision",
+    "previous_checkpoint"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "assignment_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "stage": {
+      "enum": [
+        "analysis",
+        "strategy",
+        "complete",
+        "deferred",
+        "blocked"
+      ]
+    },
+    "agent_id": {
+      "enum": [
+        "A03",
+        "A04"
+      ]
+    },
+    "responsibility": {
+      "enum": [
+        "analyze-learner",
+        "plan-learning",
+        "adapt-learning"
+      ]
+    },
+    "input": {
+      "type": "object"
+    },
+    "output": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "delivery": {
+      "enum": [
+        "not-sent",
+        "uncertain",
+        "delivered"
+      ]
+    },
+    "completion": {
+      "enum": [
+        "pending",
+        "verified"
+      ]
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "pending_authorizations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "interruption_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hops": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hop_limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "previous_checkpoint": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/receipt"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "artifact_path",
+        "artifact_sha256",
+        "binding"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "artifact_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^artifacts/orchestration/0\\.1\\.0/[A-Za-z0-9_-]+/[0-9]+\\.json$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "analysis"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent_id": {
+            "const": "A03"
+          },
+          "responsibility": {
+            "const": "analyze-learner"
+          },
+          "completion": {
+            "const": "pending"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "strategy"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent_id": {
+            "const": "A04"
+          },
+          "responsibility": {
+            "const": "plan-learning"
+          },
+          "completion": {
+            "const": "pending"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "complete"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent_id": {
+            "const": "A04"
+          },
+          "responsibility": {
+            "const": "plan-learning"
+          },
+          "completion": {
+            "const": "verified"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "deferred",
+              "blocked"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent_id": {
+            "const": "A04"
+          },
+          "responsibility": {
+            "const": "adapt-learning"
+          },
+          "completion": {
+            "const": "verified"
+          }
+        }
+      }
+    }
+  ]
+}

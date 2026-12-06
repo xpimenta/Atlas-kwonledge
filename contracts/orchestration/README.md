@@ -1,0 +1,40 @@
+# Operational State 0.1.0 — Action 103
+
+Contrato independente em operational-state-0.1.0.schema.json; helper offline em
+coordinator.py. Um assignment representa apenas a passagem inicial A06 0.3.0 →
+A03 0.1.0 → A04 0.1.0. Sem scheduler, broker, engine, API externa ou modelo.
+O schema verifica estrutura; o helper verifica papéis, compatibilidade e transições.
+Os especialistas continuam a verificar suficiência semântica e cobertura.
+
+`start`, `eligible`, `change`, `checkpoint`, `restore`, `observe_adaptive` são a API.
+Eventos têm id, kind, actor, reason, payload; a autenticação destes campos compete
+ao chamador confiável. Kinds: authorize, prepare, delivered, interrupt, resume,
+block, complete. Não há transição retry, unblocked ou criação de objetivo.
+Dependências, pending_authorizations, blockers e interruption_reason bloqueiam
+preflight. Entrega not-sent/uncertain/delivered é distinta de completion
+pending/verified; output guarda o último handoff e history preserva os anteriores.
+O avanço A03 deixa a conclusão do assignment pendente até A04. A04 não inicia A05.
+
+Reutiliza identity authorization, profile.verify_assessment, recuperação de
+profile.complete/plan.complete/adaptive.complete e publication com hashes,
+colisões sem overwrite e read-back. Callbacks semânticos de recuperação falham
+sempre: ausência de publicação exige intervenção. Versões não compatíveis param.
+A recuperação adaptive reconhece um resultado publicado, incluindo defer, sem
+habilitar os consumidores históricos. Com assignment_id explícito, devolve também
+estado deferred/blocked persistível pelo mesmo checkpoint, sem simular uma delegação. Não amplia compatibilidade A05/A06.
+
+Cada evento aceite deve ser persistido antes do próximo efeito. Checkpoints têm
+revisão e parent receipt exatos, publicação imutável por assignment/revisão.
+O operador conserva o último receipt confiável. Um único escritor serializa efeitos;
+não há CAS distribuído, deteção automática de rollback, autenticação, proteção
+contra edição maliciosa coerente ou transação com o envio nativo. Uma colisão
+concorrente pára. Preparar antes do envio sacrifica disponibilidade para impedir
+reenvio automático numa janela incerta. Exatamente uma execução não é garantida.
+
+O bloqueio só pode ser resolvido num novo assignment explicitamente autorizado,
+com referências reconciliadas e histórico anterior conservado pelo operador;
+não usar isso para repetir uma operação de resultado incerto. Não existe migração
+ou limpeza automática. O contrato não contém identidades reais nem runtime UUIDs.
+
+Executar `.venv/bin/python -B -m unittest discover -s tests/orchestration -v`.
+Fixtures são simulações offline, sem inferência sobre qualidade pedagógica.
