@@ -119,3 +119,10 @@ closure; semantic entailment and authenticated runtime integration remain unveri
 - Research ECD before implementation; record Action 108 as partial operator-reported
   runtime evidence. Offline work only; all open acceptance criteria remain open.
 - [Research, implementation and limitations](docs/A109-EVIDENCE-DRIVEN-ASSESSMENT.md).
+
+## Action 112 — Self-contained A06 semantic packets
+
+- Emit checked stage instructions, authorized data and complete authoritative output
+  schemas for targeted generation, selection and grading; resolve cross-version refs.
+- Preserve historical contracts/data APIs and recovery; record partial reported
+  Action 111 evidence and offline-only limitations in docs/A112-SELF-CONTAINED-SEMANTIC-PACKETS.md.

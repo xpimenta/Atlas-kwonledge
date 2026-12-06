@@ -375,6 +375,11 @@ def main(argv=None):
                 result = diagnostic.submit(draft)
             else:
                 result = diagnostic.complete(lambda *_: draft, args.responses_sha256)
+        if diagnostic.version == TARGETED_VERSION and args.command in ('prepare', 'membership-input', 'grade-input'):
+            from .semantic_packets import packet
+            if not any(key.startswith('existing_') for key in result):
+                stage = {'prepare': 'generation', 'membership-input': 'selection', 'grade-input': 'grading'}[args.command]
+                result = packet(stage, result)
         sys.stdout.buffer.write(encode(result) + b'\n')
     except PublicationUnverifiedError:
         return _fail('E_PUBLISH_UNVERIFIED', 'Reconcile the same stage before retrying.')
