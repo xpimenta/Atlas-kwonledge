@@ -39,3 +39,10 @@ issuer identity. Stop if authenticated delivery context or any publication is
 missing. Reconcile before another semantic turn. Existing A04/A05 consumers remain
 incompatible; no execution/deployment or acceptance closure in this action.
 Standing subscription policy applies without repeated financial confirmation.
+
+Action 118 forward compatibility: Received now accepts exact plan 0.3.0 and prior
+profile 0.4.0 using explicit continuous public validators. The complete packet and
+output schema remain authoritative; never assume the prior profile is 0.2.0.
+A04 continuous 0.3.0 can consume the resulting custody-bound profile. Historical
+A04/A05 modes above remain incompatible. A06 producer integration for the new plan
+and A05 execution remain blocked; this update performs no native execution.

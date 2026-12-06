@@ -146,3 +146,11 @@ exactly-once, recuperação autónoma, confidencialidade ou portabilidade entre
 providers. Preflight agora exige raiz autorizada e cadeia transitiva completa.
 [Guia atualizado](../agents/a00-orchestrator/skills/coordinate-learning/EXECUTION.md)
 · [Integração prospectiva](A106-PROSPECTIVE-ASSESSMENT.md).
+
+## Action 117 — evidência reportada em Action 118
+
+O operador reporta custódia A06, cinco lotes geridos, 46 documentos verificados,
+registry sintético autorizado, um turno assíncrono A03, perfil 0.4.0 e recuperação
+sem repetição. Métrica 1/1, procedimento unevaluable, hipótese inconclusive.
+Sem auditoria independente nem promoção de confidencialidade/validade.
+[Contexto e limites](A118-CONTINUOUS-ADAPTIVE-PLANNING.md).

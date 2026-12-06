@@ -88,7 +88,7 @@ def verify(d, handoff, frozen, procedural_reference):
     return interpret(read, handoff, frozen, procedural_reference, record)
 
 
-def interpret(read, handoff, frozen, procedural_reference, record):
+def interpret(read, handoff, frozen, procedural_reference, record, plan_validator=None, prior_validator=None):
     """Downstream validation of authorized public evidence; no Diagnostic or keys."""
     version = handoff['contract_version']
     diagnostic.validate(handoff, 'handoff', version)
@@ -99,7 +99,7 @@ def interpret(read, handoff, frozen, procedural_reference, record):
     require(all(frozen[k] == selected[k] for k in ('assessment', 'rubric', 'plan', 'denominator')), 'E_ANALYST_MEMBERSHIP')
     require(record == read(selected['plan']), 'E_ANALYST_PLAN')
     from ..learning_plan import adaptive
-    adaptive.validate(record)
+    (plan_validator or adaptive.validate)(record)
     require(record['binding'] == handoff['binding'], 'E_ANALYST_OWNER')
     result = read(handoff['result'])
     evidence = read(handoff['competency_evidence'])
@@ -141,7 +141,7 @@ def interpret(read, handoff, frozen, procedural_reference, record):
         require(answered or (not row['judgments'] and row['earned'] == 0), 'E_ANALYST_SCORE')
     require(result['earned'] == sum(r['earned'] for r in result['items']) and result['possible'] == sum(r['possible'] for r in result['items']) and result['percentage'] == round(100*result['earned']/result['possible'], 2), 'E_ANALYST_SCORE')
     previous = read(record['source']['profile'])
-    longitudinal.validate(previous)
+    (prior_validator or longitudinal.validate)(previous)
     require(previous['binding'] == handoff['binding'], 'E_ANALYST_OWNER')
     sources = dict(plan=selected['plan'], membership=frozen['membership'],
                    result=handoff['result'], competency_evidence=handoff['competency_evidence'],

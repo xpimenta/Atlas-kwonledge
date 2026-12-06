@@ -61,3 +61,7 @@ for explicit assessment authorization and pre-response membership. Statements ab
 about A06 0.3.0 remain historical and valid; the existing A04 handoff flag is
 preserved. Defer grants no new assessment or intervention authority. No A05 adaptive
 execution or A03 prospective evaluation is implemented.
+
+Action 118 adds a separate opt-in [continuous 0.3.0](../../docs/A118-CONTINUOUS-ADAPTIVE-PLANNING.md)
+with prospective profile 0.4.0, exact adaptive predecessors and A03 custody.
+The historical 0.2.0 restrictions above remain unchanged.

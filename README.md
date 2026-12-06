@@ -57,3 +57,7 @@ Sem execução/deployment nativo; todos os critérios abertos permanecem abertos
 Action 116 separa custódia A06 de interpretação/publicação A03 entre workspaces.
 Recibo 0.1.0 e perfil opt-in 0.4.0 usam handoff nativo de evidência autorizada,
 sem copiar gabaritos nem alargar permissões. [Investigação, implementação e guia](docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).
+
+Action 118: [planeamento adaptativo contínuo A04 0.3.0](docs/A118-CONTINUOUS-ADAPTIVE-PLANNING.md),
+custódia A03→A04 e pacote assíncrono ligado ao digest. Sem execução nativa;
+Action 117 preservada como evidência reportada, sem provar eficácia. Todos os AC abertos permanecem abertos.

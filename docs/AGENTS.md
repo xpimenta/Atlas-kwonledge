@@ -133,3 +133,10 @@ Mantém paragens por insuficiência, freeze prospectivo obrigatório e a métric
 exatos, sem inferir domínio de um instrumento estreito. Históricos, incluindo 0.4.0,
 permanecem inalterados. [Investigação, evidência parcial Action 108 e limites](A109-EVIDENCE-DRIVEN-ASSESSMENT.md).
 Todos os critérios de aceitação abertos permanecem abertos.
+
+## Action 118 — A04 contínuo
+
+Perfil prospectivo 0.4.0 e predecessor adaptativo exato alimentam plano 0.3.0,
+com publicação própria, custódia e recuperação sem repetição semântica.
+[Relatório e fronteiras A05/A06](A118-CONTINUOUS-ADAPTIVE-PLANNING.md).
+Sem execução/deployment nativo; todos os AC abertos permanecem abertos.

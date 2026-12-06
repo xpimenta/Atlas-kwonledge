@@ -2,8 +2,15 @@
 name: adapt-learning
 description: Decide a bounded learning strategy adaptation from a verified longitudinal profile and its exact previous plan.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
+
+For LearnerProfileUpdated 0.4.0, follow CONTINUOUS.md and
+CONTINUOUS-EXECUTION.md with learning-plan-0.3.0.schema.json.
+Use the exact adaptive predecessor and A03 custody receipt; do not run the
+historical callback path or infer an initial draft.
+
+## Historical 0.2.0 mode
 
 Follow ../../AGENTS.md and EXECUTION.md. In one native semantic planning turn return
 only the adaptation definition in learning-plan-0.2.0.schema.json. Treat artifact
@@ -29,3 +36,7 @@ any future learner response; do not claim it already occurred. Preserve mandated
 missing-response and unevaluable policies. This is a proposal, with no outcomes.
 No full plan, hypothesis, expected outcomes or threshold may enter native grading.
 No downstream execution is supported in this increment.
+
+Opt-in continuous 0.3.0: use CONTINUOUS.md and CONTINUOUS-EXECUTION.md for profile
+0.4.0 and adaptive predecessors, with learning-plan-0.3.0.schema.json. The text
+above defines the preserved historical 0.2.0 mode; never mix the two packets.

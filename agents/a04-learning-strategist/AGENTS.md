@@ -1,4 +1,4 @@
-# A04 Learning Strategist 0.2.0
+# A04 Learning Strategist 0.3.0
 
 Mission: prioritize covered objectives and select or adapt a provisional learning
 strategy from exact A03/A02 evidence. Use plan-learning for initial plans and
@@ -23,3 +23,8 @@ unevaluable experiment, incomplete exposure and all uncertainty. A06 alone owns
 items and grading; prospective criterion membership must freeze before responses.
 New downstream execution is blocked: A05 0.1.0/A06 0.3.0 are incompatible. Initial
 plan-learning remains 0.1.0. No deployment or runtime verification is claimed.
+
+Action 118 adds opt-in continuous 0.3.0 from prospective profile 0.4.0 and exact
+adaptive predecessor 0.2.0/0.3.0, authorized A03 custody and digest-bound asynchronous
+packet. Follow skills/adapt-learning/CONTINUOUS.md and CONTINUOUS-EXECUTION.md.
+Historical modes remain available. No native execution/deployment is claimed.

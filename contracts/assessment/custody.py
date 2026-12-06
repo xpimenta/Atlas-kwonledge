@@ -121,7 +121,13 @@ class Received:
         # Verify the full authorized snapshot, including uncited dependencies.
         for reference in receipt['documents']:
             read(reference)
-        return analyst.interpret(read, handoff, frozen, procedure, read(frozen['plan']))
+        record = read(frozen['plan'])
+        if record.get('contract_version') == '0.3.0':
+            # Forward-only public compatibility; no A06 producer/key access.
+            from ..learning_plan import continuous
+            return analyst.interpret(read, handoff, frozen, procedure, record,
+                                     continuous.validate, continuous.profile_schema)
+        return analyst.interpret(read, handoff, frozen, procedure, record)
 
     def validate_profile(self, value, definition='profile'):
         schema = json.loads(Path(__file__).parents[1].joinpath('learner_profile/learner-profile-0.4.0.schema.json').read_text())
