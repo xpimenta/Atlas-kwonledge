@@ -11,8 +11,10 @@ from ..curriculum import multi_unit, publication
 VERSION = '0.1.0'
 MULTI_VERSION = '0.3.0'
 PROSPECTIVE_VERSION = '0.4.0'
+TARGETED_VERSION = '0.5.0'
+PROSPECTIVE_VERSIONS = (PROSPECTIVE_VERSION, TARGETED_VERSION)
 SCHEMAS = {version: json.loads(Path(__file__).with_name(f'assessment-{version}.schema.json').read_text())
-           for version in (VERSION, '0.2.0', MULTI_VERSION, PROSPECTIVE_VERSION)}
+           for version in (VERSION, '0.2.0', MULTI_VERSION, *PROSPECTIVE_VERSIONS)}
 SCHEMA = SCHEMAS[VERSION]  # Preserve the historical schema/default for existing callers.
 for schema in SCHEMAS.values():
     Draft202012Validator.check_schema(schema)
@@ -49,12 +51,12 @@ class Diagnostic:
         self.version = assignment['contract_version']
         self.prospective_verification = deepcopy(prospective_verification)
         self.scope_authorization = deepcopy(scope_authorization)
-        if self.version in ('0.2.0', MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in ('0.2.0', MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             validate(scope_authorization, 'scope-authorization', self.version)
             fields = SCHEMAS[self.version]['$defs']['scope-authorization']['properties']
             require(scope_authorization == {k: assignment[k] for k in fields if k in assignment},
                     'E_SCOPE_AUTHORIZATION')
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             auth = assignment['curriculum_authorization']
             multi_unit.validate(auth, 'authorization')
             require(assignment['binding'] == auth['binding'], 'E_RESOURCE_OWNER')
@@ -68,7 +70,7 @@ class Diagnostic:
 
     def guard(self, operation, effect):
         request = {**self.assignment['binding'], 'principal_id': self.principal, 'operation': operation}
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             multi_unit.authorize_reuse(self.registry, request, self.assignment['curriculum_authorization']['units'])
         if self.version == '0.2.0' and 'public_knowledge' in self.assignment:
             public = authorization.reuse_public(self.registry, {**request, 'operation': 'knowledge.reuse'},
@@ -78,7 +80,7 @@ class Diagnostic:
         return authorization.guarded(self.registry, request, self.assignment['binding'], effect)
 
     def context(self):
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             def load():
                 reference = self.assignment['curriculum']
                 runner = multi_unit.Curriculum(self.root, self.registry, self.principal,
@@ -133,10 +135,11 @@ class Diagnostic:
         require(all(plan[k] == v for k, v in self.base.items()), 'E_ASSESSMENT_BINDING')
         require(plan['assignment_sha256'] == sha(encode(self.assignment)), 'E_ASSIGNMENT_DIGEST')
         items = plan['items']
-        require(len({i['item_id'] for i in items}) == 3, 'E_ITEM_IDS')
-        require({i['dimension'] for i in items} == {'recall', 'understanding', 'application'}, 'E_DIMENSIONS')
+        require(len({i['item_id'] for i in items}) == len(items), 'E_ITEM_IDS')
+        if self.version != TARGETED_VERSION:
+            require({i['dimension'] for i in items} == {'recall', 'understanding', 'application'}, 'E_DIMENSIONS')
         require(set(plan['keys']) == {i['item_id'] for i in items}, 'E_KEY_SET')
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             texts = {u['reference']['artifact_sha256']: u['validated_knowledge']['raw_candidate']['text']
                      for u in knowledge}
         for item in items:
@@ -147,9 +150,9 @@ class Diagnostic:
             require(objective is not None and objective['contribution'] is not None, 'E_UNCOVERED_OBJECTIVE')
             # Exact excerpts bind support; native A06 still checks semantic entailment and ambiguity.
             key = plan['keys'][item['item_id']]
-            require(len({c['criterion_id'] for c in key['criteria']}) == 2, 'E_CRITERION_IDS')
+            require(len({c['criterion_id'] for c in key['criteria']}) == len(key['criteria']), 'E_CRITERION_IDS')
             for supported in [item, *key['criteria']]:
-                if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+                if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
                     for excerpt in supported['support']:
                         unit = excerpt['unit_sha256']
                         require(unit in objective['supporting_units'], 'E_SUPPORT_UNIT')
@@ -163,11 +166,11 @@ class Diagnostic:
 
     def generation_input(self):
         """Guarded input handoff immediately before a native semantic turn."""
-        if self.version == PROSPECTIVE_VERSION:
+        if self.version in PROSPECTIVE_VERSIONS:
             from . import prospective
             prospective.verified_plan(self)
         knowledge, curriculum = self.context()
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
@@ -191,18 +194,18 @@ class Diagnostic:
         return {'existing_handoff': self.complete(lambda *_: None, responses_sha256)}
 
     def freeze(self, generate):
-        if self.version == PROSPECTIVE_VERSION:
+        if self.version in PROSPECTIVE_VERSIONS:
             from . import prospective
             prospective.verified_plan(self)
         knowledge, curriculum = self.context()
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
             plan = self.read('answer-key', 'keyset')
         except FileNotFoundError:
             plan = self.guard('learner.process', lambda: generate(deepcopy(self.assignment), deepcopy(knowledge), deepcopy(curriculum)))
-            if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+            if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
                 require(plan is not None, 'E_INSUFFICIENT_COVERAGE')
                 knowledge, curriculum = self.context()
         self.check_keys(plan, knowledge, curriculum)
@@ -227,7 +230,7 @@ class Diagnostic:
 
     def submit(self, responses):
         plan, assessment, _ = self.recover()
-        if self.version == PROSPECTIVE_VERSION:
+        if self.version in PROSPECTIVE_VERSIONS:
             from . import prospective
             prospective.verify(self)
         validate(responses, 'responses')
@@ -253,14 +256,20 @@ class Diagnostic:
                     require(j['quote'] in responses['answers'][iid], 'E_GRADE_EVIDENCE')
             scores.append({**{k: item[k] for k in ('item_id', 'dimension', 'objective_id')},
                            'status': 'answered' if iid in responses['answers'] else 'missing',
-                           'earned': sum(int(j['met']) for j in judgments.values()), 'possible': 2, 'judgments': judgments})
+                           'earned': sum(int(j['met']) for j in judgments.values()), 'possible': len(plan['keys'][iid]['criteria']), 'judgments': judgments})
         earned = sum(i['earned'] for i in scores)
-        percentage = round(100 * earned / 6, 2)
+        possible = sum(i['possible'] for i in scores)
+        percentage = round(100 * earned / possible, 2)
         classification = next(label for threshold, label in [(40, 'Insuficiente'), (60, 'Básico'), (80, 'Intermediário'), (90, 'Proficiente'), (101, 'Avançado')] if percentage < threshold)
-        return {**self.base, 'agent_id': 'A06', 'assignment': self.reference('assignment', self.assignment),
+        result = {**self.base, 'agent_id': 'A06', 'assignment': self.reference('assignment', self.assignment),
                 'keyset': self.reference('answer-key', plan), 'assessment': self.reference('assessment', self.learner_view(plan)),
                 'responses': self.reference('responses', responses), 'evidence_status': self.assignment['evidence_status'],
-                'items': scores, 'earned': earned, 'possible': 6, 'percentage': percentage, 'classification': classification}
+                'items': scores, 'earned': earned, 'possible': possible, 'percentage': percentage}
+        if self.version == TARGETED_VERSION:
+            result['purpose'] = self.assignment['purpose']
+        else:
+            result['classification'] = classification
+        return result
 
     def complete(self, judge, responses_sha256):
         plan, _, curriculum = self.recover()
@@ -276,7 +285,7 @@ class Diagnostic:
         except FileNotFoundError:
             grading = self.guard('learner.process', lambda: judge(deepcopy(plan), deepcopy(responses)))
             result = self.score(plan, responses, grading)
-            if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+            if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
                 _, curriculum = self.context()
         require(result == self.score(plan, responses, grading), 'E_RESULT_INTEGRITY')
         receipt = self.save('result', result, 'result')
@@ -285,7 +294,9 @@ class Diagnostic:
                     'evidence_status': self.assignment['evidence_status'], 'observations': result['items'], 'coverage': 'partial',
                     'mastery': 'insufficient-evidence', 'retention': 'not-assessed',
                     'reasoning': 'not-separately-assessed', 'interpretation_owner': 'A03'}
-        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
+        if self.version == TARGETED_VERSION:
+            evidence.update(purpose=self.assignment['purpose'], reasoning='targeted-item-observations-only')
+        if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             evidence['curriculum_context'] = {
                 'assessments': curriculum['assessments'],
                 'unresolved_contradictions': curriculum['unresolved_contradictions'],
@@ -330,7 +341,7 @@ def main(argv=None):
 
         def loader():
             upstream = read_input(args.upstream, decode)
-            if assignment.get('contract_version') in (MULTI_VERSION, PROSPECTIVE_VERSION):
+            if assignment.get('contract_version') in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
                 return upstream
             review_request = knowledge.prepare(args.workspace_root, upstream['extraction_assignment'],
                                                upstream['originals'], upstream['data_class'],

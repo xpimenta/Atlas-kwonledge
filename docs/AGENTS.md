@@ -124,3 +124,12 @@ critérios por A06 antes de respostas, com autorização própria e plano adapta
 exato. A06 histórico mantém compatibilidade. Não implementa avaliação longitudinal
 A03 nem execução adaptativa A05. [Contrato](../contracts/assessment/PROSPECTIVE.md)
 · [Relatório e limites](A106-PROSPECTIVE-ASSESSMENT.md). Todos os AC permanecem abertos.
+
+## Action 109 — A06 direcionado pela evidência
+
+O perfil opt-in assessment 0.5.0 permite contagens limitadas variáveis e dimensões
+cognitivas justificadas por A06 a partir do propósito, objetivo e evidência.
+Mantém paragens por insuficiência, freeze prospectivo obrigatório e a métrica/plano
+exatos, sem inferir domínio de um instrumento estreito. Históricos, incluindo 0.4.0,
+permanecem inalterados. [Investigação, evidência parcial Action 108 e limites](A109-EVIDENCE-DRIVEN-ASSESSMENT.md).
+Todos os critérios de aceitação abertos permanecem abertos.

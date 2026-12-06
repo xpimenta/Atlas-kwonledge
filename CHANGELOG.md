@@ -106,3 +106,16 @@ closure; semantic entailment and authenticated runtime integration remain unveri
   root and complete transitive dependencies before native dispatch.
 - Aligned active execution guidance with standing subscription authorization.
 - No native run, deployment, commit/push or acceptance closure.
+
+## Action 109 — Evidence-driven targeted prospective assessment
+
+- Add opt-in assessment 0.5.0 with bounded variable items/criteria, native A06 design
+  rationale and cognitive dimensions, and deterministic rubric-derived scoring.
+- Preserve historical 0.1.0–0.4.0, exact adaptive plan/metric, immutable publication,
+  mandatory prospective freeze and insufficient-evidence stops; no mastery claim.
+- Separate operational guidance from generation/selection/grading semantic packets;
+  preserve historical procedure as reference and distinguish functional independence
+  from unverified runtime confidentiality.
+- Research ECD before implementation; record Action 108 as partial operator-reported
+  runtime evidence. Offline work only; all open acceptance criteria remain open.
+- [Research, implementation and limitations](docs/A109-EVIDENCE-DRIVEN-ASSESSMENT.md).

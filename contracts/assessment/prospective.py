@@ -7,7 +7,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 from jsonschema import Draft202012Validator
-from .diagnostic import PROSPECTIVE_VERSION
+from .diagnostic import PROSPECTIVE_VERSIONS
 from ..learning_plan import adaptive
 from ..curriculum import publication
 from ..extraction.contract import require, encode, decode, sha
@@ -25,7 +25,7 @@ def path(d):
 
 
 def verified_plan(d):
-    require(d.version == PROSPECTIVE_VERSION, 'E_PROSPECTIVE_VERSION')
+    require(d.version in PROSPECTIVE_VERSIONS, 'E_PROSPECTIVE_VERSION')
     reference = d.assignment['prospective']['plan']
     data = d.guard('context.read', lambda: publication.read_published(d.root, reference['artifact_path']))
     require(sha(data) == reference['artifact_sha256'], 'E_PROSPECTIVE_PLAN_DIGEST')

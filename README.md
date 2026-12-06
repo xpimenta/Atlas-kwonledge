@@ -45,3 +45,6 @@ vinculada ao plano adaptativo exato. Correção independente e compatibilidade
 histórica preservadas. [Implementação e limites](docs/A106-PROSPECTIVE-ASSESSMENT.md)
 · [Guia nativo preparado](agents/a06-independent-assessor/skills/diagnose-competency/PROSPECTIVE-EXECUTION.md).
 Todos os critérios de aceitação permanecem abertos; sem execução nativa.
+
+Action 109: [avaliação prospectiva direcionada pela evidência](docs/A109-EVIDENCE-DRIVEN-ASSESSMENT.md),
+perfil opt-in 0.5.0. Históricos preservados; implementação offline, sem execução nativa.

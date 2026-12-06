@@ -67,3 +67,6 @@ silently converted into successful criteria. No such consumer is added here.
 `metric.membership` retains the exact original plan's pending declaration for
 provenance. The new membership record's verified `members` and receipt establish
 the freeze; the copied planning declaration is not the assessment lifecycle state.
+
+Action 109 extends this same prospective path to opt-in [assessment 0.5.0](TARGETED.md).
+The 0.4.0 schema, historical artifacts and membership 0.1.0 contract remain unchanged.

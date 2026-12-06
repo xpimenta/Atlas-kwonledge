@@ -122,3 +122,7 @@ procedure](../../agents/a06-independent-assessor/skills/diagnose-competency/EXEC
 prospective criterion selection, immutable membership receipt and response-boundary
 enforcement. Historical assessments are unchanged. [Bounded native guide](../../agents/a06-independent-assessor/skills/diagnose-competency/PROSPECTIVE-EXECUTION.md).
 All acceptance criteria remain open; no native execution or deployment occurred.
+
+Action 109 adds opt-in [targeted prospective assessment 0.5.0](TARGETED.md): bounded
+variable counts, evidence-driven cognitive dimensions and rubric-derived points.
+Historical 0.1.0–0.4.0 contracts/results, adaptive plan and metric remain unchanged.
