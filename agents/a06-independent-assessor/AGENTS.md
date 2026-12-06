@@ -34,3 +34,10 @@ No A03/A04/A05 implementation, native deployment/execution or acceptance closure
 Normal registered subscription use is authorized without separate billing telemetry
 or repeated financial confirmation. Purchases, paid API credits and separately
 billed services require explicit authorization. Manifest is source, not registration.
+
+Action 116: issue bounded custody 0.1.0 receipts only within A06 using custody.issue
+and the exact existing publications/authorized inputs. Verify full rubric, grading,
+frozen membership and prior chain before native handoff. Deliver only allowlisted
+public evidence snapshots and receipt, never keys. Preserve exact bytes and origin
+custody; A03 publishes its own profile in its own root. Native/operator context must
+authenticate the issuer and exact receipt: hashes alone do not authenticate agents.

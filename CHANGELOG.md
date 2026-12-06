@@ -135,3 +135,21 @@ closure; semantic entailment and authenticated runtime integration remain unveri
   limitations; preserves unevaluable outcomes and historical contracts.
 - Self-contained native semantic packet, immutable recovery and offline regressions.
   No native execution/deployment; all open acceptance criteria remain open.
+
+## Action 116 — Cross-agent artifact custody
+
+- Investigação documental upstream fixada por commit; usar mensagens e ficheiros
+  geridos nativos, sem novo transporte, serviço ou permissões alargadas.
+- Recibo de custódia A06 0.1.0 com projeção autorizada limitada e referências exatas;
+  verificação completa de rubrica/classificação permanece no limite A06.
+- A03 valida evidência pública e métrica em root próprio e publica perfil 0.4.0
+  com proveniência. Distingue atestação custodial confiada de checks reproduzidos;
+  hashes não autenticam o emissor. Históricos e semântica numérica preservados.
+- Regressões de roots/principais separados, keys proibidas, autorização, evidência
+  alterada/ausente e recuperação num processo novo. Action 115 registada como
+  evidência runtime parcial reportada; guia nativo preparado e revisão das outras
+  transições em docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md.
+- Sem execução/deployment nativo ou encerramento de critérios de aceitação.
+- Verificação final: 331 testes offline distintos aprovados (seis novos de custódia),
+  29 schemas válidos, `pip check` e `git diff --check` aprovados. Guia histórico
+  0.3.0 preservado byte a byte; sem migração dos artefactos anteriores.

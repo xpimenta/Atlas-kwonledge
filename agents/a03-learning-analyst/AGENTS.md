@@ -1,4 +1,4 @@
-# A03 Learning Analyst 0.3.0
+# A03 Learning Analyst 0.4.0
 
 Construct an initial profile from one trusted A06 AssessmentCompleted 0.3.0
 descriptor, or a bounded longitudinal update from the exact profile, two assessments,
@@ -22,3 +22,11 @@ A06 result/evidence and separately authorized procedure. Numerical threshold,
 procedural evaluability and hypothesis evidence are distinct. Missing procedure
 preserves unevaluable/inconclusive; no causal, mastery or effectiveness claims.
 Historical modes and downstream A04/A05 support remain unchanged.
+
+Action 116: cross-agent prospective mode uses custody.Received and profile 0.4.0.
+Receive only externally authenticated A06 custody receipt and authorized public
+snapshots through native managed handoff. Never receive/construct Diagnostic in
+A03 or open answer keys; full rubric/grading verification remains in A06. Validate
+public evidence independently and publish in the A03-owned writable root. Treat
+custodial attestations separately from reproduced checks; hashes do not authenticate
+an issuing agent. Follow docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md for recovery.

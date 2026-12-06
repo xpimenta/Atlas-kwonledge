@@ -195,3 +195,12 @@ inevaluável. Todos os critérios abertos permanecem abertos, incluindo AC-005 e
 AC-006. [Implementação e limites](A097-LONGITUDINAL-LEARNING-ANALYSIS.md).
 Validação offline: 270 testes aprovados (252 anteriores e 18 novos), com
 `git diff --check` limpo. Não equivale a aceitação nativa ou pedagógica.
+
+## Action 116 — custódia entre agentes
+
+Separação offline de custódia A06 e validação/publicação A03 com roots próprios,
+recibo limitado e projeção autorizada por handoff nativo preparado. Action 115 fica
+registada como evidência runtime parcial reportada, sem publicação A03 demonstrada.
+Todos os critérios anteriormente abertos continuam abertos. Autenticação contextual,
+transferência gerida no alvo, qualidade semântica e confidencialidade efetiva não
+foram validadas por esta ação. [Relatório e procedimento](A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).

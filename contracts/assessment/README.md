@@ -126,3 +126,12 @@ All acceptance criteria remain open; no native execution or deployment occurred.
 Action 109 adds opt-in [targeted prospective assessment 0.5.0](TARGETED.md): bounded
 variable counts, evidence-driven cognitive dimensions and rubric-derived points.
 Historical 0.1.0–0.4.0 contracts/results, adaptive plan and metric remain unchanged.
+
+## Action 116 — recibo de custódia 0.1.0
+
+`custody.issue` verifica a cadeia completa no limite A06 autorizado e enumera uma
+projeção pública limitada, ligada por digest ao destinatário e à custódia de origem.
+Não transfere ficheiros nem copia gabaritos. Mensagens/anexos geridos nativos
+transportam o recibo e a projeção; A03 valida a evidência complementar e publica
+no próprio root. Hashes não autenticam o emissor.
+[Contrato e execução preparada](../../docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).

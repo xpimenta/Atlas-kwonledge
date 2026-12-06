@@ -1,0 +1,655 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.local/learner-profile/0.4.0",
+  "$ref": "#/$defs/profile",
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_sha256"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "goal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "support": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "artifact": {
+                "enum": [
+                  "previous",
+                  "plan",
+                  "membership",
+                  "result",
+                  "competency_evidence",
+                  "procedural_evidence",
+                  "metric"
+                ]
+              },
+              "pointer": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "artifact",
+              "pointer"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "text",
+        "support"
+      ],
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "observed_performance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "hypothesis_support": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "hypothesis_challenges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "evidence_required": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "hypothesis_disposition": {
+          "enum": [
+            "supported-with-limitations",
+            "challenged",
+            "inconclusive"
+          ]
+        }
+      },
+      "required": [
+        "observed_performance",
+        "hypothesis_support",
+        "hypothesis_challenges",
+        "limitations",
+        "evidence_required",
+        "hypothesis_disposition"
+      ],
+      "additionalProperties": false
+    },
+    "procedural_evidence": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "authorization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "const": "caller-attested"
+        },
+        "references": {
+          "type": "object",
+          "properties": {
+            "plan": {
+              "$ref": "#/$defs/reference"
+            },
+            "membership": {
+              "$ref": "#/$defs/reference"
+            },
+            "result": {
+              "$ref": "#/$defs/reference"
+            },
+            "competency_evidence": {
+              "$ref": "#/$defs/reference"
+            }
+          },
+          "required": [
+            "plan",
+            "membership",
+            "result",
+            "competency_evidence"
+          ],
+          "additionalProperties": false
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "independent_learner_context": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "verified",
+                    "absent",
+                    "unknown",
+                    "violated"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/reference"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "grading_blindness": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "verified",
+                    "absent",
+                    "unknown",
+                    "violated"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/reference"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "pre_submission_expectations": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "verified",
+                    "absent",
+                    "unknown",
+                    "violated"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/reference"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "intervention_exposure": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "verified",
+                    "absent",
+                    "unknown",
+                    "violated"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/reference"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "chronology": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "verified",
+                    "absent",
+                    "unknown",
+                    "violated"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/reference"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "independent_learner_context",
+            "grading_blindness",
+            "pre_submission_expectations",
+            "intervention_exposure",
+            "chronology"
+          ],
+          "additionalProperties": false
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "binding",
+        "authorization_id",
+        "source",
+        "references",
+        "checks",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "type": "object",
+          "properties": {
+            "construct": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            },
+            "objective_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            },
+            "inclusion_rules": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3000
+              },
+              "minItems": 1,
+              "maxItems": 40
+            },
+            "exclusion_rules": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3000
+              },
+              "minItems": 1,
+              "maxItems": 40
+            },
+            "numerator": {
+              "const": "count-of-met-frozen-criteria"
+            },
+            "denominator": {
+              "const": "count-of-all-frozen-criteria"
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "comparison_operator": {
+              "enum": [
+                ">=",
+                ">",
+                "==",
+                "<=",
+                "<"
+              ]
+            },
+            "membership": {
+              "const": "pending-A06-freeze-before-responses"
+            },
+            "membership_requirements": {
+              "const": "exact-assessment-reference-and-item-id-criterion-id-pairs;nonempty;unique;objective-verified;immutable-before-any-response"
+            },
+            "missing_response": {
+              "const": "count-as-not-met-in-fixed-denominator"
+            },
+            "unevaluable_conditions": {
+              "const": [
+                "membership-not-frozen-before-responses",
+                "ambiguous-membership",
+                "empty-denominator",
+                "missing-or-invalid-grading",
+                "changed-assessment-or-criteria",
+                "construct-or-objective-mismatch"
+              ]
+            },
+            "item_generation": {
+              "const": "A06-independent"
+            },
+            "grading": {
+              "const": "A06-independent-blind-to-hypothesis-expected-outcomes-and-threshold"
+            },
+            "observed_outcomes": {
+              "const": []
+            }
+          },
+          "required": [
+            "construct",
+            "objective_id",
+            "inclusion_rules",
+            "exclusion_rules",
+            "numerator",
+            "denominator",
+            "threshold",
+            "comparison_operator",
+            "membership",
+            "membership_requirements",
+            "missing_response",
+            "unevaluable_conditions",
+            "item_generation",
+            "grading",
+            "observed_outcomes"
+          ],
+          "additionalProperties": false
+        },
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold_reached": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "definition",
+        "numerator",
+        "denominator",
+        "value",
+        "threshold_reached"
+      ],
+      "additionalProperties": false
+    },
+    "experiment": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "unevaluable",
+            "procedurally-evaluable"
+          ]
+        },
+        "unmet_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "validity": {
+          "const": "not-established"
+        },
+        "causal_effect": {
+          "const": "not-established"
+        },
+        "learning_effectiveness": {
+          "const": "not-established"
+        }
+      },
+      "required": [
+        "status",
+        "unmet_requirements",
+        "validity",
+        "causal_effect",
+        "learning_effectiveness"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/reference"
+        },
+        "membership": {
+          "$ref": "#/$defs/reference"
+        },
+        "result": {
+          "$ref": "#/$defs/reference"
+        },
+        "competency_evidence": {
+          "$ref": "#/$defs/reference"
+        },
+        "procedural_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "plan",
+        "membership",
+        "result",
+        "competency_evidence",
+        "procedural_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "agent_id": {
+          "const": "A03"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "sources": {
+          "$ref": "#/$defs/sources"
+        },
+        "previous": {
+          "$ref": "#/$defs/reference"
+        },
+        "metric": {
+          "$ref": "#/$defs/metric"
+        },
+        "experiment": {
+          "$ref": "#/$defs/experiment"
+        },
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        },
+        "custody": {
+          "$ref": "#/$defs/custody"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "binding",
+        "sources",
+        "previous",
+        "metric",
+        "experiment",
+        "analysis",
+        "custody"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "agent_id": {
+          "const": "A03"
+        },
+        "event": {
+          "const": "LearnerProfileUpdated"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "profile": {
+          "$ref": "#/$defs/reference"
+        },
+        "previous": {
+          "$ref": "#/$defs/reference"
+        },
+        "adaptation": {
+          "const": "A04-decision-required"
+        },
+        "custody": {
+          "$ref": "#/$defs/custody"
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "profile",
+        "previous",
+        "adaptation",
+        "custody"
+      ],
+      "additionalProperties": false
+    },
+    "custody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/reference"
+        },
+        "issuer_principal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_root_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_root_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": {
+          "const": "trusted-custodial-attestation;public-evidence-independently-checked"
+        }
+      },
+      "required": [
+        "receipt",
+        "issuer_principal",
+        "source_root_id",
+        "target_root_id",
+        "verification"
+      ]
+    }
+  }
+}

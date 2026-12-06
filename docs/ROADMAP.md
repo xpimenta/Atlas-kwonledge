@@ -221,3 +221,8 @@ Native execution is pending; all acceptance criteria remain open.
 
 Action 086.A completes the offline schema and regression increment: 204 tests
 (191 existing + 13 A03). Native verification remains pending; all criteria open.
+
+Action 116: separação mínima de custódia A06 e publicação A03, recibo 0.1.0 e perfil
+0.4.0 opt-in em código-fonte. Próximo ensaio autorizado: confirmar versão/ferramentas
+nativas, autenticidade contextual da entrega, projeção autorizada entre roots e
+recuperação sem novo turno semântico. Nenhum AC é encerrado. [Guia](A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).

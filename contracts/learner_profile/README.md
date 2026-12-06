@@ -66,3 +66,15 @@ Numerical threshold does not establish experimental validity. Missing procedure
 preserves an unevaluable outcome. Existing A04/A05 consumers are not extended.
 [Research, controls and limitations](../../docs/A114-PROSPECTIVE-LEARNING-ANALYSIS.md)
 · [Native procedure](../../agents/a03-learning-analyst/skills/analyze-learner/PROSPECTIVE.md).
+
+## Action 116 — custódia nativa, perfil 0.4.0
+
+Para roots distintos, usar `assessment.custody.issue` **em A06**, entregar recibo
+0.1.0 e documentos enumerados por ficheiros geridos nativos e chamar
+`assessment.custody.Received(...).complete(analyze)` **em A03**. A03 não recebe
+Diagnostic nem abre gabaritos; publica no seu root. `trusted_delivery()` é estado
+externamente autenticado e autorizado, nunca inferido dos hashes ou do JSON.
+O novo perfil/handoff 0.4.0 regista custódia de origem e destino e distingue
+atestação confiada de verificações públicas reproduzidas. Os contratos históricos
+e a aritmética da métrica ficam preservados; A04/A05 não são estendidos.
+[Investigação, contrato, guia nativo e limites](../../docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).

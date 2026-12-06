@@ -1,0 +1,1226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.local/custody/0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "agent_id": {
+      "const": "A06"
+    },
+    "issuer_principal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "recipient_principal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "source_root_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "target_root_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "goal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.4.0"
+            },
+            "assignment_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "binding": {
+              "type": "object",
+              "properties": {
+                "contract_version": {
+                  "const": "0.1.0"
+                },
+                "learner_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                },
+                "goal_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                }
+              },
+              "required": [
+                "contract_version",
+                "learner_id",
+                "goal_id"
+              ],
+              "additionalProperties": false
+            },
+            "agent_id": {
+              "const": "A06"
+            },
+            "event": {
+              "const": "AssessmentCompleted"
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "competency_evidence": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contract_version",
+            "assignment_id",
+            "binding",
+            "agent_id",
+            "event",
+            "result",
+            "competency_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.5.0"
+            },
+            "assignment_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "binding": {
+              "type": "object",
+              "properties": {
+                "contract_version": {
+                  "const": "0.1.0"
+                },
+                "learner_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                },
+                "goal_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                }
+              },
+              "required": [
+                "contract_version",
+                "learner_id",
+                "goal_id"
+              ],
+              "additionalProperties": false
+            },
+            "agent_id": {
+              "const": "A06"
+            },
+            "event": {
+              "const": "AssessmentCompleted"
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "competency_evidence": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contract_version",
+            "assignment_id",
+            "binding",
+            "agent_id",
+            "event",
+            "result",
+            "competency_evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "frozen": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "event": {
+          "const": "ProspectiveMembershipFrozen"
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contract_version": {
+              "const": "0.1.0"
+            },
+            "learner_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            },
+            "goal_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3000
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ]
+        },
+        "membership": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "assessment": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "rubric": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "plan": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "membership",
+        "assessment",
+        "rubric",
+        "plan",
+        "denominator"
+      ],
+      "additionalProperties": false
+    },
+    "procedural_reference": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "artifact_path": {
+            "type": "string",
+            "pattern": "^artifacts/[^.][^\\\\]*\\.json$"
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "artifact_path",
+          "artifact_sha256"
+        ]
+      }
+    },
+    "attestation": {
+      "const": "A06-complete-assessment-rubric-grading-and-prior-chain-verified"
+    },
+    "assessment_scope": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "assignment_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "binding": {
+              "type": "object",
+              "properties": {
+                "contract_version": {
+                  "const": "0.1.0"
+                },
+                "learner_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                },
+                "goal_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                }
+              },
+              "required": [
+                "contract_version",
+                "learner_id",
+                "goal_id"
+              ],
+              "additionalProperties": false
+            },
+            "competency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "exam",
+                "guide_url",
+                "effective_date",
+                "section"
+              ],
+              "properties": {
+                "exam": {
+                  "const": "AI-901"
+                },
+                "guide_url": {
+                  "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+                },
+                "effective_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            "curriculum": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "curriculum_authorization": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract_version",
+                "scope",
+                "competency",
+                "objectives",
+                "binding",
+                "units"
+              ],
+              "properties": {
+                "contract_version": {
+                  "const": "0.2.0"
+                },
+                "scope": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "learning_objective": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "scope": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "constraints": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "minItems": 0,
+                      "maxItems": 12,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "learning_objective",
+                    "scope",
+                    "constraints"
+                  ]
+                },
+                "competency": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "exam",
+                    "guide_url",
+                    "effective_date",
+                    "section"
+                  ],
+                  "properties": {
+                    "exam": {
+                      "const": "AI-901"
+                    },
+                    "guide_url": {
+                      "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+                    },
+                    "effective_date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300,
+                      "pattern": "\\S"
+                    }
+                  }
+                },
+                "objectives": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 12,
+                  "propertyNames": {
+                    "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                    "maxLength": 64
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "statement",
+                      "prerequisites"
+                    ],
+                    "properties": {
+                      "statement": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "\\S"
+                      },
+                      "prerequisites": {
+                        "type": "array",
+                        "maxItems": 12,
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        }
+                      }
+                    }
+                  }
+                },
+                "binding": {
+                  "type": "object",
+                  "properties": {
+                    "contract_version": {
+                      "const": "0.1.0"
+                    },
+                    "learner_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "goal_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
+                  "required": [
+                    "contract_version",
+                    "learner_id",
+                    "goal_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "units": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "artifact_path",
+                      "artifact_sha256",
+                      "scope",
+                      "competency"
+                    ],
+                    "properties": {
+                      "artifact_path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 320,
+                        "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+                      },
+                      "artifact_sha256": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "scope": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "learning_objective": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          "scope": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          "constraints": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "minItems": 0,
+                            "maxItems": 12,
+                            "uniqueItems": true
+                          }
+                        },
+                        "required": [
+                          "learning_objective",
+                          "scope",
+                          "constraints"
+                        ]
+                      },
+                      "competency": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "exam",
+                          "guide_url",
+                          "effective_date",
+                          "section"
+                        ],
+                        "properties": {
+                          "exam": {
+                            "const": "AI-901"
+                          },
+                          "guide_url": {
+                            "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+                          },
+                          "effective_date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "section": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300,
+                            "pattern": "\\S"
+                          }
+                        }
+                      },
+                      "public_knowledge": {
+                        "type": "object",
+                        "properties": {
+                          "contract_version": {
+                            "const": "0.1.0"
+                          },
+                          "visibility": {
+                            "const": "public"
+                          },
+                          "status": {
+                            "const": "validated"
+                          },
+                          "reuse_authorized": {
+                            "const": true
+                          },
+                          "provenance": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "artifact_sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "applicable_goal_ids": {
+                            "type": "array",
+                            "minItems": 1,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
+                          }
+                        },
+                        "required": [
+                          "contract_version",
+                          "visibility",
+                          "status",
+                          "reuse_authorized",
+                          "provenance",
+                          "artifact_sha256",
+                          "applicable_goal_ids"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                }
+              }
+            },
+            "prospective": {
+              "type": "object",
+              "properties": {
+                "authorization_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "plan": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "artifact_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "artifact_path",
+                    "artifact_sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "authorization_id",
+                "plan"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "assignment_id",
+            "binding",
+            "competency",
+            "curriculum",
+            "curriculum_authorization",
+            "prospective"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "assignment_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "binding": {
+              "type": "object",
+              "properties": {
+                "contract_version": {
+                  "const": "0.1.0"
+                },
+                "learner_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                },
+                "goal_id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,64}$"
+                }
+              },
+              "required": [
+                "contract_version",
+                "learner_id",
+                "goal_id"
+              ],
+              "additionalProperties": false
+            },
+            "competency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "exam",
+                "guide_url",
+                "effective_date",
+                "section"
+              ],
+              "properties": {
+                "exam": {
+                  "const": "AI-901"
+                },
+                "guide_url": {
+                  "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+                },
+                "effective_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            "curriculum": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "curriculum_authorization": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract_version",
+                "scope",
+                "competency",
+                "objectives",
+                "binding",
+                "units"
+              ],
+              "properties": {
+                "contract_version": {
+                  "const": "0.2.0"
+                },
+                "scope": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "learning_objective": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "scope": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "constraints": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "minItems": 0,
+                      "maxItems": 12,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "learning_objective",
+                    "scope",
+                    "constraints"
+                  ]
+                },
+                "competency": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "exam",
+                    "guide_url",
+                    "effective_date",
+                    "section"
+                  ],
+                  "properties": {
+                    "exam": {
+                      "const": "AI-901"
+                    },
+                    "guide_url": {
+                      "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+                    },
+                    "effective_date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300,
+                      "pattern": "\\S"
+                    }
+                  }
+                },
+                "objectives": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 12,
+                  "propertyNames": {
+                    "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                    "maxLength": 64
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "statement",
+                      "prerequisites"
+                    ],
+                    "properties": {
+                      "statement": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "\\S"
+                      },
+                      "prerequisites": {
+                        "type": "array",
+                        "maxItems": 12,
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        }
+                      }
+                    }
+                  }
+                },
+                "binding": {
+                  "type": "object",
+                  "properties": {
+                    "contract_version": {
+                      "const": "0.1.0"
+                    },
+                    "learner_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "goal_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
+                  "required": [
+                    "contract_version",
+                    "learner_id",
+                    "goal_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "units": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "artifact_path",
+                      "artifact_sha256",
+                      "scope",
+                      "competency"
+                    ],
+                    "properties": {
+                      "artifact_path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 320,
+                        "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+                      },
+                      "artifact_sha256": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "scope": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "learning_objective": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          "scope": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          "constraints": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "minItems": 0,
+                            "maxItems": 12,
+                            "uniqueItems": true
+                          }
+                        },
+                        "required": [
+                          "learning_objective",
+                          "scope",
+                          "constraints"
+                        ]
+                      },
+                      "competency": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "exam",
+                          "guide_url",
+                          "effective_date",
+                          "section"
+                        ],
+                        "properties": {
+                          "exam": {
+                            "const": "AI-901"
+                          },
+                          "guide_url": {
+                            "const": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901"
+                          },
+                          "effective_date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "section": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300,
+                            "pattern": "\\S"
+                          }
+                        }
+                      },
+                      "public_knowledge": {
+                        "type": "object",
+                        "properties": {
+                          "contract_version": {
+                            "const": "0.1.0"
+                          },
+                          "visibility": {
+                            "const": "public"
+                          },
+                          "status": {
+                            "const": "validated"
+                          },
+                          "reuse_authorized": {
+                            "const": true
+                          },
+                          "provenance": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "artifact_sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "applicable_goal_ids": {
+                            "type": "array",
+                            "minItems": 1,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
+                          }
+                        },
+                        "required": [
+                          "contract_version",
+                          "visibility",
+                          "status",
+                          "reuse_authorized",
+                          "provenance",
+                          "artifact_sha256",
+                          "applicable_goal_ids"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                }
+              }
+            },
+            "prospective": {
+              "type": "object",
+              "properties": {
+                "authorization_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "plan": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "artifact_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "artifact_path",
+                    "artifact_sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "authorization_id",
+                "plan"
+              ],
+              "additionalProperties": false
+            },
+            "purpose": {
+              "const": "targeted-evidence"
+            }
+          },
+          "required": [
+            "assignment_id",
+            "binding",
+            "competency",
+            "curriculum",
+            "curriculum_authorization",
+            "prospective",
+            "purpose"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "contract_version",
+    "agent_id",
+    "issuer_principal",
+    "recipient_principal",
+    "source_root_id",
+    "target_root_id",
+    "binding",
+    "handoff",
+    "frozen",
+    "procedural_reference",
+    "documents",
+    "attestation",
+    "assessment_scope"
+  ]
+}

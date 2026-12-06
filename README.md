@@ -53,3 +53,7 @@ Action 114: [análise prospectiva A03 0.3.0](docs/A114-PROSPECTIVE-LEARNING-ANAL
 separa métrica congelada, avaliabilidade e limites causais. Implementação opt-in
 com testes offline; Action 113 preservada como evidência runtime parcial reportada.
 Sem execução/deployment nativo; todos os critérios abertos permanecem abertos.
+
+Action 116 separa custódia A06 de interpretação/publicação A03 entre workspaces.
+Recibo 0.1.0 e perfil opt-in 0.4.0 usam handoff nativo de evidência autorizada,
+sem copiar gabaritos nem alargar permissões. [Investigação, implementação e guia](docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).
