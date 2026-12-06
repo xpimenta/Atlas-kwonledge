@@ -55,3 +55,9 @@ rechecks current permissions and upstream inputs before returning the same hando
 no callback runs for a durable artifact. Lost acknowledgement after durable write
 recovers; failure before persistence needs manual reconciliation and cannot promise
 exactly-once semantic execution. Repeated 0.2.0→0.2.0 adaptation is unsupported.
+
+Action 106 adds a separate opt-in [A06 0.4.0 integration](../assessment/PROSPECTIVE.md)
+for explicit assessment authorization and pre-response membership. Statements above
+about A06 0.3.0 remain historical and valid; the existing A04 handoff flag is
+preserved. Defer grants no new assessment or intervention authority. No A05 adaptive
+execution or A03 prospective evaluation is implemented.

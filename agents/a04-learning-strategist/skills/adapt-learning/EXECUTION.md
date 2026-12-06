@@ -17,6 +17,12 @@
    must not run when publication exists. Revalidate revoked permissions. On failure
    before durable publication reconcile manually before authorizing a new turn;
    never automatically retry invalid semantic output.
-6. Before any future experiment, separately implement/authorize A06 membership
-   freeze and blind grading boundaries described in contracts/learning_plan/ADAPTIVE.md.
+6. For a future experiment, separately authorize the A06 0.4.0 membership freeze
+   and blind grading path in the prospective execution guide. Historical A06 0.3.0
+   remains incompatible; defer itself grants no assessment or intervention authority.
    Do not report prospective thresholds as achieved outcomes.
+
+Normal use of existing registered subscription accounts is authorized without
+independent billing telemetry or repeated financial confirmations. Additional
+purchases, paid API credits and separately billed services require authorization.
+The bounded native execution itself remains subject to its separate scope.

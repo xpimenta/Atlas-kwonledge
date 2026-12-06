@@ -39,3 +39,21 @@ produção, dados reais nem aceder a artefactos Atlas Lab nesta Action.
    parar para reconciliação humana. Não reenviar nem repetir semântica automaticamente.
 9. Registar evidência nativa e custos separadamente. Não encerrar AC-013/AC-014 com
    estes testes offline; proatividade recorrente e garantias de entrega ficam abertas.
+
+## Action 106 — preflight obrigatório após o relato Action 105
+
+Antes de dispatch, verificar no contexto real de cada destinatário a raiz original
+explicitamente autorizada e a disponibilidade de **todas** as dependências
+transitivas: registry, autorizações, descritores, inputs originais, currículo,
+unidades, avaliações, perfis, planos e receipts requeridos pelo verificador.
+Um manifesto ou mensagem recebida não demonstra que o workspace isolado consegue
+ler essa cadeia. Parar se falta acesso; pedir a autorização de acesso necessária,
+sem transportar artefactos nem criar armazenamento partilhado. Não repetir semântica
+para resolver uma falha de acesso. Recuperar os outputs duráveis e reconciliar o
+checkpoint pelo receipt exato antes de continuar.
+
+Política permanente: uso normal das contas de subscrição já registadas está
+autorizado. Não exigir telemetria independente de faturação nem confirmações
+financeiras repetidas para operações cobertas. Nas referências a despesa acima,
+a autorização adicional aplica-se a compras, créditos de API pagos ou serviços
+faturados separadamente. A autorização de dispatch continua distinta da financeira.

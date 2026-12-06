@@ -10,8 +10,9 @@ from ..curriculum import multi_unit, publication
 
 VERSION = '0.1.0'
 MULTI_VERSION = '0.3.0'
+PROSPECTIVE_VERSION = '0.4.0'
 SCHEMAS = {version: json.loads(Path(__file__).with_name(f'assessment-{version}.schema.json').read_text())
-           for version in (VERSION, '0.2.0', MULTI_VERSION)}
+           for version in (VERSION, '0.2.0', MULTI_VERSION, PROSPECTIVE_VERSION)}
 SCHEMA = SCHEMAS[VERSION]  # Preserve the historical schema/default for existing callers.
 for schema in SCHEMAS.values():
     Draft202012Validator.check_schema(schema)
@@ -42,17 +43,18 @@ class Diagnostic:
     On 0.3.0 the loader supplies ordered original A02 unit inputs, never a record.
     """
     def __init__(self, root, current_registry, principal, assignment, context_loader, evidence_status,
-                 scope_authorization=None):
+                 scope_authorization=None, prospective_verification=None):
         validate(assignment, 'assignment')
         require(assignment['evidence_status'] == evidence_status, 'E_EVIDENCE_STATUS')
         self.version = assignment['contract_version']
+        self.prospective_verification = deepcopy(prospective_verification)
         self.scope_authorization = deepcopy(scope_authorization)
-        if self.version in ('0.2.0', MULTI_VERSION):
+        if self.version in ('0.2.0', MULTI_VERSION, PROSPECTIVE_VERSION):
             validate(scope_authorization, 'scope-authorization', self.version)
             fields = SCHEMAS[self.version]['$defs']['scope-authorization']['properties']
             require(scope_authorization == {k: assignment[k] for k in fields if k in assignment},
                     'E_SCOPE_AUTHORIZATION')
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             auth = assignment['curriculum_authorization']
             multi_unit.validate(auth, 'authorization')
             require(assignment['binding'] == auth['binding'], 'E_RESOURCE_OWNER')
@@ -66,7 +68,7 @@ class Diagnostic:
 
     def guard(self, operation, effect):
         request = {**self.assignment['binding'], 'principal_id': self.principal, 'operation': operation}
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             multi_unit.authorize_reuse(self.registry, request, self.assignment['curriculum_authorization']['units'])
         if self.version == '0.2.0' and 'public_knowledge' in self.assignment:
             public = authorization.reuse_public(self.registry, {**request, 'operation': 'knowledge.reuse'},
@@ -76,7 +78,7 @@ class Diagnostic:
         return authorization.guarded(self.registry, request, self.assignment['binding'], effect)
 
     def context(self):
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             def load():
                 reference = self.assignment['curriculum']
                 runner = multi_unit.Curriculum(self.root, self.registry, self.principal,
@@ -134,7 +136,7 @@ class Diagnostic:
         require(len({i['item_id'] for i in items}) == 3, 'E_ITEM_IDS')
         require({i['dimension'] for i in items} == {'recall', 'understanding', 'application'}, 'E_DIMENSIONS')
         require(set(plan['keys']) == {i['item_id'] for i in items}, 'E_KEY_SET')
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             texts = {u['reference']['artifact_sha256']: u['validated_knowledge']['raw_candidate']['text']
                      for u in knowledge}
         for item in items:
@@ -147,7 +149,7 @@ class Diagnostic:
             key = plan['keys'][item['item_id']]
             require(len({c['criterion_id'] for c in key['criteria']}) == 2, 'E_CRITERION_IDS')
             for supported in [item, *key['criteria']]:
-                if self.version == MULTI_VERSION:
+                if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
                     for excerpt in supported['support']:
                         unit = excerpt['unit_sha256']
                         require(unit in objective['supporting_units'], 'E_SUPPORT_UNIT')
@@ -161,8 +163,11 @@ class Diagnostic:
 
     def generation_input(self):
         """Guarded input handoff immediately before a native semantic turn."""
+        if self.version == PROSPECTIVE_VERSION:
+            from . import prospective
+            prospective.verified_plan(self)
         knowledge, curriculum = self.context()
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
@@ -186,15 +191,18 @@ class Diagnostic:
         return {'existing_handoff': self.complete(lambda *_: None, responses_sha256)}
 
     def freeze(self, generate):
+        if self.version == PROSPECTIVE_VERSION:
+            from . import prospective
+            prospective.verified_plan(self)
         knowledge, curriculum = self.context()
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
             plan = self.read('answer-key', 'keyset')
         except FileNotFoundError:
             plan = self.guard('learner.process', lambda: generate(deepcopy(self.assignment), deepcopy(knowledge), deepcopy(curriculum)))
-            if self.version == MULTI_VERSION:
+            if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
                 require(plan is not None, 'E_INSUFFICIENT_COVERAGE')
                 knowledge, curriculum = self.context()
         self.check_keys(plan, knowledge, curriculum)
@@ -213,8 +221,15 @@ class Diagnostic:
         require(assessment == self.learner_view(plan), 'E_ASSESSMENT_INTEGRITY')
         return plan, assessment, curriculum
 
+    def freeze_membership(self, select):
+        from . import prospective
+        return prospective.freeze(self, select)
+
     def submit(self, responses):
         plan, assessment, _ = self.recover()
+        if self.version == PROSPECTIVE_VERSION:
+            from . import prospective
+            prospective.verify(self)
         validate(responses, 'responses')
         require(all(responses[k] == v for k, v in self.base.items()), 'E_ASSESSMENT_BINDING')
         require(responses['assessment_sha256'] == sha(encode(assessment)), 'E_ASSESSMENT_DIGEST')
@@ -261,7 +276,7 @@ class Diagnostic:
         except FileNotFoundError:
             grading = self.guard('learner.process', lambda: judge(deepcopy(plan), deepcopy(responses)))
             result = self.score(plan, responses, grading)
-            if self.version == MULTI_VERSION:
+            if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
                 _, curriculum = self.context()
         require(result == self.score(plan, responses, grading), 'E_RESULT_INTEGRITY')
         receipt = self.save('result', result, 'result')
@@ -270,7 +285,7 @@ class Diagnostic:
                     'evidence_status': self.assignment['evidence_status'], 'observations': result['items'], 'coverage': 'partial',
                     'mastery': 'insufficient-evidence', 'retention': 'not-assessed',
                     'reasoning': 'not-separately-assessed', 'interpretation_owner': 'A03'}
-        if self.version == MULTI_VERSION:
+        if self.version in (MULTI_VERSION, PROSPECTIVE_VERSION):
             evidence['curriculum_context'] = {
                 'assessments': curriculum['assessments'],
                 'unresolved_contradictions': curriculum['unresolved_contradictions'],
@@ -303,18 +318,19 @@ def main(argv=None):
     from ..review import knowledge
 
     parser = _SafeArgumentParser(prog='python -m contracts.assessment.diagnostic')
-    parser.add_argument('command', choices=['prepare', 'freeze', 'submit', 'grade-input', 'complete'])
+    parser.add_argument('command', choices=['prepare', 'freeze', 'submit', 'grade-input', 'complete', 'membership-input', 'freeze-membership', 'verify-membership'])
     for name in ('workspace-root', 'registry', 'principal', 'assignment', 'upstream', 'evidence-status'):
         parser.add_argument('--' + name, required=True)
     parser.add_argument('--responses-sha256')
     parser.add_argument('--scope-authorization')
+    parser.add_argument('--prospective-verification')
     args = parser.parse_args(argv)
     try:
         assignment = read_input(args.assignment, decode)
 
         def loader():
             upstream = read_input(args.upstream, decode)
-            if assignment.get('contract_version') == MULTI_VERSION:
+            if assignment.get('contract_version') in (MULTI_VERSION, PROSPECTIVE_VERSION):
                 return upstream
             review_request = knowledge.prepare(args.workspace_root, upstream['extraction_assignment'],
                                                upstream['originals'], upstream['data_class'],
@@ -323,14 +339,20 @@ def main(argv=None):
                                     upstream['data_class'], upstream['curriculum_authorization'])
         diagnostic = Diagnostic(args.workspace_root, lambda: read_input(args.registry, decode), args.principal,
                                 assignment, loader, args.evidence_status,
-                                read_input(args.scope_authorization, decode) if args.scope_authorization else None)
-        if args.command == 'prepare':
+                                read_input(args.scope_authorization, decode) if args.scope_authorization else None,
+                                read_input(args.prospective_verification, decode) if args.prospective_verification else None)
+        if args.command in ('membership-input', 'verify-membership'):
+            from . import prospective
+            result = prospective.selection_input(diagnostic) if args.command == 'membership-input' else prospective.verify(diagnostic)
+        elif args.command == 'prepare':
             result = diagnostic.generation_input()
         elif args.command == 'grade-input':
             result = diagnostic.grading_input(args.responses_sha256)
         else:
             draft = decode(sys.stdin.buffer.read(publication.MAX_BYTES + 1), publication.MAX_BYTES)
-            if args.command == 'freeze':
+            if args.command == 'freeze-membership':
+                result = diagnostic.freeze_membership(lambda *_: draft)
+            elif args.command == 'freeze':
                 try:
                     existing = diagnostic.read('answer-key', 'keyset')
                 except FileNotFoundError:

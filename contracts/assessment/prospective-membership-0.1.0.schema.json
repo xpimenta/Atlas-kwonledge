@@ -1,0 +1,421 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.example/contracts/prospective-membership/0.1.0",
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "construct": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "objective_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "inclusion_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "exclusion_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "numerator": {
+          "const": "count-of-met-frozen-criteria"
+        },
+        "denominator": {
+          "const": "count-of-all-frozen-criteria"
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "comparison_operator": {
+          "enum": [
+            ">=",
+            ">",
+            "==",
+            "<=",
+            "<"
+          ]
+        },
+        "membership": {
+          "const": "pending-A06-freeze-before-responses"
+        },
+        "membership_requirements": {
+          "const": "exact-assessment-reference-and-item-id-criterion-id-pairs;nonempty;unique;objective-verified;immutable-before-any-response"
+        },
+        "missing_response": {
+          "const": "count-as-not-met-in-fixed-denominator"
+        },
+        "unevaluable_conditions": {
+          "const": [
+            "membership-not-frozen-before-responses",
+            "ambiguous-membership",
+            "empty-denominator",
+            "missing-or-invalid-grading",
+            "changed-assessment-or-criteria",
+            "construct-or-objective-mismatch"
+          ]
+        },
+        "item_generation": {
+          "const": "A06-independent"
+        },
+        "grading": {
+          "const": "A06-independent-blind-to-hypothesis-expected-outcomes-and-threshold"
+        },
+        "observed_outcomes": {
+          "const": []
+        }
+      },
+      "required": [
+        "construct",
+        "objective_id",
+        "inclusion_rules",
+        "exclusion_rules",
+        "numerator",
+        "denominator",
+        "threshold",
+        "comparison_operator",
+        "membership",
+        "membership_requirements",
+        "missing_response",
+        "unevaluable_conditions",
+        "item_generation",
+        "grading",
+        "observed_outcomes"
+      ],
+      "additionalProperties": false
+    },
+    "membership": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "assignment": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "assessment": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "rubric": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "plan": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "objective_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "construct": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "$ref": "#/$defs/metric"
+        },
+        "authorization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "criterion_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "included": {
+                "type": "boolean"
+              },
+              "unambiguous": {
+                "const": true
+              },
+              "construct_matches": {
+                "const": true
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "item_id",
+              "criterion_id",
+              "included",
+              "unambiguous",
+              "construct_matches",
+              "rationale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "criterion_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "item_id",
+              "criterion_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "assignment",
+        "assessment",
+        "rubric",
+        "plan",
+        "binding",
+        "objective_id",
+        "construct",
+        "metric",
+        "authorization_id",
+        "decisions",
+        "members",
+        "denominator"
+      ],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "event": {
+          "const": "ProspectiveMembershipFrozen"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "membership": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "assessment": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "rubric": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "plan": {
+          "type": "object",
+          "properties": {
+            "artifact_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "artifact_path",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "contract_version",
+        "agent_id",
+        "event",
+        "binding",
+        "membership",
+        "assessment",
+        "rubric",
+        "plan",
+        "denominator"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/membership"
+}

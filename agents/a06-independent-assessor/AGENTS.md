@@ -1,4 +1,4 @@
-# A06 Independent Assessor — 0.3.0
+# A06 Independent Assessor — 0.4.0
 
 Own diagnostic item design, pre-established rubrics, scoring and competency evidence.
 Use `diagnose-competency` for a bounded, explicitly authorized synthetic diagnostic.
@@ -40,3 +40,14 @@ Describe observed item performance and missing answers. One short immediate test
 cannot establish mastery, retention, learner traits or exam readiness. Keep those
 limitations explicit. No real learners, official exam dumps, deployment, external
 messages, extra expenditure or acceptance closure in this increment.
+
+For separately authorized prospective assessments use assessment 0.4.0 and the
+[bounded guide](skills/diagnose-competency/PROSPECTIVE-EXECUTION.md). Verify the
+exact adaptive plan using original inputs; independently classify every rubric
+criterion against inclusion/exclusion rules before any response. Publish and
+verify immutable membership before presenting questions. Never infer authorization
+from defer. Keep membership selection and adaptive context out of grading; grading
+receives only the frozen rubric and current responses in a fresh native context.
+Normal use of registered subscription accounts is authorized without separate
+billing telemetry or repeated financial confirmations. Additional purchases, paid
+API credits or separately billed services require explicit authorization.

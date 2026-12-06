@@ -116,3 +116,11 @@ em código-fonte. Prepara uma passagem autorizada A06 → A03 → A04 com checkp
 deduplicação e reconciliação, sem envio nativo neste incremento. Defer permanece
 ponto de paragem e os consumidores adaptativos históricos continuam bloqueados.
 [Relatório](A103-MINIMAL-NATIVE-ORCHESTRATOR.md). AC-013/AC-014 continuam abertos.
+
+## Action 106 — A06 prospectivo
+
+Assessment 0.4.0 acrescenta seleção independente e congelamento imutável de
+critérios por A06 antes de respostas, com autorização própria e plano adaptativo
+exato. A06 histórico mantém compatibilidade. Não implementa avaliação longitudinal
+A03 nem execução adaptativa A05. [Contrato](../contracts/assessment/PROSPECTIVE.md)
+· [Relatório e limites](A106-PROSPECTIVE-ASSESSMENT.md). Todos os AC permanecem abertos.

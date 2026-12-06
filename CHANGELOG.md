@@ -93,3 +93,16 @@ closure; semantic entailment and authenticated runtime integration remain unveri
   downstream block and all open ACs, including AC-013/014. Record Action 102 defer as
   reported, unaudited runtime evidence. No native execution/deployment/spend.
   [Report](docs/A103-MINIMAL-NATIVE-ORCHESTRATOR.md)
+
+## Action 106 — Prospective Assessment Integration
+
+- Assessment 0.4.0 and independent membership 0.1.0 schema; verified exact adaptive
+  plan, separately authorized assessment, native criterion selection, immutable
+  receipt and prospective response-submission enforcement.
+- Preserved historical assessment profiles, blind grading inputs, fixed denominator,
+  missing-response policy, unevaluable conditions and the historical experiment.
+- Added offline synthetic regressions and bounded native execution guidance.
+- Recorded Action 105 as reported evidence; required original authorized artifact
+  root and complete transitive dependencies before native dispatch.
+- Aligned active execution guidance with standing subscription authorization.
+- No native run, deployment, commit/push or acceptance closure.

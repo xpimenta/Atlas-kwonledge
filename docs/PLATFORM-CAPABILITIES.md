@@ -127,3 +127,22 @@ fornecidos, sem acesso a artefactos ou auditoria independente. Primeiro ciclo
 manual sintético exerceu os seis especialistas. A04 publicou defer sem intervenção;
 experimento anterior continua inevaluável. Não demonstra orquestração A00 nativa,
 entrega garantida ou recuperação. [Registo e limites](A103-MINIMAL-NATIVE-ORCHESTRATOR.md).
+
+## Action 105 — relato registado na Action 106
+
+Fonte: brief do utilizador em 2026-12-06. Ambiente laboratorial nativo com agentes
+persistentes; versão/provider e data efetiva de execução não fornecidos. Logs e
+artefactos não inspecionados independentemente; nenhum acesso ao Atlas Lab nesta
+Action. A00 coordenou A06 → A03 → A04 com dois handoffs especializados verificados
+segundo o relato. Perfil e plano históricos recuperados sem nova semântica. A04
+falhou inicialmente por dependências transitivas ausentes no workspace isolado;
+a autorização da raiz original de artefactos resolveu o acesso. Checkpoint final
+revision 8 recuperado num processo novo; reconciliação manual necessária.
+SHA-256 reportado: `a24f46c4f50c40040577deb9c518bfd1623d0137590d18fbe3dd29862460540f`.
+
+Estado: evidência operacional **reportada**, não auditoria nem reprodução. Amplia
+o relato da Action 102 para coordenação nativa limitada; não prova entrega
+exactly-once, recuperação autónoma, confidencialidade ou portabilidade entre
+providers. Preflight agora exige raiz autorizada e cadeia transitiva completa.
+[Guia atualizado](../agents/a00-orchestrator/skills/coordinate-learning/EXECUTION.md)
+· [Integração prospectiva](A106-PROSPECTIVE-ASSESSMENT.md).

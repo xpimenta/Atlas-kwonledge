@@ -58,3 +58,13 @@ Deterministic software tests exercise parsing, evidence membership and locators,
 Record dataset, oracle and configuration versions, reviewed stage, sample sizes, numerators, denominators, missing values and limitations. A zero denominator is unmeasured. Compare matched cases and review regressions in critical and adversarial strata separately. Repeat runs where feasible to expose variance. Approve rubrics, sample sizes and promotion thresholds before applying them. Re-evaluate on prompt, model, reasoning configuration or semantic contract changes. Unmeasured quality and model confidence provide no basis for a correctness claim.
 
 The extraction pilot pins the canonical dataset digest and regenerates operation inputs for each run and case. Validate operation receipts against the configured route, invocation and exact request and response bytes. Attach a digest-bound case artifact and human adjudication to the same receipt set. Score deterministic software evidence from per-test reports whose implementation digest, suite digest and full test inventory match the expected suites. The harness checks consistency of submitted records. The independent reviewer must confirm their provenance, actual execution, and the independence of the configured verifier and adjudicator. [Action 050 pilot evidence format](EXTRACT-KNOWLEDGE-ACCEPTANCE.md#action-050--formato-de-evidência-do-piloto-020)
+
+## Standing subscription policy — Action 106
+
+Normal use of existing registered subscription accounts is authorized. Independent
+billing telemetry and repeated financial confirmation are not prerequisites for
+subscription-covered operations. Record available observability and missing fields
+without converting them into a financial approval gate. Additional purchases,
+paid API credits and separately billed services require explicit authorization.
+Historical reports retain their original cost statements and limitations. Native
+execution, artifact access and publication permissions remain separately scoped.

@@ -1,0 +1,696 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.example/contracts/assessment/0.4.0",
+  "$defs": {
+    "reference": {
+      "$ref": "https://atlas.example/contracts/assessment/0.1.0#/$defs/reference"
+    },
+    "assignment": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "data_class": {
+          "const": "authorized-synthetic"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/reference"
+        },
+        "evidence_status": {
+          "enum": [
+            "simulated-approval",
+            "runtime-validated"
+          ]
+        },
+        "competency": {
+          "$ref": "https://atlas-knowledge.local/contracts/curriculum/curriculum-map-0.2.0.schema.json#/$defs/authorization/properties/competency"
+        },
+        "curriculum_authorization": {
+          "$ref": "https://atlas-knowledge.local/contracts/curriculum/curriculum-map-0.2.0.schema.json#/$defs/authorization"
+        },
+        "prospective": {
+          "type": "object",
+          "properties": {
+            "authorization_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "plan": {
+              "type": "object",
+              "properties": {
+                "artifact_path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "artifact_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "artifact_path",
+                "artifact_sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "authorization_id",
+            "plan"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "data_class",
+        "curriculum",
+        "evidence_status",
+        "competency",
+        "curriculum_authorization",
+        "prospective"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "dimension": {
+          "enum": [
+            "recall",
+            "understanding",
+            "application"
+          ]
+        },
+        "objective_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "support": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/excerpt"
+          }
+        },
+        "unambiguous": {
+          "const": true
+        }
+      },
+      "required": [
+        "item_id",
+        "dimension",
+        "objective_id",
+        "prompt",
+        "support",
+        "unambiguous"
+      ],
+      "additionalProperties": false
+    },
+    "criterion": {
+      "type": "object",
+      "properties": {
+        "criterion_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "requirement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "support": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/excerpt"
+          }
+        }
+      },
+      "required": [
+        "criterion_id",
+        "requirement",
+        "support"
+      ],
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "expected_answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterion"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "expected_answer",
+        "criteria"
+      ],
+      "additionalProperties": false
+    },
+    "keyset": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "assignment_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "assignment_sha256",
+        "items",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9-]{1,64}$"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "item_id",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "keyset_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "items",
+        "instructions",
+        "keyset_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "responses": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "assessment_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "answers": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "assessment_sha256",
+        "answers"
+      ],
+      "additionalProperties": false
+    },
+    "judgment": {
+      "$ref": "https://atlas.example/contracts/assessment/0.1.0#/$defs/judgment"
+    },
+    "grading": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "keyset_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "responses_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unambiguous": {
+          "const": true
+        },
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9-]{1,64}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,64}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/judgment"
+            },
+            "maxProperties": 12
+          },
+          "maxProperties": 12
+        }
+      },
+      "required": [
+        "contract_version",
+        "keyset_sha256",
+        "responses_sha256",
+        "unambiguous",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "$ref": "https://atlas.example/contracts/assessment/0.1.0#/$defs/score"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "assignment": {
+          "$ref": "#/$defs/reference"
+        },
+        "keyset": {
+          "$ref": "#/$defs/reference"
+        },
+        "assessment": {
+          "$ref": "#/$defs/reference"
+        },
+        "responses": {
+          "$ref": "#/$defs/reference"
+        },
+        "evidence_status": {
+          "enum": [
+            "simulated-approval",
+            "runtime-validated"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "earned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "possible": {
+          "const": 6
+        },
+        "percentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "classification": {
+          "enum": [
+            "Insuficiente",
+            "B\u00e1sico",
+            "Intermedi\u00e1rio",
+            "Proficiente",
+            "Avan\u00e7ado"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "assignment",
+        "keyset",
+        "assessment",
+        "responses",
+        "evidence_status",
+        "items",
+        "earned",
+        "possible",
+        "percentage",
+        "classification"
+      ],
+      "additionalProperties": false
+    },
+    "competency-evidence": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "result": {
+          "$ref": "#/$defs/reference"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/reference"
+        },
+        "evidence_status": {
+          "enum": [
+            "simulated-approval",
+            "runtime-validated"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "coverage": {
+          "const": "partial"
+        },
+        "mastery": {
+          "const": "insufficient-evidence"
+        },
+        "retention": {
+          "const": "not-assessed"
+        },
+        "reasoning": {
+          "const": "not-separately-assessed"
+        },
+        "interpretation_owner": {
+          "const": "A03"
+        },
+        "curriculum_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assessments",
+            "unresolved_contradictions",
+            "units"
+          ],
+          "properties": {
+            "assessments": {
+              "$ref": "https://atlas-knowledge.local/contracts/curriculum/curriculum-map-0.2.0.schema.json#/$defs/assessments"
+            },
+            "unresolved_contradictions": {
+              "$ref": "https://atlas-knowledge.local/contracts/curriculum/curriculum-map-0.2.0.schema.json#/$defs/draft/properties/unresolved_contradictions"
+            },
+            "units": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reference",
+                  "raw_coverage_gaps",
+                  "limitations",
+                  "apparent_contradictions"
+                ],
+                "properties": {
+                  "reference": {
+                    "$ref": "#/$defs/reference"
+                  },
+                  "raw_coverage_gaps": {
+                    "$ref": "https://atlas-knowledge.local/contracts/curriculum/validated-knowledge-0.1.0.schema.json#/properties/raw_coverage_gaps"
+                  },
+                  "limitations": {
+                    "$ref": "https://atlas-knowledge.local/contracts/extraction/raw-extraction-0.2.0.schema.json#/$defs/candidate/properties/limitations"
+                  },
+                  "apparent_contradictions": {
+                    "$ref": "https://atlas-knowledge.local/contracts/curriculum/curriculum-map-0.2.0.schema.json#/properties/units/items/properties/apparent_contradictions"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "result",
+        "curriculum",
+        "evidence_status",
+        "observations",
+        "coverage",
+        "mastery",
+        "retention",
+        "reasoning",
+        "interpretation_owner",
+        "curriculum_context"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.4.0"
+        },
+        "assignment_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "agent_id": {
+          "const": "A06"
+        },
+        "event": {
+          "const": "AssessmentCompleted"
+        },
+        "result": {
+          "$ref": "#/$defs/reference"
+        },
+        "competency_evidence": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "required": [
+        "contract_version",
+        "assignment_id",
+        "binding",
+        "agent_id",
+        "event",
+        "result",
+        "competency_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "scope-authorization": {
+      "type": "object",
+      "properties": {
+        "assignment_id": {
+          "$ref": "#/$defs/assignment/properties/assignment_id"
+        },
+        "binding": {
+          "$ref": "#/$defs/assignment/properties/binding"
+        },
+        "competency": {
+          "$ref": "#/$defs/assignment/properties/competency"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/assignment/properties/curriculum"
+        },
+        "curriculum_authorization": {
+          "$ref": "#/$defs/assignment/properties/curriculum_authorization"
+        },
+        "prospective": {
+          "$ref": "#/$defs/assignment/properties/prospective"
+        }
+      },
+      "required": [
+        "assignment_id",
+        "binding",
+        "competency",
+        "curriculum",
+        "curriculum_authorization",
+        "prospective"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.1.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        },
+        "goal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]{1,64}$"
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "excerpt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_sha256",
+        "quote"
+      ],
+      "properties": {
+        "unit_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

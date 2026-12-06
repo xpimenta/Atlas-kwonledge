@@ -38,3 +38,10 @@ provisório e handoff LearningPlanUpdated 0.1.0 em código-fonte.
 [Relatório](docs/A089-INITIAL-LEARNING-PLAN.md) ·
 [Guia nativo](agents/a04-learning-strategist/skills/plan-learning/EXECUTION.md).
 Todos os critérios de aceitação permanecem abertos, incluindo AC-007 e AC-008.
+
+**Action 106 — A06 prospectivo** · Assessment 0.4.0, membership 0.1.0 e receipt
+imutável para critérios selecionados antes de respostas, com autorização própria
+vinculada ao plano adaptativo exato. Correção independente e compatibilidade
+histórica preservadas. [Implementação e limites](docs/A106-PROSPECTIVE-ASSESSMENT.md)
+· [Guia nativo preparado](agents/a06-independent-assessor/skills/diagnose-competency/PROSPECTIVE-EXECUTION.md).
+Todos os critérios de aceitação permanecem abertos; sem execução nativa.

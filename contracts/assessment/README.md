@@ -115,3 +115,10 @@ contribution's supporting units. A03's local evidence keeps the exact curriculum
 receipt and preserves the gaps, limitations and contradictions. Scoring and
 the separate learner projection follow the historical rules. See the [native
 procedure](../../agents/a06-independent-assessor/skills/diagnose-competency/EXECUTION.md).
+
+## Action 106 — prospective assessment
+
+[Assessment 0.4.0 and membership 0.1.0](PROSPECTIVE.md) add separately authorized
+prospective criterion selection, immutable membership receipt and response-boundary
+enforcement. Historical assessments are unchanged. [Bounded native guide](../../agents/a06-independent-assessor/skills/diagnose-competency/PROSPECTIVE-EXECUTION.md).
+All acceptance criteria remain open; no native execution or deployment occurred.
