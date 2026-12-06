@@ -126,3 +126,12 @@ closure; semantic entailment and authenticated runtime integration remain unveri
   schemas for targeted generation, selection and grading; resolve cross-version refs.
 - Preserve historical contracts/data APIs and recovery; record partial reported
   Action 111 evidence and offline-only limitations in docs/A112-SELF-CONTAINED-SEMANTIC-PACKETS.md.
+
+## Action 114 — A03 prospective learning analysis
+
+- Opt-in learner-profile 0.3.0 verifies exact adaptive/A06/frozen evidence and
+  computes the original metric over applicable criteria only.
+- Separates threshold, procedural evaluability, hypothesis evidence and causal
+  limitations; preserves unevaluable outcomes and historical contracts.
+- Self-contained native semantic packet, immutable recovery and offline regressions.
+  No native execution/deployment; all open acceptance criteria remain open.

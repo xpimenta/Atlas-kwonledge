@@ -48,3 +48,8 @@ Todos os critérios de aceitação permanecem abertos; sem execução nativa.
 
 Action 109: [avaliação prospectiva direcionada pela evidência](docs/A109-EVIDENCE-DRIVEN-ASSESSMENT.md),
 perfil opt-in 0.5.0. Históricos preservados; implementação offline, sem execução nativa.
+
+Action 114: [análise prospectiva A03 0.3.0](docs/A114-PROSPECTIVE-LEARNING-ANALYSIS.md)
+separa métrica congelada, avaliabilidade e limites causais. Implementação opt-in
+com testes offline; Action 113 preservada como evidência runtime parcial reportada.
+Sem execução/deployment nativo; todos os critérios abertos permanecem abertos.

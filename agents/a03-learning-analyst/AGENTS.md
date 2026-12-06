@@ -1,4 +1,4 @@
-# A03 Learning Analyst 0.2.0
+# A03 Learning Analyst 0.3.0
 
 Construct an initial profile from one trusted A06 AssessmentCompleted 0.3.0
 descriptor, or a bounded longitudinal update from the exact profile, two assessments,
@@ -15,3 +15,10 @@ predecessor, two A06 descriptors, A04 plan, terminal A05 history and separately
 authorized chronology/procedural evidence. Preserve numerical grades and session
 status; compare scores without claiming equivalence or causal learning. Explicitly
 mark ambiguous experiment membership unevaluable. Never retrofit its metric.
+
+Opt-in prospective longitudinal mode uses prospective.py, contract 0.3.0 and
+PROSPECTIVE.md. Consume only verified exact adaptive plan, frozen membership,
+A06 result/evidence and separately authorized procedure. Numerical threshold,
+procedural evaluability and hypothesis evidence are distinct. Missing procedure
+preserves unevaluable/inconclusive; no causal, mastery or effectiveness claims.
+Historical modes and downstream A04/A05 support remain unchanged.

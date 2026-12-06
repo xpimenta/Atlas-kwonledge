@@ -3,7 +3,7 @@
   "id": "A03",
   "name": "Atlas Learning Analyst",
   "role": "Learning Analyst",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "runtime": {
     "platform": "OpenBot"
   },
@@ -11,7 +11,7 @@
   "skills": [
     {
       "name": "analyze-learner",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "path": "skills/analyze-learner",
       "deployment_status": "source_ready_pending_atlas_lab"
     }

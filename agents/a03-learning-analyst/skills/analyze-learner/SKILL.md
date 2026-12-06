@@ -2,7 +2,7 @@
 name: analyze-learner
 description: Construct initial or bounded longitudinal profiles from authorized evidence.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 Initial mode: follow ../../AGENTS.md and EXECUTION.md. Use exactly one native semantic turn to
@@ -20,3 +20,8 @@ all authorized descriptors and separate chronology/procedural references. Follow
 LONGITUDINAL.md. One native turn returns the entire analysis object, including
 comparability and one disposition per prior hypothesis. Do not select or adapt
 methods, access keys, infer causal learning, mastery, retention or experiment success.
+
+Action 114: opt-in prospective longitudinal mode uses prospective.py and contract
+0.3.0. Follow PROSPECTIVE.md. The callback receives the self-contained packet and
+returns only its authoritative analysis schema. Missing procedure remains
+unevaluable even when the exact frozen metric reaches its threshold.

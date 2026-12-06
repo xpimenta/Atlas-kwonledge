@@ -54,3 +54,15 @@ uncertainty and experiment unevaluability, then seek the evidence needed for its
 own subsequent decision. No strategy choice or A04 adaptation is implemented.
 `plan.complete` continues accepting historical 0.1.0 only; do not coerce 0.2.0 into
 that shape. Repeated 0.2.0→0.2.0 updates are outside this bounded increment.
+
+## Action 114 — prospective longitudinal 0.3.0 (opt-in)
+
+Use `prospective.complete(diagnostic, assessment_handoff, membership_receipt,
+procedural_reference_or_None, analyze_packet)` with the original authenticated
+A06 Diagnostic inputs. The exact adaptive plan identifies the prior longitudinal
+profile; all prior contracts remain unchanged. The callback receives the complete
+packet and returns only `analysis` from learner-profile-0.3.0.schema.json.
+Numerical threshold does not establish experimental validity. Missing procedure
+preserves an unevaluable outcome. Existing A04/A05 consumers are not extended.
+[Research, controls and limitations](../../docs/A114-PROSPECTIVE-LEARNING-ANALYSIS.md)
+· [Native procedure](../../agents/a03-learning-analyst/skills/analyze-learner/PROSPECTIVE.md).
