@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Action 120: add A04 execution custody, continuous A05 tutoring and independent
+  A06 assessment against exact 0.3.0 plans. Preserve historical versions and
+  publish continuous A06 evidence for A03 profile 0.4.0. Record Action 119
+  operator-reported evidence and the remaining WhatsApp MVP routing needs.
+  [Report and guides](docs/A120-CONTINUOUS-LEARNING-EXECUTION.md)
+
 - Action 118: add opt-in A04 continuous learning plans 0.3.0 from prospective A03
   profiles 0.4.0 and exact adaptive predecessors, A03-owned verified custody,
   complementary public validation, complete native asynchronous packets,

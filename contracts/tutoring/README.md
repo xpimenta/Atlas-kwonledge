@@ -14,3 +14,9 @@ semantic scope adherence, summary entailment or secure isolation from assessor k
 LearningSessionCompleted 0.1.0 is a receipt-only handoff to A03/A06, including interruption;
 no longitudinal interpretation, assessment execution or strategy adaptation is implemented.
 See the [native guide](../../agents/a05-personalized-tutor/skills/tutor-session/EXECUTION.md).
+
+Action 120 adds the opt-in [continuous tutoring API](continuous.py) for exact
+A04 plans 0.3.0. Its 0.2.0 checkpoints and reports record external event IDs,
+separate cumulative elapsed/active/waiting measurements, and actual exposure.
+The historical 0.1.0 API and schemas remain available.
+[Native guide](../../agents/a05-personalized-tutor/skills/tutor-session/CONTINUOUS-EXECUTION.md).

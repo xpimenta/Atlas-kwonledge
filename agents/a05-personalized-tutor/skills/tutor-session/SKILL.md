@@ -27,3 +27,5 @@ Summaries must be supported by preserved turns. Expected outcomes are not observ
 Emit LearningSessionCompleted for authorized A03/A06 consumption only; do not invoke them.
 No automatic retries, longitudinal updates, strategy adaptation or effectiveness verdict.
 Schema checks do not prove semantic fidelity, real timing or pedagogical quality.
+
+For Action 120 and adaptive plan 0.3.0, use [continuous execution](CONTINUOUS-EXECUTION.md).

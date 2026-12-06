@@ -14,3 +14,5 @@ causal effectiveness, update profiles, schedule, spend or execute follow-up auto
 Recover durable progress before speaking. Missing authority, unknown available time,
 uncovered knowledge or conflicting checkpoint requires stopping teaching and escalation.
 Source ready; native runtime, pedagogical quality and isolation remain unverified.
+
+For Action 120 and adaptive plan 0.3.0, use [continuous execution](skills/tutor-session/CONTINUOUS-EXECUTION.md).

@@ -27,9 +27,22 @@ def path(d):
 def verified_plan(d):
     require(d.version in PROSPECTIVE_VERSIONS, 'E_PROSPECTIVE_VERSION')
     reference = d.assignment['prospective']['plan']
+    if d.continuous_delivery is not None:
+        require(d.current_assessment_scope is not None and
+                d.current_assessment_scope() == d.scope_authorization, 'E_CONTINUOUS_ASSESSMENT_AUTHORITY')
     data = d.guard('context.read', lambda: publication.read_published(d.root, reference['artifact_path']))
     require(sha(data) == reference['artifact_sha256'], 'E_PROSPECTIVE_PLAN_DIGEST')
     record = decode(data, publication.MAX_BYTES)
+    if record.get('contract_version') == '0.3.0':
+        from ..learning_plan.execution_custody import Received
+        delivery = d.continuous_delivery
+        require(d.version == '0.5.0' and isinstance(delivery, Received) and
+                delivery.root == d.root and delivery.principal == d.principal, 'E_CONTINUOUS_ASSESSMENT_AUTHORITY')
+        _, verified, _ = delivery.load(reference)
+        require(verified == record and record['binding'] == d.assignment['binding'] and
+                record['curriculum'] == d.assignment['curriculum'], 'E_PROSPECTIVE_PLAN_BINDING')
+        return record
+    require(d.continuous_delivery is None, 'E_CONTINUOUS_PLAN_VERSION')
     adaptive.validate(record)
     require(record['binding'] == d.assignment['binding'], 'E_PROSPECTIVE_OWNER')
     inputs = d.prospective_verification

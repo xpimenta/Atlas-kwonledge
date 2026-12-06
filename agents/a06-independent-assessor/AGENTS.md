@@ -41,3 +41,5 @@ frozen membership and prior chain before native handoff. Deliver only allowliste
 public evidence snapshots and receipt, never keys. Preserve exact bytes and origin
 custody; A03 publishes its own profile in its own root. Native/operator context must
 authenticate the issuer and exact receipt: hashes alone do not authenticate agents.
+
+For Action 120 and adaptive plan 0.3.0, use [continuous execution](skills/diagnose-competency/CONTINUOUS-EXECUTION.md).

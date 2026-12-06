@@ -85,6 +85,10 @@ def verify(d, handoff, frozen, procedural_reference):
     require(read(handoff['competency_evidence']) == evidence, 'E_ANALYST_EVIDENCE')
     require(membership.verify(d) == frozen, 'E_ANALYST_MEMBERSHIP')
     record = membership.verified_plan(d)
+    if record['contract_version'] == '0.3.0':
+        from ..learning_plan import continuous
+        return interpret(read, handoff, frozen, procedural_reference, record,
+                         continuous.validate, continuous.profile_schema)
     return interpret(read, handoff, frozen, procedural_reference, record)
 
 

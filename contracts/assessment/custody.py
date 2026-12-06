@@ -28,6 +28,8 @@ def issue(d, handoff, frozen, procedure, source_root_id, recipient_principal, ta
     snapshots = analyst.verify(d, handoff, frozen, procedure)
     sources, previous, context, _, resolved = snapshots
     references = [r for r in sources.values() if r is not None] + [previous]
+    if d.continuous_delivery is not None:
+        references.append(d.continuous_delivery.verified_receipt)
     documents = {}
     def add(reference):
         path = reference['artifact_path']

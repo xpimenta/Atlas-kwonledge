@@ -140,3 +140,10 @@ Perfil prospectivo 0.4.0 e predecessor adaptativo exato alimentam plano 0.3.0,
 com publicação própria, custódia e recuperação sem repetição semântica.
 [Relatório e fronteiras A05/A06](A118-CONTINUOUS-ADAPTIVE-PLANNING.md).
 Sem execução/deployment nativo; todos os AC abertos permanecem abertos.
+
+## Action 120 — execução contínua A05/A06
+
+O plano 0.3.0 tem consumidores opt-in em A05 e A06 com custódia A04, espera
+explícita em tutoria e autorização independente de avaliação. A06 publica
+evidência compatível com A03 0.4.0 para novo plano A04 sem reiniciar o histórico.
+[Relatório, guias e requisitos A00 para WhatsApp](A120-CONTINUOUS-LEARNING-EXECUTION.md).

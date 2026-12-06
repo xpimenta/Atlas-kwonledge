@@ -45,11 +45,16 @@ class Diagnostic:
     On 0.3.0 the loader supplies ordered original A02 unit inputs, never a record.
     """
     def __init__(self, root, current_registry, principal, assignment, context_loader, evidence_status,
-                 scope_authorization=None, prospective_verification=None):
+                 scope_authorization=None, prospective_verification=None, *, continuous_delivery=None,
+                 submitted_response=None, current_assessment_scope=None):
         validate(assignment, 'assignment')
         require(assignment['evidence_status'] == evidence_status, 'E_EVIDENCE_STATUS')
         self.version = assignment['contract_version']
         self.prospective_verification = deepcopy(prospective_verification)
+        require(continuous_delivery is None or self.version == TARGETED_VERSION, 'E_CONTINUOUS_ASSESSMENT_VERSION')
+        self.continuous_delivery = continuous_delivery
+        self.submitted_response = submitted_response
+        self.current_assessment_scope = current_assessment_scope
         self.scope_authorization = deepcopy(scope_authorization)
         if self.version in ('0.2.0', MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             validate(scope_authorization, 'scope-authorization', self.version)
@@ -208,6 +213,8 @@ class Diagnostic:
             if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
                 require(plan is not None, 'E_INSUFFICIENT_COVERAGE')
                 knowledge, curriculum = self.context()
+        if self.continuous_delivery is not None:
+            prospective.verified_plan(self)
         self.check_keys(plan, knowledge, curriculum)
         self.save('answer-key', plan, 'keyset')
         assessment = self.learner_view(plan)
@@ -233,6 +240,9 @@ class Diagnostic:
         if self.version in PROSPECTIVE_VERSIONS:
             from . import prospective
             prospective.verify(self)
+            if self.continuous_delivery is not None:
+                require(self.submitted_response is not None and
+                        self.submitted_response() == responses, 'E_EXTERNAL_SUBMISSION')
         validate(responses, 'responses')
         require(all(responses[k] == v for k, v in self.base.items()), 'E_ASSESSMENT_BINDING')
         require(responses['assessment_sha256'] == sha(encode(assessment)), 'E_ASSESSMENT_DIGEST')
@@ -288,6 +298,8 @@ class Diagnostic:
             if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
                 _, curriculum = self.context()
         require(result == self.score(plan, responses, grading), 'E_RESULT_INTEGRITY')
+        if self.continuous_delivery is not None:
+            self.submit(responses)
         receipt = self.save('result', result, 'result')
         evidence = {**self.base, 'agent_id': 'A06', 'result': {k: receipt[k] for k in ('artifact_path', 'artifact_sha256')},
                     'curriculum': self.assignment['curriculum'],

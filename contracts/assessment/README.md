@@ -135,3 +135,9 @@ Não transfere ficheiros nem copia gabaritos. Mensagens/anexos geridos nativos
 transportam o recibo e a projeção; A03 valida a evidência complementar e publica
 no próprio root. Hashes não autenticam o emissor.
 [Contrato e execução preparada](../../docs/A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).
+
+Action 120 accepts exact A04 0.3.0 plans in the 0.5.0 prospective path through
+[A04 execution custody](../learning_plan/execution_custody.py), with a current
+assessment scope resolver and an authenticated external submission resolver.
+The A06 producer issues the existing custody receipt for continuous A03 0.4.0.
+[Native guide](../../agents/a06-independent-assessor/skills/diagnose-competency/CONTINUOUS-EXECUTION.md).

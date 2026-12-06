@@ -73,3 +73,47 @@ def check(value):
         require(sha(encode(data['keyset'])) == data['keyset_sha256'], 'E_KEYSET_DIGEST')
         require(sha(encode(data['responses'])) == data['responses_sha256'], 'E_RESPONSE_DIGEST')
     return value
+
+
+def execute(d, stage, response=None, *, responses_sha256=None):
+    """Prepare or apply one 0.5.0 stage; existing publications recover without a turn."""
+    from jsonschema import Draft202012Validator
+
+    require(d.version == '0.5.0' and stage in FIELDS, 'E_SEMANTIC_STAGE')
+    if stage == 'generation':
+        data = d.generation_input()
+        apply = d.freeze
+    elif stage == 'selection':
+        data = prospective.selection_input(d)
+        apply = d.freeze_membership
+    else:
+        data = d.grading_input(responses_sha256)
+        apply = lambda callback: d.complete(callback, responses_sha256)
+    if set(data) != FIELDS[stage]:
+        return data
+    prepared = packet(stage, data)
+    digest = sha(encode(prepared))
+    if response is None:
+        return dict(packet=prepared, packet_sha256=digest)
+    require(set(response) == {'packet_sha256', 'output'} and
+            response['packet_sha256'] == digest, 'E_SEMANTIC_PACKET_DIGEST')
+    output = deepcopy(response['output'])
+    if stage != 'generation' or output is not None:
+        Draft202012Validator(prepared['output_schema']).validate(output)
+
+    def consume(*inputs):
+        if stage == 'generation':
+            assignment, knowledge, curriculum = inputs
+            current = dict(assignment=assignment, assignment_sha256=sha(encode(assignment)),
+                           knowledge=knowledge, curriculum=curriculum)
+        elif stage == 'selection':
+            rubric, rules = inputs
+            current = dict(rubric=rubric, rules=rules)
+        else:
+            keys, responses = inputs
+            current = dict(keyset=keys, responses=responses, keyset_sha256=sha(encode(keys)),
+                           responses_sha256=sha(encode(responses)))
+        require(sha(encode(packet(stage, current))) == digest, 'E_SEMANTIC_PACKET_DIGEST')
+        return output
+
+    return apply(consume)

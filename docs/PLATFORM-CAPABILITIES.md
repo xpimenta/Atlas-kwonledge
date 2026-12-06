@@ -154,3 +154,12 @@ registry sintético autorizado, um turno assíncrono A03, perfil 0.4.0 e recuper
 sem repetição. Métrica 1/1, procedimento unevaluable, hipótese inconclusive.
 Sem auditoria independente nem promoção de confidencialidade/validade.
 [Contexto e limites](A118-CONTINUOUS-ADAPTIVE-PLANNING.md).
+
+## Action 119 — publicação contínua reportada
+
+O operador reportou transferência nativa A03→A04 de 48 documentos em cinco
+lotes, uma tarefa de planeamento e recuperação de plano 0.3.0 em processo novo.
+A publicação inicial foi rejeitada e dois ponteiros exigiram reconciliação
+manual autorizada. A decisão foi defer, sem intervenção e com hipótese
+inconclusiva. O registo inclui os limites da evidência reportada e a
+compatibilidade offline subsequente. [Action 120](A120-CONTINUOUS-LEARNING-EXECUTION.md)

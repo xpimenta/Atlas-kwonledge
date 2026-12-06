@@ -14,3 +14,5 @@ contracts remain unchanged. Deterministic helpers authorize, validate, aggregate
 and publish; native A06 owns semantic sufficiency, independent criterion design,
 selection and grading. Stop on insufficient evidence, ambiguity or unsupported
 inference, without automatic semantic retries. No instrument implies mastery.
+
+For Action 120 and adaptive plan 0.3.0, use [continuous execution](CONTINUOUS-EXECUTION.md).
