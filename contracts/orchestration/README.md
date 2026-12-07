@@ -38,3 +38,13 @@ ou limpeza automática. O contrato não contém identidades reais nem runtime UU
 
 Executar `.venv/bin/python -B -m unittest discover -s tests/orchestration -v`.
 Fixtures são simulações offline, sem inferência sobre qualidade pedagógica.
+
+## Continuous conversational boundary
+
+`conversation.Conversation` records one opt-in A04 0.3.0 learning cycle.
+A serialized, trusted operator/adapter supplies current authorization, native
+observations and existing artifact verifiers. Specialist packets stay in their
+custody. The ledger contains exact references and immutable checkpoints and
+deduplicates authenticated replies against the outstanding question. Callbacks
+are the boundary to native effects. The contract does not install or run the
+WhatsApp connection. See the [native guide](../../agents/a00-orchestrator/skills/coordinate-learning/CONVERSATIONAL-EXECUTION.md).

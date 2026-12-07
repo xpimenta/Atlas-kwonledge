@@ -58,6 +58,14 @@ def verified_plan(d):
     return record
 
 
+CONTENT_RULES = ('objective_id', 'construct', 'inclusion_rules', 'exclusion_rules')
+
+
+def content_rules(record):
+    metric = record['adaptation']['experiment']['metric']
+    return {key: deepcopy(metric[key]) for key in CONTENT_RULES}
+
+
 def context(d):
     record = verified_plan(d)
     keys, assessment, _ = d.recover()
@@ -122,7 +130,7 @@ def freeze(d, select):
         else:
             require(False, 'E_RETROSPECTIVE_MEMBERSHIP')
         # Native selection receives rubric and rules, never answers or prior grades.
-        selection = {k: base['metric'][k] for k in ('objective_id', 'construct', 'inclusion_rules', 'exclusion_rules')}
+        selection = {k: base['metric'][k] for k in CONTENT_RULES}
         decisions = d.guard('learner.process', lambda: select(deepcopy(keys), deepcopy(selection)))
         members = sorted([dict(item_id=r['item_id'], criterion_id=r['criterion_id'])
                           for r in decisions if r['included']], key=lambda r: (r['item_id'], r['criterion_id']))
@@ -153,6 +161,6 @@ def selection_input(d):
             d.guard('context.read', lambda: publication.read_published(d.root, d.path('responses')))
         except FileNotFoundError:
             return d.guard('learner.process', lambda: dict(rubric=keys, rules={
-                k: base['metric'][k] for k in ('objective_id', 'construct', 'inclusion_rules', 'exclusion_rules')}))
+                k: base['metric'][k] for k in CONTENT_RULES}))
         require(False, 'E_RETROSPECTIVE_MEMBERSHIP')
     return {'existing_receipt': receipt(d, check(record, base, keys))}

@@ -1,5 +1,6 @@
 """Complete offline cycle using separate custody roots and external input doubles."""
 from copy import deepcopy
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import subprocess
@@ -15,6 +16,87 @@ from contracts.extraction.contract import Rejected, encode, sha
 from contracts.learning_plan import continuous, execution_custody
 from contracts.tutoring import continuous as tutor
 from contracts.review import knowledge
+from contracts.research.persistence import publish_bytes
+from contracts.orchestration.conversation import Conversation
+from contracts.orchestration.coordinator import missing
+
+
+class NativeBoundary:
+    """Synthetic native adapter with an externally driven clock and ingress."""
+
+    def __init__(self, root, registry, session, plan):
+        self.at = datetime(2026, 12, 6, tzinfo=timezone.utc)
+        self.a00 = Conversation(root, 'a05-tutor', self.now)
+        self.route = dict(connection='synthetic-wa', channel='chat', thread='dm', sender='fixture')
+        self.owner = dict(binding=plan['binding'], assignment='A122-cycle', participant='participant')
+        participant = dict(self.route, **self.owner, state='active')
+        grants = [dict(self.owner, scope=scope, state='active', resource=plan['plan'])
+                  for scope in ('tutoring', 'assessment', 'messaging', 'analysis', 'strategy')]
+        self.a00.revise_registry(None, registry, [participant], grants)
+        self.receipt = self.a00.start(self.route, session.delivery, plan['plan'], 2)
+
+    def now(self):
+        return self.at.isoformat()
+
+    def tick(self, seconds=1):
+        self.at += timedelta(seconds=seconds)
+
+    def observe(self, status, native_id):
+        self.receipt = self.a00.observe(self.route, self.receipt, status, native_id, self.now())
+
+    def dispatch(self, prepared):
+        sent = []
+        self.receipt, _ = self.a00.dispatch(self.route, prepared, lambda effect, *_: sent.append(effect))
+        return sent[0]
+
+    def task(self, stage, packet, specialist_root):
+        data = encode(packet)
+        checksum = sha(data)
+        path = 'artifacts/a122-native-packets/' + checksum + '.json'
+        publish_bytes(specialist_root, path, data)
+        locator = dict(artifact_path=path, artifact_sha256=checksum)
+        effect = self.dispatch(self.a00.prepare_task(self.route, self.receipt, stage, locator))
+        self.observe('queued', 'task-' + str(self.receipt['revision']))
+        return effect
+
+    def complete(self, handoff, **result):
+        self.receipt = self.a00.complete_task(self.route, self.receipt, lambda effect: dict(
+            result, binding=self.owner['binding'], handoff=handoff,
+            packet_sha256=effect['packet_sha256'], checkpoint=effect['checkpoint'],
+            task_id=effect.get('native_id')))
+
+    def message(self, consumer, native_id, lose_ack=False):
+        prepared = self.a00.prepare_message(self.route, self.receipt, consumer)
+        if lose_ack:
+            def unconfirmed(*_):
+                raise OSError('synthetic send lost its acknowledgement')
+
+            try:
+                self.a00.dispatch(self.route, prepared, unconfirmed)
+            except OSError:
+                self.receipt, state = self.a00.latest(self.route)
+                effect = state['effect']
+                try:
+                    self.dispatch(self.receipt)
+                except Rejected as error:
+                    if str(error) != 'E_RECONCILE_FIRST':
+                        raise
+                else:
+                    raise AssertionError('The uncertain message was dispatched twice')
+            else:
+                raise AssertionError('The missing acknowledgement was ignored')
+        else:
+            effect = self.dispatch(prepared)
+        self.observe('delivered', native_id)
+        return effect
+
+    def inbound(self, event):
+        self.receipt = self.a00.inbound(self.route, self.receipt, event)
+        return self.a00.restore(self.route, self.receipt)['handoff']
+
+    def external(self, message_id, reply_to, text):
+        return dict(message_id=message_id, reply_to=reply_to, received_at=self.now(), text=text)
+
 
 
 class ExecutionTests(unittest.TestCase):
@@ -133,22 +215,58 @@ print(session.recover(state['checkpoint'])['status'])
         with self.assertRaisesRegex(Rejected, 'REVOKED'):
             fresh.recover(stopped)
 
-    def complete_tutoring(self, plan):
-        slot = {}
-        s = self.session(plan, slot)
+    def complete_tutoring(self, plan, slot, s, native):
         ref = s.start()
-        for kind, timing in [('participation_request', self.timing(2, 2, 0)),
-                             ('feedback', self.timing(10, 4, 5)),
-                             ('activity_completed', self.timing(11, 4, 5)),
-                             ('completion', self.timing(12, 4, 5))]:
+        for kind in ('participation_request', 'feedback', 'activity_completed', 'completion'):
+            if kind != 'participation_request':
+                native.tick()
             prepared = s.prepare(ref)
+            effect = native.task('tutor', prepared, s.delivery.root)
+            if kind == 'participation_request':
+                native.receipt = native.a00.tutoring_started(native.route, native.receipt, native.now())
+            if kind in ('participation_request', 'feedback'):
+                native.tick(2)
+            native.receipt = native.a00.measure_active(native.route, native.receipt,
+                                                      effect['claimed_at'], native.now())
+            state = native.a00.restore(native.route, native.receipt)
+            measured = native.a00.timing(state, native.now())
+            timing = self.timing(*(int(measured[key]) for key in tutor.TIMES))
             content = dict(activity=0, kind=kind, text='Fixture ' + kind,
                            knowledge=prepared['packet']['activities'][0]['knowledge'], observations=[])
             ref = s.tutor_turn(ref, dict(packet_sha256=prepared['packet_sha256'], turn=content), timing, kind)
-            if kind == 'participation_request':
-                slot['event'] = dict(checkpoint=ref, binding=plan['binding'], text='External submitted reply',
-                                     timing=self.timing(7, 2, 5), event_id='external')
+            if kind == 'completion':
+                native.complete(s.report(ref), status='completed')
+            elif kind == 'participation_request':
+                native.complete(ref, status='waiting-for-response')
+                native.message(s, 'prompt-1', lose_ack=True)
+                with self.assertRaisesRegex(Rejected, 'RECONCILE_FIRST'):
+                    native.a00.prepare_task(native.route, native.receipt, 'tutor', effect['packet']['input'])
+                with self.assertRaisesRegex(Rejected, 'EXTERNAL_SUBMISSION'):
+                    s.learner_turn(ref)
+                native.tick(5)
+                event = native.external('external-1', 'prompt-1', 'External submitted reply')
+                with self.assertRaisesRegex(Rejected, 'OUTSTANDING_QUESTION'):
+                    native.inbound(dict(event, reply_to='unrelated'))
+                native.a00 = Conversation(native.a00.root, 'a05-tutor', native.now)
+                self.assertEqual(native.receipt, native.a00.latest(native.route)[0])
+                native.receipt = native.a00.on_message(native.route['connection'], {
+                    'platformChannelId': native.route['channel'], 'threadKey': native.route['thread'],
+                    'authorId': native.route['sender'], 'platformMessageId': event['message_id'],
+                    'replyTo': {'messageId': event['reply_to']}, 'text': event['text']},
+                    event['received_at'])
+                received = native.receipt
+                native.inbound(event)
+                self.assertEqual(received, native.receipt)
+                with self.assertRaisesRegex(Rejected, 'INBOUND_CONFLICT'):
+                    native.inbound(dict(event, text='revised'))
+                slot['event'] = native.a00.tutor_response(native.route, native.receipt, ref)
+                self.assertEqual(self.timing(7, 2, 5)['waiting_seconds'],
+                                 slot['event']['timing']['waiting_seconds'])
                 ref = s.learner_turn(ref)
+            else:
+                native.complete(ref, status='visible' if kind == 'feedback' else 'active')
+                if kind == 'feedback':
+                    native.message(s, 'feedback-1')
         done = s.report(ref)
         self.assertEqual('completed', done['status'])
         report = json.loads(publication.read_published(s.delivery.root, done['report']['artifact_path']))
@@ -168,7 +286,10 @@ print(session.recover(state['checkpoint'])['status'])
 
     def test_assessment_and_next_profile_and_plan(self):
         plan = self.plan('adjust', True)
-        a05_root, exposure = self.complete_tutoring(plan)
+        slot = {}
+        session = self.session(plan, slot)
+        native = NativeBoundary(self.root(), self.f.registry, session, plan)
+        a05_root, exposure = self.complete_tutoring(plan, slot, session, native)
         received = self.receive(plan, 'a06-assessor')
         historical = self.f.fixture.t
         # Separately authorized originals for the existing A02 lineage verifier.
@@ -194,21 +315,43 @@ print(session.recover(state['checkpoint'])['status'])
             submitted_response=lambda: external.get('response'), current_assessment_scope=lambda: current.get('scope'))
         generation = semantic_packets.execute(d, 'generation')
         data = generation['packet']['data']
+        record = prospective.verified_plan(d)
+        metric = record['adaptation']['experiment']['metric']
+        self.assertEqual({key: metric[key] for key in
+                          ('objective_id', 'construct', 'inclusion_rules', 'exclusion_rules')},
+                         data['coverage_requirements'])
+        self.assertEqual({'assignment', 'assignment_sha256', 'knowledge', 'curriculum',
+                          'coverage_requirements'}, set(data))
+        envelope = native.task('generate', generation, d.root)['packet']
+        self.assertEqual({'agent', 'assignment', 'binding', 'input', 'delegation_limit'}, set(envelope))
+        self.assertEqual(generation, json.loads(publication.read_published(d.root,
+                         envelope['input']['artifact_path'])))
         keys = historical.generate(data['assignment'], data['knowledge'], data['curriculum'], counts=(1,))
         with self.assertRaisesRegex(Rejected, 'E_SEMANTIC_PACKET_DIGEST'):
             semantic_packets.execute(d, 'generation', dict(packet_sha256='stale', output=keys))
         instrument = semantic_packets.execute(d, 'generation',
             dict(packet_sha256=generation['packet_sha256'], output=keys))
+        native.complete(d.recover()[1])
         response = dict(d.base, assessment_sha256=sha(encode(instrument)), answers={'q1': 'External fixture response'})
         with self.assertRaises(FileNotFoundError):
             d.submit(response)
         selection = semantic_packets.execute(d, 'selection')
+        native.task('select', selection, d.root)
+        with self.assertRaisesRegex(Rejected, 'CONVERSATION_STAGE'):
+            native.a00.prepare_message(native.route, native.receipt, d)
         data = selection['packet']['data']
         frozen = semantic_packets.execute(d, 'selection', dict(packet_sha256=selection['packet_sha256'],
             output=historical.p.select(data['rubric'], data['rules'])))
         with self.assertRaisesRegex(Rejected, 'E_EXTERNAL_SUBMISSION'):
             d.submit(response)
-        external['response'] = deepcopy(response)
+        native.complete(prospective.verify(d))
+        effect = native.message(d, 'assessment-1')
+        self.assertEqual({'instructions', 'items'}, set(effect['packet']))
+        self.assertEqual(frozen, effect['checkpoint_to_send'])
+        native.tick()
+        event = native.external('external-2', 'assessment-1', 'External fixture response')
+        observed = native.inbound(event)
+        external['response'] = dict(response, answers={'q1': observed['text']})
         current.pop('scope')
         with self.assertRaisesRegex(Rejected, 'E_CONTINUOUS_ASSESSMENT_AUTHORITY'):
             d.submit(response)
@@ -218,9 +361,11 @@ print(session.recover(state['checkpoint'])['status'])
         self.assertEqual({'keyset', 'responses', 'keyset_sha256', 'responses_sha256'},
                          set(d.grading_input(digest)))
         grading = semantic_packets.execute(d, 'grading', responses_sha256=digest)
+        native.task('grade', grading, d.root)
         data = grading['packet']['data']
         result = semantic_packets.execute(d, 'grading', dict(packet_sha256=grading['packet_sha256'],
             output=historical.judge(data['keyset'], data['responses'])), responses_sha256=digest)
+        native.complete(result)
         self.assertEqual(frozen, prospective.verify(d))
         # After blind grading, the custodian receives authorized procedural evidence
         # through a separate attachment. It was never visible in a grading packet.
@@ -248,16 +393,24 @@ print(session.recover(state['checkpoint'])['status'])
         delivery = self.transfer(d.root, a03_root, ref)
         a03 = custody.Received(a03_root, d.registry, 'a03-consumer', 'a03-owned', lambda: delivery)
         original = json.loads(publication.read_published(self.f.root, self.f.source['profile']['artifact_path']))
+        native.task('analyse', delivery, a03_root)
         next_profile = a03.complete(lambda _: original['analysis'])
+        native.complete(a03.complete(missing))
         self.assertEqual(self.f.source['profile'], next_profile['previous'])
         self.assertFalse(list(a03_root.rglob('answer-key.json')))
         ref = continuous.issue(a03, next_profile, 'a03-owned', 'a04-consumer', 'a04-owned')
         a04_delivery = self.transfer(a03_root, self.f.root, ref)
         a04 = continuous.Received(self.f.root, d.registry, 'a04-consumer', 'a04-owned',
                                   lambda: a04_delivery, self.f.authority)
-        next_plan = a04.complete(self.f.response(a04.complete(), 'defer'))
+        adaptation = a04.complete()
+        native.task('adapt', adaptation, self.f.root)
+        next_plan = a04.complete(self.f.response(adaptation, 'defer'))
         self.assertEqual(plan['plan'], next_plan['previous'])
+        native.complete(a04.complete())
         self.assertEqual(next_plan, a04.complete())
+        state = native.a00.restore(native.route, native.receipt)
+        self.assertEqual('completed', state['stage'])
+        self.assertEqual(next_plan, state['handoff'])
         (received.root / plan['plan']['artifact_path']).write_bytes(b'{}')
         with self.assertRaises(Rejected):
             prospective.verify(d)

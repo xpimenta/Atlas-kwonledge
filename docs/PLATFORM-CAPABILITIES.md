@@ -163,3 +163,12 @@ A publicação inicial foi rejeitada e dois ponteiros exigiram reconciliação
 manual autorizada. A decisão foi defer, sem intervenção e com hipótese
 inconclusiva. O registo inclui os limites da evidência reportada e a
 compatibilidade offline subsequente. [Action 120](A120-CONTINUOUS-LEARNING-EXECUTION.md)
+
+## Action 122 — entrada conversacional WhatsApp
+
+A Action 121 fica registada como evidência parcial reportada. A interface pública
+do agente na versão instalada ainda precisa de demonstrar associação por ID,
+confirmação do envio e retoma do checkpoint por evento autenticado. A consulta
+upstream estabelece a forma do evento interno e as limitações de confirmação,
+enquanto a Action 122 verifica os contratos apenas offline.
+[Investigação e limites](A122-MVP-LEARNING-ORCHESTRATION.md)

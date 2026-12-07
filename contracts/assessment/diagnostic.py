@@ -171,19 +171,27 @@ class Diagnostic:
 
     def generation_input(self):
         """Guarded input handoff immediately before a native semantic turn."""
+        rules = None
         if self.version in PROSPECTIVE_VERSIONS:
             from . import prospective
-            prospective.verified_plan(self)
+            record = prospective.verified_plan(self)
+            if self.continuous_delivery is not None:
+                rules = prospective.content_rules(record)
         knowledge, curriculum = self.context()
         if self.version in (MULTI_VERSION, *PROSPECTIVE_VERSIONS):
             require(curriculum['coverage'] != 'uncovered', 'E_INSUFFICIENT_COVERAGE')
+        if rules is not None:
+            objective = curriculum['assessments'].get(rules['objective_id'])
+            require(objective is not None and objective['contribution'] is not None and
+                    objective['supporting_units'], 'E_INSUFFICIENT_CONSTRUCT_COVERAGE')
         self.save('assignment', self.assignment, 'assignment')
         try:
             self.read('answer-key', 'keyset')
         except FileNotFoundError:
             return self.guard('learner.process', lambda: {
                 'assignment': deepcopy(self.assignment), 'assignment_sha256': sha(encode(self.assignment)),
-                'knowledge': knowledge, 'curriculum': curriculum})
+                'knowledge': knowledge, 'curriculum': curriculum,
+                **({'coverage_requirements': rules} if rules is not None else {})})
         return {'existing_assessment': self.freeze(lambda *_: None)}
 
     def grading_input(self, responses_sha256):

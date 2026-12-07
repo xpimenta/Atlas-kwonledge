@@ -1,0 +1,438 @@
+"""A00 durable boundary for authenticated native adapters. Performs no native calls."""
+from copy import deepcopy
+from datetime import datetime
+
+from ..assessment import prospective
+from ..curriculum import publication
+from ..extraction.contract import decode, encode, require, sha
+from ..identity import authorization
+from ..research.persistence import publish_bytes
+
+TASKS = {
+    'tutor': ('A05', 'tutoring'),
+    'generate': ('A06', 'assessment'),
+    'select': ('A06', 'assessment'),
+    'grade': ('A06', 'assessment'),
+    'analyse': ('A03', 'analysis'),
+    'adapt': ('A04', 'strategy'),
+    'explore': ('A01', 'curriculum'),
+    'curriculum': ('A02', 'curriculum'),
+}
+NEXT = dict(generate='select', select='assessment-question', grade='analyse',
+            analyse='adapt', adapt='completed', explore='curriculum', curriculum='blocked')
+MESSAGES = {'tutor-question': ('tutor', 'tutoring'),
+            'tutor-message': ('tutor', 'tutoring'),
+            'assessment-question': ('grade', 'assessment')}
+ROUTE = ('connection', 'channel', 'thread', 'sender')
+SCOPES = {scope for _, scope in TASKS.values()} | {'messaging'}
+
+
+def digest(value):
+    return sha(encode(value))
+
+
+def instant(value):
+    if value is None:
+        return None
+    require(isinstance(value, str), 'E_CLOCK_FORMAT')
+    stamp = datetime.fromisoformat(value[:-1] + '+00:00' if value.endswith('Z') else value)
+    require(stamp.utcoffset() is not None, 'E_CLOCK_ZONE')
+    return stamp
+
+
+def interval(start, end):
+    if start is None or end is None:
+        return None
+    seconds = (instant(end) - instant(start)).total_seconds()
+    require(seconds >= 0, 'E_CLOCK_ORDER')
+    return seconds
+
+
+class Conversation:
+    """One trusted, serialized operator/adapter writer per workspace.
+
+    The writer authenticates registry edits, native receipts and ingress out of
+    band. Methods are capability boundaries for that writer, never model tools.
+    """
+
+    def __init__(self, root, principal, clock):
+        self.root = root
+        self.principal = principal
+        self.clock = clock
+
+    def _read(self, path):
+        data = publication.read_published(self.root, path)
+        return decode(data, publication.MAX_BYTES), sha(data)
+
+    def _append(self, prefix, previous, value):
+        revision = 0 if previous is None else previous['revision'] + 1
+        path = f'{prefix}/{revision}.json'
+        data = encode(dict(revision=revision, previous=previous, value=value))
+        require(len(data) <= publication.MAX_BYTES, 'E_ARTIFACT_LIMIT')
+        # Exclusive publication also rejects identical competing preparations.
+        publish_bytes(self.root, path, data)
+        return dict(revision=revision, sha256=sha(data))
+
+    def _load(self, prefix, receipt):
+        require(type(receipt['revision']) is int and receipt['revision'] >= 0, 'E_CONVERSATION_CHECKPOINT')
+        record, checksum = self._read(f"{prefix}/{receipt['revision']}.json")
+        require(checksum == receipt['sha256'] and record['revision'] == receipt['revision'],
+                'E_CONVERSATION_CHECKPOINT')
+        try:
+            self._read(f"{prefix}/{record['revision'] + 1}.json")
+        except FileNotFoundError:
+            return record['value']
+        require(False, 'E_STALE_CHECKPOINT')
+
+    def _latest(self, prefix):
+        revision = 0
+        current = None, None
+        while True:
+            try:
+                record, checksum = self._read(f'{prefix}/{revision}.json')
+            except FileNotFoundError:
+                return current
+            require(record['revision'] == revision and record['previous'] == current[1],
+                    'E_CONVERSATION_CHAIN')
+            current = record['value'], dict(revision=revision, sha256=checksum)
+            revision += 1
+
+    def registry(self):
+        return self._latest('artifacts/a00-conversation/registry')
+
+    def latest(self, route):
+        participant, _, _ = self.resolve(route, 'context.read')
+        _, receipt = self._latest(self._prefix(participant['assignment']))
+        require(receipt is not None, 'E_CONVERSATION_MISSING')
+        return receipt, self.restore(route, receipt)
+
+    def revise_registry(self, previous, identity, participants, grants):
+        """Operator replaces the current snapshot explicitly, retaining every revision."""
+        authorization.validate(identity, 'registry')
+        for row in participants:
+            require(set(row) == {*ROUTE, 'participant', 'binding', 'assignment', 'state'}
+                    and row['state'] in ('active', 'revoked')
+                    and all(isinstance(row[k], str) and row[k] for k in (*ROUTE, 'participant', 'assignment')),
+                    'E_PARTICIPANT_FIELDS')
+            authorization.validate(row['binding'], 'binding')
+        for row in grants:
+            require(set(row) == {'assignment', 'participant', 'binding', 'scope', 'resource', 'state'}
+                    and row['state'] in ('active', 'revoked') and row['scope'] in SCOPES,
+                    'E_CONVERSATION_GRANT')
+            authorization.validate(row['binding'], 'binding')
+        require(previous == self.registry()[1], 'E_STALE_REGISTRY')
+        return self._append('artifacts/a00-conversation/registry', previous,
+                            dict(identity=identity, participants=participants, grants=grants))
+
+    def resolve(self, route, operation='learner.process'):
+        registry, revision = self.registry()
+        require(registry is not None and set(route) == set(ROUTE), 'E_PARTICIPANT_ROUTE')
+        participant = authorization.one([p for p in registry['participants']
+                                         if all(p[k] == route[k] for k in ROUTE)])
+        binding = participant['binding']
+        authorization.authorize(registry['identity'],
+                                {**binding, 'principal_id': self.principal, 'operation': operation})
+        return participant, registry['grants'], revision
+
+    def _authorize(self, state, scope=None, resource=None, operation='learner.process'):
+        participant, grants, revision = self.resolve(state['route'], operation)
+        keys = ('assignment', 'participant', 'binding')
+        require(all(participant[k] == state[k] for k in keys), 'E_PARTICIPANT_CHANGED')
+        if scope is not None:
+            authorization.one([g for g in grants if g['scope'] == scope and
+                               g['resource'] == resource and all(g[k] == state[k] for k in keys)])
+        return revision
+
+    @staticmethod
+    def _prefix(assignment):
+        return f'artifacts/a00-conversation/assignments/{digest(assignment)}'
+
+    def _save(self, state, previous):
+        state['registry_revision'] = self._authorize(state, operation='artifact.persist')
+        return self._append(self._prefix(state['assignment']), previous, state)
+
+    def restore(self, route, receipt):
+        participant, _, _ = self.resolve(route, 'context.read')
+        state = self._load(self._prefix(participant['assignment']), receipt)
+        require(state['route'] == route, 'E_PARTICIPANT_CHANGED')
+        self._authorize(state, operation='context.read')
+        return state
+
+    def start(self, route, delivery, plan, minutes):
+        participant, _, _ = self.resolve(route)
+        source, record, _ = delivery.load(plan)
+        require(source['binding'] == participant['binding'], 'E_CONVERSATION_OWNER')
+        adaptation = record['adaptation']
+        intervention = adaptation['intervention']
+        deferred = adaptation['decision'] == 'defer' or intervention is None
+        require(deferred or (type(minutes) is int and
+                intervention['minutes'] <= minutes <= record['authority']['minutes']),
+                'E_CONVERSATION_BUDGET')
+        state = dict(assignment=participant['assignment'], participant=participant['participant'],
+                     binding=participant['binding'], route=route, plan=plan, stage='deferred' if deferred else 'tutor',
+                     minutes=None if deferred else minutes, started_at=None, waiting=[], active=[], active_unknown=False,
+                     history=[], inbound={}, effect=None, interrupted=False, handoff=source)
+        return self._save(state, None)
+
+    def timing(self, state, at):
+        elapsed = interval(state['started_at'], at)
+        waits = [interval(start, end) for start, end in state['waiting']]
+        waiting = None if elapsed is None or None in waits else sum(waits)
+        effect = state['effect']
+        if effect and effect['status'] == 'waiting':
+            waits.append(interval(effect['observed_at'], at))
+            waiting = None if elapsed is None or None in waits else sum(waits)
+        active = (sum(interval(*span) for span in state['active'])
+                  if state['active'] and not state['active_unknown'] else None)
+        require(elapsed is None or (active or 0) + (waiting or 0) <= elapsed, 'E_CLOCK_TOTAL')
+        return dict(elapsed_seconds=elapsed, active_seconds=active, waiting_seconds=waiting)
+
+    def _budget(self, state, at):
+        if state['history']:
+            interval(state['history'][-1]['completed_at'], at)
+        elapsed = self.timing(state, at)['elapsed_seconds']
+        require(elapsed is not None and elapsed < state['minutes'] * 60, 'E_CONVERSATION_TIME_LIMIT')
+
+    def _prepare(self, route, receipt, scope, resource, effect):
+        state = self.restore(route, receipt)
+        require(not state['interrupted'] and state['effect'] is None, 'E_RECONCILE_FIRST')
+        require(state['stage'] == effect['stage'], 'E_CONVERSATION_STAGE')
+        if effect['kind'] == 'task':
+            packet_digest = effect['packet']['input']['artifact_sha256']
+            require(all(old['kind'] != 'task' or old['stage'] != state['stage'] or
+                        old['packet']['input']['artifact_sha256'] != packet_digest
+                        for old in state['history']), 'E_SEMANTIC_REPLAY')
+        revision = self._authorize(state, scope, resource)
+        at = self.clock()
+        if state['started_at'] is not None or state['history']:
+            self._budget(state, at)
+        else:
+            require(state['stage'] == 'tutor' and instant(at) is not None, 'E_CONVERSATION_TIME_LIMIT')
+        state['effect'] = dict(effect, status='uncertain', prepared_at=at, scope=scope,
+                               resource=resource, authority_revision=revision, checkpoint=receipt,
+                               packet_sha256=digest(effect['packet']))
+        return self._save(state, receipt)
+
+    def prepare_task(self, route, receipt, stage, packet):
+        """Reference a prepared packet kept in its authorized specialist workspace."""
+        require(set(packet) == {'artifact_path', 'artifact_sha256'} and
+                isinstance(packet['artifact_path'], str) and packet['artifact_path'] and
+                isinstance(packet['artifact_sha256'], str) and
+                len(packet['artifact_sha256']) == 64 and
+                all(value in '0123456789abcdef' for value in packet['artifact_sha256']),
+                'E_TASK_PACKET_REFERENCE')
+        agent, scope = TASKS[stage]
+        state = self.restore(route, receipt)
+        request = dict(agent=agent, assignment=state['assignment'], binding=state['binding'],
+                       input=packet, delegation_limit=0)
+        return self._prepare(route, receipt, scope, state['plan'],
+                             dict(kind='task', stage=stage, packet=request))
+
+    def prepare_message(self, route, receipt, consumer):
+        state = self.restore(route, receipt)
+        stage = state['stage']
+        require(stage in MESSAGES, 'E_CONVERSATION_STAGE')
+        _, scope = MESSAGES[stage]
+        handoff = state['handoff']
+        self._authorize(state, scope, state['plan'])
+        if stage in ('tutor-question', 'tutor-message'):
+            require(consumer.execution['plan'] == state['plan'], 'E_CONVERSATION_PLAN')
+            record = consumer.recover(handoff)
+            expected = 'waiting-for-response' if stage == 'tutor-question' else 'active'
+            require(record['status'] == expected and
+                    record['turns'][-1]['kind'] in ('participation_request', 'explanation',
+                                                  'worked_example', 'feedback', 'adaptation') and
+                    record['execution']['binding'] == state['binding'], 'E_CONVERSATION_QUESTION')
+            view = {'text': record['turns'][-1]['text']}
+        else:
+            frozen = prospective.verify(consumer)
+            require(handoff == frozen and frozen['plan'] == state['plan'] and
+                    frozen['binding'] == state['binding'], 'E_CONVERSATION_MEMBERSHIP')
+            _, assessment, _ = consumer.recover()
+            view = {key: assessment[key] for key in ('instructions', 'items')}
+        return self._prepare(route, receipt, 'messaging', state['plan'],
+                             dict(kind='message', stage=stage, packet=view, checkpoint_to_send=handoff))
+
+    def dispatch(self, route, receipt, send):
+        """Invoke a native callback once, with a durable claim before the effect."""
+        state = self.restore(route, receipt)
+        effect = state['effect']
+        require(not state['interrupted'] and effect and effect['status'] == 'uncertain'
+                and 'claimed_at' not in effect, 'E_RECONCILE_FIRST')
+        if effect['kind'] == 'message':
+            self._authorize(state, MESSAGES[state['stage']][1], state['plan'])
+        self._authorize(state, effect['scope'], effect['resource'])
+        at = self.clock()
+        interval(effect['prepared_at'], at)
+        if not state['history'] and state['stage'] == 'tutor':
+            require(instant(at) is not None, 'E_CONVERSATION_TIME_LIMIT')
+        else:
+            self._budget(state, at)
+        effect['claimed_at'] = at
+        claimed = self._save(state, receipt)
+        # An exception leaves the durable claim uncertain.
+        self._authorize(state, effect['scope'], effect['resource'])
+        if effect['kind'] == 'message':
+            self._authorize(state, MESSAGES[state['stage']][1], state['plan'])
+        if state['started_at'] is not None:
+            self._budget(state, self.clock())
+        return claimed, send(deepcopy(effect), deepcopy(route), claimed)
+
+    def observe(self, route, receipt, status, native_id, at):
+        """Record authenticated evidence for the prepared effect and native ID."""
+        state = self.restore(route, receipt)
+        effect = state['effect']
+        require(effect and 'claimed_at' in effect and isinstance(native_id, str) and native_id and
+                (effect['status'], status) in {('uncertain', 'queued'), ('uncertain', 'delivered'),
+                                               ('queued', 'delivered')} and
+                effect.get('native_id', native_id) == native_id, 'E_NATIVE_RECEIPT')
+        interval(effect['claimed_at'], at)
+        interval(effect.get('observed_at'), at)
+        if effect['kind'] == 'message':
+            require(all(old['kind'] != 'message' or old.get('native_id') != native_id
+                        for old in state['history']), 'E_NATIVE_MESSAGE_REUSED')
+        effect.update(status=status, native_id=native_id, observed_at=at)
+        if status == 'delivered' and effect['kind'] == 'message':
+            if state['stage'] == 'tutor-message':
+                return self._advance(state, receipt, 'tutor', state['handoff'])
+            effect['status'] = 'waiting'
+        return self._save(state, receipt)
+
+    def on_message(self, connection, message, received_at):
+        """Map one authenticated OpenBot InboundMessage into the waiting checkpoint."""
+        quote = message.get('replyTo') or {}
+        route = dict(connection=connection, channel=message['platformChannelId'],
+                     thread=message['threadKey'], sender=message['authorId'])
+        receipt, _ = self.latest(route)
+        return self.inbound(route, receipt, dict(message_id=message['platformMessageId'],
+                            reply_to=quote.get('messageId'), received_at=received_at,
+                            text=message['text']))
+
+    def inbound(self, route, receipt, event):
+        state = self.restore(route, receipt)
+        require(set(event) == {'message_id', 'reply_to', 'received_at', 'text'} and
+                all(isinstance(event[k], str) and event[k].strip() for k in
+                    ('message_id', 'reply_to', 'text')), 'E_INBOUND_EVENT')
+        message_id = event['message_id']
+        # Local receive timestamps can differ on replay. Preserve the first one.
+        checksum = digest({key: event[key] for key in ('message_id', 'reply_to', 'text')})
+        if message_id in state['inbound']:
+            require(state['inbound'][message_id] == checksum, 'E_INBOUND_CONFLICT')
+            return receipt
+        effect = state['effect']
+        require(not state['interrupted'] and effect and effect['status'] == 'waiting' and
+                effect['native_id'] == event['reply_to'] and message_id != event['reply_to'],
+                'E_OUTSTANDING_QUESTION')
+        stage, scope = MESSAGES[state['stage']]
+        self._authorize(state, scope, state['plan'])
+        self._authorize(state, 'messaging', state['plan'])
+        self._budget(state, self.clock())
+        interval(effect['observed_at'], event['received_at'])
+        interval(event['received_at'], self.clock())
+        state['waiting'].append([effect['observed_at'], event['received_at']])
+        state['inbound'][message_id] = checksum
+        response = dict(event, checkpoint=effect['checkpoint_to_send'], binding=state['binding'],
+                        event_id=message_id)
+        return self._advance(state, receipt, stage, response)
+
+    def tutor_response(self, route, receipt, checkpoint):
+        state = self.restore(route, receipt)
+        self._authorize(state, 'tutoring', state['plan'])
+        require(state['stage'] == 'tutor' and state['history'] and
+                state['history'][-1]['stage'] == 'tutor-question', 'E_EXTERNAL_SUBMISSION')
+        event = state['handoff']
+        require(event['checkpoint'] == checkpoint, 'E_EXTERNAL_SUBMISSION')
+        self._budget(state, self.clock())
+        timing = self.timing(state, event['received_at'])
+        require(None not in timing.values(), 'E_CONVERSATION_TIME_UNKNOWN')
+        return dict(event, timing={**{key: int(value) for key, value in timing.items()},
+                                   'time_source': 'authenticated runtime observations'})
+
+    def _advance(self, state, receipt, stage, handoff):
+        at = self.clock()
+        interval(state['effect']['claimed_at'], at)
+        state['history'].append(dict(state['effect'], completed_with=handoff, completed_at=at))
+        state.update(stage=stage, handoff=handoff, effect=None)
+        return self._save(state, receipt)
+
+    def complete_task(self, route, receipt, recover):
+        """Recover exact published output via the stage's read-only contract verifier."""
+        state = self.restore(route, receipt)
+        effect = state['effect']
+        require(not state['interrupted'] and effect and effect['kind'] == 'task' and
+                'claimed_at' in effect, 'E_TASK_RECOVERY')
+        self._authorize(state, effect['scope'], state['plan'])
+        result = recover(deepcopy(effect))
+        stage = state['stage']
+        require(result['binding'] == state['binding'], 'E_CONVERSATION_OWNER')
+        require(result.get('packet_sha256') == effect['packet_sha256'] and
+                result.get('checkpoint') == effect['checkpoint'] and
+                result.get('task_id') == effect.get('native_id', result.get('task_id')),
+                'E_TASK_CORRELATION')
+        task_id = result.get('task_id')
+        if task_id is not None:
+            require(isinstance(task_id, str) and task_id, 'E_NATIVE_RECEIPT')
+            effect['native_id'] = task_id
+        handoff = result['handoff']
+        if result.get('insufficient'):
+            require(stage in ('tutor', 'generate', 'select') and
+                    result['insufficient'] in ('sources', 'coverage'), 'E_CURRICULUM_ROUTE')
+            next_stage = 'explore' if result['insufficient'] == 'sources' else 'curriculum'
+        elif stage == 'tutor':
+            state['active_unknown'] |= not effect.get('active_measured', False)
+            next_stage = {'active': 'tutor', 'visible': 'tutor-message',
+                          'waiting-for-response': 'tutor-question',
+                          'completed': 'generate'}[result['status']]
+        else:
+            next_stage = NEXT[stage]
+        return self._advance(state, receipt, next_stage, handoff)
+
+    def tutoring_started(self, route, receipt, at):
+        """Record the runtime's actual tutoring start, separately from enqueue."""
+        state = self.restore(route, receipt)
+        effect = state['effect']
+        require(not state['history'] and state['stage'] == 'tutor' and effect and
+                'claimed_at' in effect and state['started_at'] is None and
+                interval(effect['claimed_at'], at) is not None and
+                interval(at, self.clock()) is not None, 'E_TUTORING_START_TIME')
+        self._authorize(state, 'tutoring', state['plan'])
+        state['started_at'] = at
+        return self._save(state, receipt)
+
+    def measure_active(self, route, receipt, started_at, ended_at):
+        """Record an authenticated actual tutoring work interval for the outstanding task."""
+        state = self.restore(route, receipt)
+        effect = state['effect']
+        require(effect and effect['kind'] == 'task' and state['stage'] == 'tutor'
+                and 'claimed_at' in effect and None not in (started_at, ended_at),
+                'E_ACTIVE_INTERVAL')
+        self._authorize(state, 'tutoring', state['plan'])
+        interval(effect['claimed_at'], started_at)
+        require(interval(state['started_at'], started_at) is not None, 'E_ACTIVE_INTERVAL')
+        if state['active']:
+            interval(state['active'][-1][1], started_at)
+        interval(started_at, ended_at)
+        require(interval(ended_at, self.clock()) is not None, 'E_ACTIVE_INTERVAL')
+        state['active'].append([started_at, ended_at])
+        effect['active_measured'] = True
+        return self._save(state, receipt)
+
+    def interrupt(self, route, receipt, reason):
+        state = self.restore(route, receipt)
+        require(not state['interrupted'], 'E_INTERRUPTED')
+        at = self.clock()
+        instant(at)
+        state['interrupted'] = dict(reason=reason, at=at)
+        state.setdefault('interruptions', []).append(state['interrupted'])
+        return self._save(state, receipt)
+
+    def resume(self, route, receipt):
+        state = self.restore(route, receipt)
+        require(state['interrupted'], 'E_NOT_INTERRUPTED')
+        at = self.clock()
+        if state['started_at'] is not None or state['history']:
+            self._budget(state, at)
+        interval(state['interrupted']['at'], at)
+        state['interruptions'].append(dict(resumed_at=at))
+        state['interrupted'] = False
+        return self._save(state, receipt)

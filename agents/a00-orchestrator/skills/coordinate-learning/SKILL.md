@@ -33,3 +33,9 @@ metadata:
 
 See EXECUTION.md and contracts/orchestration/README.md. No live execution is
 implied by preparing a packet or by offline tests.
+
+For the opt-in A04 0.3.0 conversational cycle, use
+[CONVERSATIONAL-EXECUTION.md](CONVERSATIONAL-EXECUTION.md) and
+`contracts.orchestration.conversation.Conversation`. The operator and trusted
+native adapter own registry revisions, authenticated events and native effects.
+The historical procedure above remains available for AssessmentCompleted 0.3.0.

@@ -14,7 +14,7 @@ FIELDS = {
 FILES = {'generation': 'GENERATE', 'selection': 'SELECT', 'grading': 'GRADE'}
 
 
-def output_schema(stage):
+def output_schema(stage, *, allow_insufficient=False):
     """Project only the authoritative output definition and its reachable refs."""
     require(stage in FIELDS, 'E_SEMANTIC_STAGE')
     if stage == 'selection':
@@ -38,14 +38,32 @@ def output_schema(stage):
         return {key: expand(value, scope) for key, value in node.items()}
 
     result = {'$schema': 'https://json-schema.org/draft/2020-12/schema', **expand(schema, resolver)}
+    if allow_insufficient:
+        require(stage == 'generation', 'E_SEMANTIC_STAGE')
+        result = {'$schema': result.pop('$schema'), 'anyOf': [result, {'type': 'null'}]}
     Draft202012Validator.check_schema(result)
     return result
 
 
+def input_fields(stage, data):
+    if stage == 'generation' and 'coverage_requirements' in data:
+        return FIELDS[stage] | {'coverage_requirements'}
+    return FIELDS[stage]
+
+
+def instructions(stage, data):
+    filename = FILES[stage] + '-0.5.0.md'
+    if stage == 'generation' and 'coverage_requirements' in data:
+        return ((INSTRUCTIONS / filename).read_text() + '\n' +
+                (INSTRUCTIONS / 'CONTINUOUS-COVERAGE.md').read_text())
+    return (INSTRUCTIONS / filename).read_text()
+
+
 def packet(stage, data):
-    require(stage in FIELDS and set(data) == FIELDS[stage], 'E_SEMANTIC_INPUT')
-    result = dict(stage=stage, instructions=(INSTRUCTIONS / (FILES[stage] + '-0.5.0.md')).read_text(),
-                  data=deepcopy(data), output_schema=output_schema(stage))
+    require(stage in FIELDS and set(data) == input_fields(stage, data), 'E_SEMANTIC_INPUT')
+    result = dict(stage=stage, instructions=instructions(stage, data),
+                  data=deepcopy(data), output_schema=output_schema(
+                      stage, allow_insufficient='coverage_requirements' in data))
     check(result)
     return result
 
@@ -54,13 +72,17 @@ def check(value):
     """Fail closed immediately before dispatch; compare against current sources."""
     require(set(value) == {'stage', 'instructions', 'data', 'output_schema'}, 'E_SEMANTIC_PACKET')
     stage = value['stage']
-    require(stage in FIELDS and set(value['data']) == FIELDS[stage], 'E_SEMANTIC_INPUT')
-    require(value['instructions'] == (INSTRUCTIONS / (FILES[stage] + '-0.5.0.md')).read_text(),
+    require(stage in FIELDS and set(value['data']) == input_fields(stage, value['data']), 'E_SEMANTIC_INPUT')
+    require(value['instructions'] == instructions(stage, value['data']),
             'E_SEMANTIC_INSTRUCTIONS')
-    require(value['output_schema'] == output_schema(stage), 'E_SEMANTIC_OUTPUT_CONTRACT')
+    require(value['output_schema'] == output_schema(
+        stage, allow_insufficient='coverage_requirements' in value['data']), 'E_SEMANTIC_OUTPUT_CONTRACT')
     data = value['data']
     require(all(data.values()), 'E_SEMANTIC_INPUT')
     if stage == 'generation':
+        if 'coverage_requirements' in data:
+            rules = data['coverage_requirements']
+            require(set(rules) == set(prospective.CONTENT_RULES), 'E_SEMANTIC_INPUT')
         diagnostic.validate(data['assignment'], 'assignment', '0.5.0')
         require(sha(encode(data['assignment'])) == data['assignment_sha256'], 'E_ASSIGNMENT_DIGEST')
     elif stage == 'selection':
@@ -89,7 +111,7 @@ def execute(d, stage, response=None, *, responses_sha256=None):
     else:
         data = d.grading_input(responses_sha256)
         apply = lambda callback: d.complete(callback, responses_sha256)
-    if set(data) != FIELDS[stage]:
+    if set(data) != input_fields(stage, data):
         return data
     prepared = packet(stage, data)
     digest = sha(encode(prepared))
@@ -106,6 +128,12 @@ def execute(d, stage, response=None, *, responses_sha256=None):
             assignment, knowledge, curriculum = inputs
             current = dict(assignment=assignment, assignment_sha256=sha(encode(assignment)),
                            knowledge=knowledge, curriculum=curriculum)
+            if d.continuous_delivery is not None:
+                rules = prospective.content_rules(prospective.verified_plan(d))
+                current['coverage_requirements'] = rules
+                require(output is None or any(item['objective_id'] == rules['objective_id']
+                                              for item in output['items']),
+                        'E_INSUFFICIENT_CONSTRUCT_COVERAGE')
         elif stage == 'selection':
             rubric, rules = inputs
             current = dict(rubric=rubric, rules=rules)
