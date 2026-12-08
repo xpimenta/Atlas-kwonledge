@@ -2,6 +2,16 @@
 
 Foundation for ADR-011 and ADR-012; synthetic design-time state only. No authentication, database, execution framework or A06 implementation. Existing knowledge contracts remain unchanged.
 
+Identity 0.2.0 preserves the 0.1.0 contracts and adds the terminal `completed`
+goal state plus an optional `data_class` label for synthetic or restricted
+learners. A00 conversational lifecycle APIs append registry revisions for goal
+creation, listing, selection, suspension, resumption and completion. Goal
+creation still requires separate explicit grants before access or processing.
+Only operator-attested synthetic events are accepted for 0.2.0 learners marked
+`data_class: synthetic`; missing labels and restricted learners are blocked from
+that laboratory path. The label is provenance supplied by the trusted operator,
+not an authentication claim.
+
 [Schema](identity-0.1.0.schema.json) defines five explicit contracts:
 
 | Contract | Responsibility |
@@ -12,11 +22,14 @@ Foundation for ADR-011 and ADR-012; synthetic design-time state only. No authent
 | envelope | Versioned binding, artifact type and role-specific payload. Payload semantics remain each future skill's responsibility. |
 | public_reference | Public validated knowledge locator with provenance, reuse permission and explicit applicability to destination goals. No originating learner fields permitted. |
 
+See [identity 0.2.0 schema](identity-0.2.0.schema.json) for the backward-compatible
+goal-completion and learner data-class extension.
+
 IDs are opaque, durable and never reused or derived from display names, role instances, channels or conversations. Goals cannot transfer ownership by editing a record: authorize a new goal and handle migration separately. Registry changes require operator authorization, a new revision and preservation of historical snapshots; this increment supplies no registration or lifecycle mutation API. The fixture is a trusted synthetic operator authorization, not evidence of real identity.
 
 ## Lifecycle
 
-`active` alone permits operations. `unresolved` means identity, ownership or authority has not been established; `ambiguous` means competing resolutions exist; `suspended` is a temporary block pending explicit authorized restoration; `revoked` terminates the binding and requires a newly authorized binding to resume. Missing rows and duplicate matches fail closed, even identical duplicate grants. A state on any learner, goal or grant blocks its affected operation. Suspended or revoked pending work must not resume using its prior authorization. Export, deletion, backups, channel enrollment and lifecycle administration remain future contracts, with separate authorization.
+`active` alone permits operations. `unresolved` means identity, ownership or authority has not been established; `ambiguous` means competing resolutions exist; `suspended` is a temporary block pending explicit authorized restoration; `revoked` terminates the binding and requires a newly authorized binding to resume. Identity 0.2.0 adds terminal `completed` for goals. Missing rows and duplicate matches fail closed, even identical duplicate grants. A state on any learner, goal or grant blocks its affected operation. Suspended or revoked pending work must not resume using its prior authorization. Export, deletion, backups and channel enrollment remain future contracts.
 
 ## Deterministic interface
 

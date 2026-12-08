@@ -25,6 +25,10 @@ class NativeBoundary:
     """Synthetic native adapter with an externally driven clock and ingress."""
 
     def __init__(self, root, registry, session, plan):
+        registry = deepcopy(registry)
+        registry.update(contract_version='0.2.0', revision=registry['revision'] + 1)
+        for learner in registry['learners']:
+            learner['data_class'] = 'synthetic'
         self.at = datetime(2026, 12, 6, tzinfo=timezone.utc)
         self.a00 = Conversation(root, 'a05-tutor', self.now)
         self.route = dict(connection='synthetic-wa', channel='chat', thread='dm', sender='fixture')
@@ -194,9 +198,11 @@ print(session.recover(state['checkpoint'])['status'])
         with self.assertRaisesRegex(Rejected, 'E_EXTERNAL_SUBMISSION'):
             fresh.learner_turn(waiting)
         slot['event'] = dict(checkpoint=waiting, binding=plan['binding'], text='Fixture participant reply',
-                             timing=self.timing(10, 2, 8), event_id='external-1')
+                             timing=self.timing(10, None, None), event_id='external-1')
         resumed = fresh.learner_turn(waiting)
         self.assertEqual('active', s.recover(resumed)['status'])
+        self.assertIsNone(s.recover(resumed)['turns'][-1]['active_seconds'])
+        self.assertIsNone(s.recover(resumed)['turns'][-1]['waiting_seconds'])
         before = self.f.root / plan['plan']['artifact_path']
         original = before.read_bytes()
         stopped = fresh.interrupt(resumed, 'Operator interrupted', self.timing(None, None, None), 'stop')
@@ -207,6 +213,9 @@ print(session.recover(state['checkpoint'])['status'])
         self.assertEqual(1, len(evidence['exposure']))
         self.assertEqual(1, len(evidence['remaining_activities']))
         self.assertIsNone(evidence['time']['elapsed_seconds'])
+        self.assertIsNone(evidence['time']['active_seconds'])
+        self.assertIsNone(evidence['time']['waiting_seconds'])
+        self.assertIsNone(evidence['time']['unclassified_seconds'])
         self.assertEqual(original, before.read_bytes())
         continued = fresh.resume(stopped, 'Authorized resumption', self.timing(15, 2, 8), 'resume')
         self.assertEqual('active', fresh.recover(continued)['status'])

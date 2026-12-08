@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Action 124: record Action 123 as partial reported runtime evidence. Add A00
+  multi-learner/multi-goal lifecycle, per-goal assignments and single active
+  session enforcement with isolated assignment IDs; real-data blocking pending
+  confidentiality evidence;
+  durable single-use response references, native quote
+  compatibility, unknown timing and operator-attested synthetic provenance.
+  Reduce repeated upstream schema validation during historical session recovery
+  without skipping checkpoint/auth checks.
+  [Report](docs/A124-MULTI-LEARNER-GOAL-MVP.md)
+
 - Action 120: add A04 execution custody, continuous A05 tutoring and independent
   A06 assessment against exact 0.3.0 plans. Preserve historical versions and
   publish continuous A06 evidence for A03 profile 0.4.0. Record Action 119

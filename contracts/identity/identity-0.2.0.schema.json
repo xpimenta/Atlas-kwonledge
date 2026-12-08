@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.example/contracts/identity/0.2.0",
+  "$defs": {
+    "registry": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "learners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "learner_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "unresolved",
+                  "ambiguous",
+                  "suspended",
+                  "revoked"
+                ]
+              },
+              "data_class": {
+                "enum": [
+                  "synthetic",
+                  "restricted"
+                ]
+              }
+            },
+            "required": [
+              "learner_id",
+              "state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "goal_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "learner_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "unresolved",
+                  "ambiguous",
+                  "suspended",
+                  "revoked",
+                  "completed"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "goal_id",
+              "learner_id",
+              "state",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "principal_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "learner_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "goal_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "unresolved",
+                  "ambiguous",
+                  "suspended",
+                  "revoked"
+                ]
+              },
+              "operations": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "context.read",
+                    "learner.process",
+                    "artifact.persist",
+                    "knowledge.reuse"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "principal_id",
+              "learner_id",
+              "goal_id",
+              "state",
+              "operations"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "revision",
+        "learners",
+        "goals",
+        "grants"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "principal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "operation": {
+          "enum": [
+            "context.read",
+            "learner.process",
+            "artifact.persist",
+            "knowledge.reuse"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "principal_id",
+        "learner_id",
+        "goal_id",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "contract_version",
+        "learner_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "envelope": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "contract_version": {
+              "const": "0.2.0"
+            },
+            "learner_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "goal_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "contract_version",
+            "learner_id",
+            "goal_id"
+          ],
+          "additionalProperties": false
+        },
+        "artifact_type": {
+          "enum": [
+            "assessment",
+            "profile",
+            "analysis",
+            "plan",
+            "experiment",
+            "session"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contract_version",
+        "binding",
+        "artifact_type",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "public_reference": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "visibility": {
+          "const": "public"
+        },
+        "status": {
+          "const": "validated"
+        },
+        "reuse_authorized": {
+          "const": true
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "applicable_goal_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "visibility",
+        "status",
+        "reuse_authorized",
+        "provenance",
+        "artifact_sha256",
+        "applicable_goal_ids"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

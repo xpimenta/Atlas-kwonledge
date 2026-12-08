@@ -22,6 +22,12 @@ nativa fez parte da Action 122.
    Validar acesso e custódia transitiva em cada workspace; usar os recibos A04→A05,
    A04→A06, A06→A03 e A03→A04 existentes. Usar `start` com o plano publicado e
    orçamento de execução. Defer ou intervenção nula encerram este percurso.
+   Para gerir objetivos, usar `create_goal`, `list_goals`, `select_goal`,
+   `suspend_goal`, `resume_goal` e `complete_goal` apenas com autorização explícita
+   do operador. Seleção mantém um mapa durável de atribuições por objetivo;
+   alternar suspende a interação pendente e `restore_goal` recupera o checkpoint
+   quando o objetivo voltar a estar ativo. `start`/`resume` impedem duas sessões
+   ativas para o mesmo aprendiz. Os novos objetivos necessitam grants próprios.
 3. **Tarefas.** Preparar os pacotes com os consumidores existentes. A00 guarda
    referências e digests dos pacotes custodiados pelos especialistas com
    `prepare_task` e depois `dispatch` regista a tentativa antes de chamar a
@@ -58,6 +64,12 @@ nativa fez parte da Action 122.
    publicação, digest e checkpoint exatos. Uma tarefa em fila, um envio incerto
    ou uma publicação já existente nunca disparam nova semântica automaticamente.
    Quando faltar confirmação, reconciliar com evidência nativa ou parar.
+
+   Uma resposta pode usar `responseReference` fornecido separadamente pelo
+   adaptador quando não há citação nativa; nunca o tratar como autenticação. Para
+   ensaios, `inbound_attested` aceita apenas aprendiz 0.2.0 marcado synthetic e
+   regista a atestação do operador como provenance. Não usar essa via para dados
+   reais nem rotular valores transcritos pelo modelo como metadados nativos.
 
 A integração de produção ainda exige ligar a entrada autenticada e o retorno
 assíncrono da versão instalada, confirmar IDs de mensagem/recibos e relógios e

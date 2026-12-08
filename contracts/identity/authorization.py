@@ -6,10 +6,15 @@ from jsonschema import Draft202012Validator
 from ..extraction.contract import require
 
 VERSION = '0.1.0'
-SCHEMA = json.loads(Path(__file__).with_name('identity-0.1.0.schema.json').read_text())
+SCHEMAS = {version: json.loads(Path(__file__).with_name(f'identity-{version}.schema.json').read_text())
+           for version in ('0.1.0', '0.2.0')}
+SCHEMA = SCHEMAS[VERSION]  # Historical consumers retain the 0.1.0 schema surface.
 
 def validate(value, definition):
-    Draft202012Validator({'$ref': '#/$defs/' + definition, '$defs': SCHEMA['$defs']}).validate(value)
+    version = value.get('contract_version', VERSION) if isinstance(value, dict) else VERSION
+    schema = SCHEMAS.get(version)
+    require(schema is not None, 'E_IDENTITY_VERSION')
+    Draft202012Validator({'$ref': '#/$defs/' + definition, '$defs': schema['$defs']}).validate(value)
 
 def one(rows):
     require(len(rows) == 1, 'E_BINDING_UNRESOLVED_OR_AMBIGUOUS')

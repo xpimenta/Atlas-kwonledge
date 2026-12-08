@@ -63,7 +63,16 @@ class Session:
                               execution=self.execution, revision=0, previous=None, status='active', turns=[]))
 
     def recover(self, reference):
+        # Verify the exact plan and current authorization at both ends of a
+        # recovery. Historical revisions share this immutable execution, so
+        # repeating the full upstream verification for every revision makes
+        # recovery quadratic in schema work without adding a distinct binding.
         self.verify()
+        record = self._recover_chain(reference)
+        self.verify()
+        return record
+
+    def _recover_chain(self, reference):
         record = self.read(reference)
         validate(record)
         require(record['source'] == self.source and record['execution'] == self.execution, 'E_SESSION_BINDING')
@@ -71,7 +80,7 @@ class Session:
         if record['revision'] == 0:
             require(record['previous'] is None and record['turns'] == [] and record['status'] == 'active', 'E_SESSION_INITIAL')
         else:
-            prior = self.recover(record['previous'])
+            prior = self._recover_chain(record['previous'])
             expected = self.transition(prior, record['turns'][-1], record['previous'])
             require(record == expected, 'E_SESSION_PROGRESSION')
         return record

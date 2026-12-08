@@ -138,21 +138,27 @@ class Session:
         for field in TIMES:
             value = turn[field]
             known = [t[field] for t in prior['turns'] if t[field] is not None]
-            require((value is None and kind == 'interruption') or
-                    (type(value) is int and value >= (known[-1] if known else 0)), 'E_SESSION_TIME')
+            require(value is None or (type(value) is int and value >= (known[-1] if known else 0)),
+                    'E_SESSION_TIME')
         elapsed, active, wait = (turn[k] for k in TIMES)
+        require(elapsed is not None or kind == 'interruption', 'E_SESSION_TIME_UNKNOWN')
         require(None in (elapsed, active, wait) or active + wait <= elapsed, 'E_SESSION_TIME_TOTAL')
         if kind != 'interruption':
             limit = self.execution['minutes'] * 60
             require(elapsed <= limit and (elapsed < limit or kind == 'completion'), 'E_SESSION_TIME_EXCEEDED')
-            last = {key: next((t[key] for t in reversed(prior['turns']) if t[key] is not None), 0)
+            last = {key: next((t[key] for t in reversed(prior['turns']) if t[key] is not None), None)
                     for key in TIMES}
-            if resuming and prior['turns'][-1]['active_seconds'] is not None:
+            if resuming and active is not None and prior['turns'][-1]['active_seconds'] is not None:
                 require(active == last['active_seconds'], 'E_SESSION_ACTIVE_TIME')
-            require(active - last['active_seconds'] + wait - last['waiting_seconds']
-                    <= elapsed - last['elapsed_seconds'], 'E_SESSION_TIME_INTERVAL')
-            require(wait == last['waiting_seconds'] or waiting, 'E_SESSION_WAIT_TIME')
-            require(not waiting or active == last['active_seconds'], 'E_SESSION_ACTIVE_TIME')
+            previous_times = tuple(prior['turns'][-1][key] for key in TIMES) if prior['turns'] else ()
+            if None not in (active, wait, elapsed, *previous_times) and len(previous_times) == len(TIMES):
+                require(active - last['active_seconds'] + wait - last['waiting_seconds']
+                        <= elapsed - last['elapsed_seconds'], 'E_SESSION_TIME_INTERVAL')
+            prior_turn = prior['turns'][-1] if prior['turns'] else {}
+            if wait is not None and prior_turn.get('waiting_seconds') is not None:
+                require(wait == last['waiting_seconds'] or waiting, 'E_SESSION_WAIT_TIME')
+            if waiting and active is not None and prior_turn.get('active_seconds') is not None:
+                require(active == last['active_seconds'], 'E_SESSION_ACTIVE_TIME')
         status = {'participation_request': 'waiting-for-response', 'completion': 'completed',
                   'interruption': 'interrupted'}.get(kind, 'active')
         if resuming and waiting:

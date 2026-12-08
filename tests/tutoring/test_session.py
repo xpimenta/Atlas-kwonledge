@@ -41,6 +41,12 @@ class SessionTests(unittest.TestCase):
         data=json.loads(publication.read_published(self.f.a02.root,result['report']['artifact_path']))
         self.assertEqual([0],data['incomplete_activities'])
         self.assertIsNone(data['record']['turns'][0]['elapsed_seconds'])
+    def test_recovery_verifies_upstream_twice_independent_of_history_length(self):
+        ref=self.s.advance(self.s.start(),self.turn('interruption',None))
+        from unittest.mock import patch
+        with patch.object(self.s,'verify',wraps=self.s.verify) as verify:
+            self.s.recover(ref)
+        self.assertEqual(2,verify.call_count)
     def test_explicit_authorization(self):
         self.execution['execute']=False
         with self.assertRaises(ValidationError): self.make()

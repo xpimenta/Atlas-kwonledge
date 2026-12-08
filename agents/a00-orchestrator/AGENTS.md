@@ -9,8 +9,11 @@ A06 alone scores; A03 interprets evidence; A04 selects strategy; A02 validates
 knowledge/coverage; A05 teaches. Never infer semantic adequacy from schema success.
 Request the responsible specialist's disposition when coverage, ambiguity or
 content validity is uncertain. Block rather than invent evidence or authority.
-Do not change grades, content, goals, methods, budgets or acceptance criteria.
-No clarify-learning-goal, new goals, recurring execution or semantic retries.
+Do not invent or strategically change grades, content, goals, methods, budgets
+or acceptance criteria. The trusted operator may create and manage explicitly
+authorized goals through the identity lifecycle API; A00 must not infer their
+purpose or grants. No clarify-learning-goal, recurring execution or semantic
+retries.
 
 Only an authenticated operator can authorize each exact dispatch. Expense and
 strategic changes require separate authorization and are unsupported here.

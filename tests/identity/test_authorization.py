@@ -40,6 +40,27 @@ class IdentityTests(unittest.TestCase):
                 self.check_denied()
             self.registry[table][0]['state'] = 'active'
 
+    def test_identity_0_2_supports_completed_goals_and_keeps_0_1_historical(self):
+        newer = deepcopy(self.registry)
+        newer['contract_version'] = '0.2.0'
+        newer['revision'] += 1
+        newer['goals'].append(dict(goal_id='new-goal', learner_id='synthetic-a',
+                                   state='active', title='Another synthetic goal'))
+        newer['grants'].append(dict(principal_id='synthetic-operator', learner_id='synthetic-a',
+            goal_id='new-goal', state='active', operations=['context.read']))
+        a.validate(newer, 'registry')
+        request = dict(self.request, goal_id='new-goal')
+        request['contract_version'] = '0.1.0'
+        a.authorize(newer, request)
+        completed = deepcopy(newer)
+        completed['goals'][-1]['state'] = 'completed'
+        a.validate(completed, 'registry')
+        with self.assertRaises(Rejected):
+            a.authorize(completed, request)
+        with self.assertRaises(ValidationError):
+            a.validate(dict(self.registry, goals=[dict(self.registry['goals'][0], state='completed')]),
+                       'registry')
+
     def test_cross_learner(self):
         self.request['goal_id'] = 'ai901-b'
         self.check_denied()

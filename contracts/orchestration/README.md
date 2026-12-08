@@ -48,3 +48,12 @@ custody. The ledger contains exact references and immutable checkpoints and
 deduplicates authenticated replies against the outstanding question. Callbacks
 are the boundary to native effects. The contract does not install or run the
 WhatsApp connection. See the [native guide](../../agents/a00-orchestrator/skills/coordinate-learning/CONVERSATIONAL-EXECUTION.md).
+
+Action 124 adds identity 0.2.0 goal lifecycle operations to this same boundary.
+`create_goal`, `list_goals`, `select_goal`, `suspend_goal`, `resume_goal` and
+`complete_goal` append durable identity registry revisions. `select_goal`
+interrupts an active interaction before changing the selected assignment and
+preserves its goal-indexed checkpoint for `restore_goal`. `start` and `resume`
+reject a second active session for the same learner across registered goal
+assignments. Assignment IDs cannot be reused across learner/goal bindings. One
+serialized trusted writer remains required.

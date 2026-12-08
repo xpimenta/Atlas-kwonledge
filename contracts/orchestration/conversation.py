@@ -1,6 +1,7 @@
 """A00 durable boundary for authenticated native adapters. Performs no native calls."""
 from copy import deepcopy
 from datetime import datetime
+from uuid import uuid4
 
 from ..assessment import prospective
 from ..curriculum import publication
@@ -100,27 +101,213 @@ class Conversation:
     def registry(self):
         return self._latest('artifacts/a00-conversation/registry')
 
+    def _operator_goal_context(self, route, goal_id):
+        registry, revision = self.registry()
+        require(registry is not None and set(route) == set(ROUTE), 'E_PARTICIPANT_ROUTE')
+        participant = authorization.one([p for p in registry['participants']
+                                         if all(p[k] == route[k] for k in ROUTE)])
+        binding = participant['binding']
+        owners = [g for g in registry['identity']['goals'] if g['goal_id'] == goal_id]
+        require(len(owners) == 1, 'E_BINDING_UNRESOLVED_OR_AMBIGUOUS')
+        owner = owners[0]
+        require(owner['learner_id'] == binding['learner_id'], 'E_GOAL_OWNER')
+        authorization.one([l for l in registry['identity']['learners']
+                           if l['learner_id'] == binding['learner_id']])
+        self._require_synthetic(registry['identity'], binding)
+        authorization.one([g for g in registry['identity']['grants']
+                           if g['principal_id'] == self.principal and
+                           g['learner_id'] == binding['learner_id'] and g['goal_id'] == goal_id and
+                           'context.read' in g['operations']])
+        return registry, participant, owner, revision
+
+    @staticmethod
+    def _require_synthetic(identity, binding):
+        require(identity.get('contract_version') == '0.2.0', 'E_REAL_DATA_BLOCKED')
+        learner = authorization.one([row for row in identity['learners']
+                                     if row['learner_id'] == binding['learner_id']])
+        require(learner.get('data_class') == 'synthetic', 'E_REAL_DATA_BLOCKED')
+
+    def _append_registry(self, registry, receipt, identity=None, participants=None, grants=None):
+        return self.revise_registry(receipt, identity or registry['identity'],
+                                    registry['participants'] if participants is None else participants,
+                                    registry['grants'] if grants is None else grants)
+
+    def create_goal(self, route, goal_id, title):
+        """Add an operator-created goal to the current learner identity registry."""
+        registry, participant, _, receipt = self._operator_goal_context(
+            route, self._selected_goal(route))
+        require(isinstance(goal_id, str) and goal_id and isinstance(title, str) and title,
+                'E_GOAL_FIELDS')
+        identity = deepcopy(registry['identity'])
+        require(all(goal['goal_id'] != goal_id for goal in identity['goals']), 'E_GOAL_EXISTS')
+        identity.update(contract_version='0.2.0', revision=identity['revision'] + 1)
+        identity['goals'].append(dict(goal_id=goal_id, learner_id=participant['binding']['learner_id'],
+                                      state='active', title=title))
+        return self._append_registry(registry, receipt, identity=identity)
+
+    def list_goals(self, route):
+        registry, participant, _, _ = self._operator_goal_context(route, self._selected_goal(route))
+        learner_id = participant['binding']['learner_id']
+        visible = {grant['goal_id'] for grant in registry['identity']['grants']
+                   if grant['principal_id'] == self.principal and grant['learner_id'] == learner_id
+                   and grant['state'] == 'active' and 'context.read' in grant['operations']}
+        return deepcopy([goal for goal in registry['identity']['goals']
+                         if goal['learner_id'] == learner_id and goal['goal_id'] in visible])
+
+    def _selected_goal(self, route):
+        registry, _ = self.registry()
+        require(registry is not None, 'E_CONVERSATION_MISSING')
+        participant = authorization.one([p for p in registry['participants']
+                                         if all(p[k] == route[k] for k in ROUTE)])
+        return participant['binding']['goal_id']
+
+    def _change_goal_state(self, route, goal_id, new_state, allowed):
+        registry, _, goal, receipt = self._operator_goal_context(route, goal_id)
+        require(goal['state'] in allowed, 'E_GOAL_TRANSITION')
+        identity = deepcopy(registry['identity'])
+        identity.update(contract_version='0.2.0', revision=identity['revision'] + 1)
+        next(goal for goal in identity['goals'] if goal['goal_id'] == goal_id)['state'] = new_state
+        return self._append_registry(registry, receipt, identity=identity)
+
+    def suspend_goal(self, route, goal_id):
+        registry, participant, goal, _ = self._operator_goal_context(route, goal_id)
+        require(goal['state'] == 'active', 'E_GOAL_TRANSITION')
+        assignments = participant.get('goal_assignments', {participant['binding']['goal_id']:
+                            dict(assignment=participant['assignment'], binding=participant['binding'])})
+        selected = assignments.get(goal_id)
+        if selected:
+            current, current_receipt = self._latest(self._prefix(selected['assignment']))
+            if current and not current.get('interrupted') and current['stage'] not in ('completed', 'blocked', 'deferred'):
+                self.interrupt(route, current_receipt, 'goal suspended')
+                registry, _, goal, _ = self._operator_goal_context(route, goal_id)
+        return self._change_goal_state(route, goal_id, 'suspended', ('active',))
+
+    def resume_goal(self, route, goal_id):
+        registry, _, goal, receipt = self._operator_goal_context(route, goal_id)
+        require(goal['state'] == 'suspended', 'E_GOAL_TRANSITION')
+        identity = deepcopy(registry['identity'])
+        identity.update(contract_version='0.2.0', revision=identity['revision'] + 1)
+        next(goal for goal in identity['goals'] if goal['goal_id'] == goal_id)['state'] = 'active'
+        return self._append_registry(registry, receipt, identity=identity)
+
+    def complete_goal(self, route, goal_id):
+        participant = self._operator_goal_context(route, goal_id)[1]
+        assignments = participant.get('goal_assignments', {participant['binding']['goal_id']:
+                            dict(assignment=participant['assignment'], binding=participant['binding'])})
+        if goal_id in assignments:
+            state, _ = self._latest(self._prefix(assignments[goal_id]['assignment']))
+            require(state is None or state['stage'] in ('completed', 'blocked', 'deferred'),
+                    'E_GOAL_SESSION_ACTIVE')
+        return self._change_goal_state(route, goal_id, 'completed', ('active', 'suspended'))
+
+    def _has_active_session(self, learner_id, exclude_assignment=None):
+        registry, _ = self.registry()
+        seen = set()
+        for participant in registry['participants']:
+            if participant['binding']['learner_id'] != learner_id:
+                continue
+            assignments = participant.get('goal_assignments', {participant['binding']['goal_id']:
+                                dict(assignment=participant['assignment'], binding=participant['binding'])})
+            for entry in assignments.values():
+                assignment = entry['assignment']
+                if assignment == exclude_assignment or assignment in seen:
+                    continue
+                seen.add(assignment)
+                state, _ = self._latest(self._prefix(assignment))
+                if state and not state.get('interrupted') and state['stage'] not in ('completed', 'blocked', 'deferred'):
+                    return True
+        return False
+
+    def select_goal(self, route, goal_id, assignment):
+        """Switch the authenticated route to a goal, checkpointing pending work first."""
+        registry, participant, goal, receipt = self._operator_goal_context(route, goal_id)
+        require(goal['state'] == 'active', 'E_GOAL_INACTIVE')
+        owner_binding = dict(contract_version='0.1.0', learner_id=participant['binding']['learner_id'],
+                             goal_id=goal_id)
+        authorization.authorize(registry['identity'], {**owner_binding,
+                                'principal_id': self.principal, 'operation': 'context.read'})
+        require(any(g['assignment'] == assignment and g['participant'] == participant['participant']
+                    and g['binding'] == owner_binding and g['state'] == 'active'
+                    for g in registry['grants']), 'E_GOAL_ASSIGNMENT_GRANT')
+        current_assignment = participant['assignment']
+        if self._has_active_session(participant['binding']['learner_id'], current_assignment):
+            require(False, 'E_LEARNER_SESSION_ACTIVE')
+        current, current_receipt = self._latest(self._prefix(current_assignment))
+        suspended = current_receipt
+        if current and not current.get('interrupted') and current['stage'] not in ('completed', 'blocked', 'deferred'):
+            suspended = self.interrupt(route, current_receipt, 'goal switch')
+            registry, participant, goal, receipt = self._operator_goal_context(route, goal_id)
+        rows = deepcopy(registry['participants'])
+        selected = next(row for row in rows if all(row[k] == route[k] for k in ROUTE))
+        assignments = selected.setdefault('goal_assignments', {
+            selected['binding']['goal_id']: dict(assignment=selected['assignment'], binding=selected['binding'])})
+        existing = assignments.get(goal_id)
+        if existing:
+            require(existing == dict(assignment=assignment, binding=owner_binding), 'E_GOAL_ASSIGNMENT_CHANGED')
+        else:
+            assignments[goal_id] = dict(assignment=assignment, binding=owner_binding)
+        selected.update(binding=owner_binding, assignment=assignment)
+        new_receipt = self._append_registry(registry, receipt, participants=rows)
+        return dict(registry_receipt=new_receipt, suspended_checkpoint=suspended,
+                    selected_goal=goal_id, assignment=assignment)
+
     def latest(self, route):
         participant, _, _ = self.resolve(route, 'context.read')
         _, receipt = self._latest(self._prefix(participant['assignment']))
         require(receipt is not None, 'E_CONVERSATION_MISSING')
         return receipt, self.restore(route, receipt)
 
+    def restore_goal(self, route, goal_id, receipt):
+        """Recover a goal's checkpoint after the participant selected another goal."""
+        registry, participant, goal, _ = self._operator_goal_context(route, goal_id)
+        require(goal['state'] == 'active', 'E_GOAL_INACTIVE')
+        assignments = participant.get('goal_assignments', {participant['binding']['goal_id']:
+                            dict(assignment=participant['assignment'], binding=participant['binding'])})
+        entry = assignments.get(goal_id)
+        require(entry is not None, 'E_GOAL_ASSIGNMENT_MISSING')
+        state = self._load(self._prefix(entry['assignment']), receipt)
+        require(state['route'] == route and state['binding'] == entry['binding'] and
+                state['assignment'] == entry['assignment'], 'E_GOAL_CHECKPOINT_OWNER')
+        self._authorize(state, operation='context.read')
+        return state
+
     def revise_registry(self, previous, identity, participants, grants):
         """Operator replaces the current snapshot explicitly, retaining every revision."""
         authorization.validate(identity, 'registry')
+        assignments = []
         for row in participants:
-            require(set(row) == {*ROUTE, 'participant', 'binding', 'assignment', 'state'}
+            require(set(row) in ({*ROUTE, 'participant', 'binding', 'assignment', 'state'},
+                                  {*ROUTE, 'participant', 'binding', 'assignment', 'state', 'goal_assignments'})
                     and row['state'] in ('active', 'revoked')
                     and all(isinstance(row[k], str) and row[k] for k in (*ROUTE, 'participant', 'assignment')),
                     'E_PARTICIPANT_FIELDS')
             authorization.validate(row['binding'], 'binding')
+            mapping = row.get('goal_assignments', {row['binding']['goal_id']:
+                           dict(assignment=row['assignment'], binding=row['binding'])})
+            require(isinstance(mapping, dict) and row['binding']['goal_id'] in mapping,
+                    'E_PARTICIPANT_ASSIGNMENTS')
+            for goal_id, entry in mapping.items():
+                require(set(entry) == {'assignment', 'binding'} and entry['binding']['goal_id'] == goal_id
+                        and entry['binding']['learner_id'] == row['binding']['learner_id']
+                        and isinstance(entry['assignment'], str) and entry['assignment'],
+                        'E_PARTICIPANT_ASSIGNMENTS')
+                authorization.validate(entry['binding'], 'binding')
+                owners = [goal for goal in identity['goals'] if goal['goal_id'] == goal_id]
+                require(len(owners) == 1 and owners[0]['learner_id'] == entry['binding']['learner_id'],
+                        'E_PARTICIPANT_ASSIGNMENTS')
+                assignments.append((entry['assignment'], entry['binding'], tuple(row[k] for k in ROUTE)))
         for row in grants:
             require(set(row) == {'assignment', 'participant', 'binding', 'scope', 'resource', 'state'}
                     and row['state'] in ('active', 'revoked') and row['scope'] in SCOPES,
                     'E_CONVERSATION_GRANT')
             authorization.validate(row['binding'], 'binding')
         require(previous == self.registry()[1], 'E_STALE_REGISTRY')
+        assignment_routes = {}
+        for assignment, binding, route_key in assignments:
+            owner = route_key, binding
+            require(assignment not in assignment_routes or assignment_routes[assignment] == owner,
+                    'E_ASSIGNMENT_REUSED')
+            assignment_routes[assignment] = owner
         return self._append('artifacts/a00-conversation/registry', previous,
                             dict(identity=identity, participants=participants, grants=grants))
 
@@ -130,15 +317,27 @@ class Conversation:
         participant = authorization.one([p for p in registry['participants']
                                          if all(p[k] == route[k] for k in ROUTE)])
         binding = participant['binding']
+        self._require_synthetic(registry['identity'], binding)
         authorization.authorize(registry['identity'],
                                 {**binding, 'principal_id': self.principal, 'operation': operation})
         return participant, registry['grants'], revision
 
     def _authorize(self, state, scope=None, resource=None, operation='learner.process'):
-        participant, grants, revision = self.resolve(state['route'], operation)
-        keys = ('assignment', 'participant', 'binding')
-        require(all(participant[k] == state[k] for k in keys), 'E_PARTICIPANT_CHANGED')
+        registry, revision = self.registry()
+        require(registry is not None and set(state['route']) == set(ROUTE), 'E_PARTICIPANT_ROUTE')
+        participant = authorization.one([p for p in registry['participants']
+                                         if all(p[k] == state['route'][k] for k in ROUTE)])
+        require(participant['participant'] == state['participant'], 'E_PARTICIPANT_CHANGED')
+        self._require_synthetic(registry['identity'], state['binding'])
+        assignments = participant.get('goal_assignments', {participant['binding']['goal_id']:
+                            dict(assignment=participant['assignment'], binding=participant['binding'])})
+        require(assignments.get(state['binding']['goal_id']) ==
+                dict(assignment=state['assignment'], binding=state['binding']), 'E_PARTICIPANT_CHANGED')
+        authorization.authorize(registry['identity'], {**state['binding'],
+                                'principal_id': self.principal, 'operation': operation})
+        grants = registry['grants']
         if scope is not None:
+            keys = ('assignment', 'participant', 'binding')
             authorization.one([g for g in grants if g['scope'] == scope and
                                g['resource'] == resource and all(g[k] == state[k] for k in keys)])
         return revision
@@ -168,10 +367,16 @@ class Conversation:
         require(deferred or (type(minutes) is int and
                 intervention['minutes'] <= minutes <= record['authority']['minutes']),
                 'E_CONVERSATION_BUDGET')
+        require(not self._has_active_session(participant['binding']['learner_id'],
+                                             participant['assignment']),
+                'E_LEARNER_SESSION_ACTIVE')
+        _, existing = self._latest(self._prefix(participant['assignment']))
+        require(existing is None, 'E_SESSION_ALREADY_EXISTS')
         state = dict(assignment=participant['assignment'], participant=participant['participant'],
                      binding=participant['binding'], route=route, plan=plan, stage='deferred' if deferred else 'tutor',
                      minutes=None if deferred else minutes, started_at=None, waiting=[], active=[], active_unknown=False,
-                     history=[], inbound={}, effect=None, interrupted=False, handoff=source)
+                     history=[], inbound={}, effect=None, interrupted=False, handoff=source,
+                     session_id=str(uuid4()))
         return self._save(state, None)
 
     def timing(self, state, at):
@@ -251,7 +456,8 @@ class Conversation:
             _, assessment, _ = consumer.recover()
             view = {key: assessment[key] for key in ('instructions', 'items')}
         return self._prepare(route, receipt, 'messaging', state['plan'],
-                             dict(kind='message', stage=stage, packet=view, checkpoint_to_send=handoff))
+                             dict(kind='message', stage=stage, packet=view, checkpoint_to_send=handoff,
+                                  response_reference=str(uuid4())))
 
     def dispatch(self, route, receipt, send):
         """Invoke a native callback once, with a durable claim before the effect."""
@@ -304,36 +510,75 @@ class Conversation:
         route = dict(connection=connection, channel=message['platformChannelId'],
                      thread=message['threadKey'], sender=message['authorId'])
         receipt, _ = self.latest(route)
-        return self.inbound(route, receipt, dict(message_id=message['platformMessageId'],
-                            reply_to=quote.get('messageId'), received_at=received_at,
-                            text=message['text']))
+        event = dict(message_id=message['platformMessageId'], reply_to=quote.get('messageId'),
+                     received_at=received_at, text=message['text'])
+        # A supported adapter may carry this correlation metadata separately
+        # from user text. It never replaces the authenticated participant route.
+        if isinstance(message.get('responseReference'), str):
+            event['response_reference'] = message['responseReference']
+        return self.inbound(route, receipt, event)
 
     def inbound(self, route, receipt, event):
         state = self.restore(route, receipt)
-        require(set(event) == {'message_id', 'reply_to', 'received_at', 'text'} and
+        fields = {'message_id', 'reply_to', 'received_at', 'text'}
+        require(fields <= set(event) and set(event) - fields <= {'response_reference', 'provenance'} and
                 all(isinstance(event[k], str) and event[k].strip() for k in
-                    ('message_id', 'reply_to', 'text')), 'E_INBOUND_EVENT')
+                    ('message_id', 'text')) and
+                ('response_reference' not in event or
+                 isinstance(event['response_reference'], str) and event['response_reference'].strip()) and
+                (event['reply_to'] is None or isinstance(event['reply_to'], str)) and
+                (event['received_at'] is None or isinstance(event['received_at'], str)), 'E_INBOUND_EVENT')
+        if 'provenance' in event:
+            source = event['provenance']
+            require(set(source) == {'kind', 'source', 'operator_id', 'attested_at'} and
+                    source['kind'] == 'operator-attested' and source['source'] == 'synthetic-lab' and
+                    source['operator_id'] == self.principal and instant(source['attested_at']) is not None,
+                    'E_SYNTHETIC_PROVENANCE')
         message_id = event['message_id']
         # Local receive timestamps can differ on replay. Preserve the first one.
-        checksum = digest({key: event[key] for key in ('message_id', 'reply_to', 'text')})
+        # Processing time is local telemetry and may differ on delivery replay.
+        checksum = digest({key: value for key, value in event.items()
+                           if key not in ('received_at', 'processing_observed_at')})
         if message_id in state['inbound']:
             require(state['inbound'][message_id] == checksum, 'E_INBOUND_CONFLICT')
             return receipt
         effect = state['effect']
+        native_match = event['reply_to'] is not None and effect and effect.get('native_id') == event['reply_to']
+        reference_match = ('response_reference' in event and effect and
+                           event['response_reference'] == effect.get('response_reference'))
         require(not state['interrupted'] and effect and effect['status'] == 'waiting' and
-                effect['native_id'] == event['reply_to'] and message_id != event['reply_to'],
+                (native_match or reference_match) and message_id != event['reply_to'],
                 'E_OUTSTANDING_QUESTION')
         stage, scope = MESSAGES[state['stage']]
         self._authorize(state, scope, state['plan'])
         self._authorize(state, 'messaging', state['plan'])
-        self._budget(state, self.clock())
-        interval(effect['observed_at'], event['received_at'])
-        interval(event['received_at'], self.clock())
+        observed_at = self.clock()
+        self._budget(state, observed_at)
+        interval(effect['observed_at'], observed_at)
+        if event['received_at'] is not None:
+            interval(effect['observed_at'], event['received_at'])
+            interval(event['received_at'], observed_at)
         state['waiting'].append([effect['observed_at'], event['received_at']])
         state['inbound'][message_id] = checksum
-        response = dict(event, checkpoint=effect['checkpoint_to_send'], binding=state['binding'],
-                        event_id=message_id)
+        response = dict(event, processing_observed_at=observed_at,
+                        checkpoint=effect['checkpoint_to_send'], binding=state['binding'],
+                        session_id=state['session_id'], event_id=message_id)
         return self._advance(state, receipt, stage, response)
+
+    def inbound_attested(self, route, receipt, event, attested_at):
+        """Accept a synthetic lab event explicitly attested by this trusted writer."""
+        require(isinstance(attested_at, str) and instant(attested_at) is not None,
+                'E_SYNTHETIC_PROVENANCE')
+        require('provenance' not in event, 'E_SYNTHETIC_PROVENANCE')
+        state = self.restore(route, receipt)
+        identity, _ = self.registry()
+        learner = authorization.one([row for row in identity['identity']['learners']
+                                     if row['learner_id'] == state['binding']['learner_id']])
+        require(identity['identity']['contract_version'] == '0.2.0' and
+                learner.get('data_class') == 'synthetic', 'E_REAL_DATA_BLOCKED')
+        synthetic = dict(event, provenance=dict(kind='operator-attested', source='synthetic-lab',
+                                                operator_id=self.principal, attested_at=attested_at))
+        return self.inbound(route, receipt, synthetic)
 
     def tutor_response(self, route, receipt, checkpoint):
         state = self.restore(route, receipt)
@@ -342,11 +587,14 @@ class Conversation:
                 state['history'][-1]['stage'] == 'tutor-question', 'E_EXTERNAL_SUBMISSION')
         event = state['handoff']
         require(event['checkpoint'] == checkpoint, 'E_EXTERNAL_SUBMISSION')
-        self._budget(state, self.clock())
-        timing = self.timing(state, event['received_at'])
-        require(None not in timing.values(), 'E_CONVERSATION_TIME_UNKNOWN')
-        return dict(event, timing={**{key: int(value) for key, value in timing.items()},
-                                   'time_source': 'authenticated runtime observations'})
+        observed_at = self.clock()
+        self._budget(state, observed_at)
+        timing = self.timing(state, observed_at)
+        return dict(event, timing={key: (int(value) if value is not None else None)
+                                   for key, value in timing.items()} |
+                    {'time_source': 'runtime receive and local processing observations'},
+                    timing_sources={'runtime_received_at': event.get('received_at'),
+                                    'locally_observed_at': observed_at})
 
     def _advance(self, state, receipt, stage, handoff):
         at = self.clock()
@@ -429,6 +677,8 @@ class Conversation:
     def resume(self, route, receipt):
         state = self.restore(route, receipt)
         require(state['interrupted'], 'E_NOT_INTERRUPTED')
+        require(not self._has_active_session(state['binding']['learner_id'], state['assignment']),
+                'E_LEARNER_SESSION_ACTIVE')
         at = self.clock()
         if state['started_at'] is not None or state['history']:
             self._budget(state, at)
