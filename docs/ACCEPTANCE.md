@@ -204,3 +204,10 @@ registada como evidência runtime parcial reportada, sem publicação A03 demons
 Todos os critérios anteriormente abertos continuam abertos. Autenticação contextual,
 transferência gerida no alvo, qualidade semântica e confidencialidade efetiva não
 foram validadas por esta ação. [Relatório e procedimento](A116-CROSS-AGENT-ARTIFACT-CUSTODY.md).
+
+## Action 126 — reconciliação de entrega
+
+A Action 125 é evidência runtime parcial reportada; a primeira pergunta não foi
+alcançada. A correção A00/A05 e a recuperação são verificadas apenas offline,
+sem novas operações semânticas nativas. Todos os critérios abertos permanecem
+abertos. [Evidência, regressões e limites](A126-TUTOR-DELIVERY-RECONCILIATION.md).

@@ -20,3 +20,11 @@ A04 plans 0.3.0. Its 0.2.0 checkpoints and reports record external event IDs,
 separate cumulative elapsed/active/waiting measurements, and actual exposure.
 The historical 0.1.0 API and schemas remain available.
 [Native guide](../../agents/a05-personalized-tutor/skills/tutor-session/CONTINUOUS-EXECUTION.md).
+
+Action 126 adds `prepare_output` / `recover_output` / `finalize_output` to the
+continuous API. Prepared semantic output is immutable per exact predecessor,
+bound to the original packet and complete execution plus A00 session ID. It
+contains no delivery ID or exposure. Only the trusted delivery adapter supplies
+actual evidence for finalization. Historical `tutor_turn` remains available;
+its ID must already represent actual delivery for exposure kinds. A00 checks
+current authorization and elapsed budget before delivery and finalization.

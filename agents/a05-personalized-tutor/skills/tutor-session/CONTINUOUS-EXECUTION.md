@@ -8,17 +8,24 @@
 2. Instantiate `tutoring.continuous.Session` with that receiver, the explicit
    execution grant and a resolver for its current value. Deferred/null plans
    stop here. Persist the initial checkpoint and serialize effects per session.
-3. Recover the exact checkpoint and call `prepare`. Dispatch only its packet
-   for one native tutor turn, and retain the digest and response. Before sending,
-   match the response to the current packet digest, validate its output schema,
-   and reconcile the latest authorized checkpoint. Use trusted delivery to present the learner-facing turn and record the actual event ID
-   and measured cumulative times via `tutor_turn`. Reconcile ambiguous sends
-   before repeating any effect. Activity and completion markers are operator
-   checkpoint events and are not learner responses.
-4. A participation request persists a waiting checkpoint. Return control and
-   wait for a separate authenticated inbound event tied to that checkpoint.
-   `learner_turn` reads only the external resolver. A synthetic lab participant
-   needs explicit operator authorization and must be independent of the tutor.
+3. Recover the exact checkpoint and call `prepare` for one native semantic turn.
+   Retain the original packet digest and response. For every learner-facing
+   exposure kind, use `prepare_output(checkpoint, response, timing, a00_session_id)`
+   before delivery. This durable preparation validates semantics structurally,
+   without publishing exposure or a waiting checkpoint. Recover its deterministic
+   `.prepared.json` reference with `recover_output` after a restart; never generate
+   a new question because delivery or finalization failed.
+4. A00 verifies the prepared output and original task input digest, authorizes
+   `prepare_message`, checks current grants/budget and dispatches. Only an actual
+   authenticated delivered receipt permits `finalize_tutor_delivery`, which calls
+   A05 `finalize_output` with the real ID and verifies the resulting checkpoint.
+   A participation request now waits; explanation/example/feedback/adaptation
+   returns to active. Unknown sends require reconciliation without automatic retry.
+   Early external responses remain durably buffered in A00 until this exact waiting
+   checkpoint is verified. `learner_turn` reads only the external resolver.
+   Synthetic participants require explicit independent authorization. Non-visible
+   activity/completion markers still use `tutor_turn`; historical APIs remain
+   available for callers that already supply actual delivery evidence.
 5. On process loss, reopen using the exact checkpoint. Record an explicit
    interruption with its reason and measured totals or null for unknowns.
    Under a current grant and measured cumulative totals, `resume` appends an

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Action 126: separar preparação durável A05, envio A00 e finalização por entrega
+  real; guardar respostas antecipadas e recuperar sem repetir semântica ou envios
+  incertos. Corrigir a regressão integrada e o guia nativo. Action 125 permanece
+  evidência runtime parcial reportada e interrompida. Suite serial: 368 testes,
+  33 schemas e dependências aprovados. Todos os AC abertos mantidos.
+  [Relatório](docs/A126-TUTOR-DELIVERY-RECONCILIATION.md)
+
 - Action 124: record Action 123 as partial reported runtime evidence. Add A00
   multi-learner/multi-goal lifecycle, per-goal assignments and single active
   session enforcement with isolated assignment IDs; real-data blocking pending

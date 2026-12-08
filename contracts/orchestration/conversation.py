@@ -442,13 +442,23 @@ class Conversation:
         self._authorize(state, scope, state['plan'])
         if stage in ('tutor-question', 'tutor-message'):
             require(consumer.execution['plan'] == state['plan'], 'E_CONVERSATION_PLAN')
-            record = consumer.recover(handoff)
-            expected = 'waiting-for-response' if stage == 'tutor-question' else 'active'
-            require(record['status'] == expected and
-                    record['turns'][-1]['kind'] in ('participation_request', 'explanation',
-                                                  'worked_example', 'feedback', 'adaptation') and
-                    record['execution']['binding'] == state['binding'], 'E_CONVERSATION_QUESTION')
-            view = {'text': record['turns'][-1]['text']}
+            if state.get('tutor_output_prepared'):
+                output = consumer.recover_output(handoff)
+                kind = output['response']['turn']['kind']
+                require(output['execution']['binding'] == state['binding'] and
+                        output['conversation_session_id'] == state['session_id'] and
+                        output['input_sha256'] == state['history'][-1]['packet']['input']['artifact_sha256'] and
+                        (kind == 'participation_request') == (stage == 'tutor-question'),
+                        'E_CONVERSATION_QUESTION')
+                view = {'text': output['response']['turn']['text']}
+            else:
+                # Historical caller: the checkpoint must already have actual evidence.
+                record = consumer.recover(handoff)
+                expected = 'waiting-for-response' if stage == 'tutor-question' else 'active'
+                require(record['status'] == expected and record['turns'][-1]['kind'] in (
+                    'participation_request', 'explanation', 'worked_example', 'feedback', 'adaptation')
+                    and record['execution']['binding'] == state['binding'], 'E_CONVERSATION_QUESTION')
+                view = {'text': record['turns'][-1]['text']}
         else:
             frozen = prospective.verify(consumer)
             require(handoff == frozen and frozen['plan'] == state['plan'] and
@@ -457,7 +467,9 @@ class Conversation:
             view = {key: assessment[key] for key in ('instructions', 'items')}
         return self._prepare(route, receipt, 'messaging', state['plan'],
                              dict(kind='message', stage=stage, packet=view, checkpoint_to_send=handoff,
-                                  response_reference=str(uuid4())))
+                                  response_reference=str(uuid4()),
+                                  **({'prepared_output': handoff} if state.get('tutor_output_prepared')
+                                     and stage.startswith('tutor-') else {})))
 
     def dispatch(self, route, receipt, send):
         """Invoke a native callback once, with a durable claim before the effect."""
@@ -488,6 +500,20 @@ class Conversation:
         """Record authenticated evidence for the prepared effect and native ID."""
         state = self.restore(route, receipt)
         effect = state['effect']
+        require(status in ('queued', 'delivered') and isinstance(native_id, str) and native_id,
+                'E_NATIVE_RECEIPT')
+        evidence = dict(status=status, native_id=native_id, at=at)
+        candidates = ([effect] if effect else []) + state['history'][-1:]
+        if any(evidence in candidate.get('receipts', []) for candidate in candidates):
+            return receipt
+        if effect is None and state['history']:
+            old = state['history'][-1]
+            if (old.get('native_id') == native_id and old.get('observed_at') == at and
+                    status == 'delivered' and old['kind'] == 'message'):
+                return receipt
+        if effect and effect.get('native_id') == native_id and effect.get('observed_at') == at and (
+                effect['status'] == status or status == 'delivered' and effect['status'] == 'waiting'):
+            return receipt
         require(effect and 'claimed_at' in effect and isinstance(native_id, str) and native_id and
                 (effect['status'], status) in {('uncertain', 'queued'), ('uncertain', 'delivered'),
                                                ('queued', 'delivered')} and
@@ -497,12 +523,56 @@ class Conversation:
         if effect['kind'] == 'message':
             require(all(old['kind'] != 'message' or old.get('native_id') != native_id
                         for old in state['history']), 'E_NATIVE_MESSAGE_REUSED')
+        effect.setdefault('receipts', []).append(evidence)
         effect.update(status=status, native_id=native_id, observed_at=at)
         if status == 'delivered' and effect['kind'] == 'message':
+            if 'prepared_output' in effect:
+                measured = self.timing(state, at)
+                effect['delivery_timing'] = {
+                    key: int(value) if value is not None else None for key, value in measured.items()}
+                effect['delivery_timing']['time_source'] = 'runtime delivery and local work observations'
+                return self._save(state, receipt)
             if state['stage'] == 'tutor-message':
                 return self._advance(state, receipt, 'tutor', state['handoff'])
             effect['status'] = 'waiting'
         return self._save(state, receipt)
+
+    def finalize_tutor_delivery(self, route, receipt, consumer):
+        """Reconcile actual delivery into A05, then release any buffered response."""
+        state = self.restore(route, receipt)
+        effect = state['effect']
+        require(not state['interrupted'] and effect and 'prepared_output' in effect and
+                effect['status'] in ('delivered', 'waiting'), 'E_TUTOR_DELIVERY')
+        self._authorize(state, 'tutoring', state['plan'])
+        self._authorize(state, 'messaging', state['plan'])
+        self._budget(state, self.clock())
+        require(consumer.execution['plan'] == state['plan'], 'E_CONVERSATION_PLAN')
+        output = consumer.recover_output(effect['prepared_output'])
+        require(output['execution']['binding'] == state['binding'] and
+                output['conversation_session_id'] == state['session_id'], 'E_CONVERSATION_OWNER')
+        checkpoint = consumer.finalize_output(effect['prepared_output'], effect['native_id'],
+                                              effect['delivery_timing'])
+        record = consumer.recover(checkpoint)
+        require(record['previous'] == output['predecessor'] and
+                record['turns'][-1]['event_id'] == effect['native_id'] and
+                record['turns'][-1]['text'] == effect['packet']['text'], 'E_TUTOR_DELIVERY')
+        effect['checkpoint_to_send'] = checkpoint
+        effect['finalized_checkpoint'] = checkpoint
+        if state['stage'] == 'tutor-message':
+            return self._advance(state, receipt, 'tutor', checkpoint)
+        require(record['status'] == 'waiting-for-response', 'E_TUTOR_DELIVERY')
+        effect['status'] = 'waiting'
+        pending = effect.get('early_response')
+        if pending is not None and not (
+                pending['reply_to'] == effect['native_id'] or
+                pending.get('response_reference') == effect['response_reference']):
+            # Keep unmatched ingress as evidence, without consuming the question.
+            effect['unmatched_response'] = effect.pop('early_response')
+            pending = None
+        saved = self._save(state, receipt)
+        if pending is not None:
+            return self.inbound(route, saved, pending)
+        return saved
 
     def on_message(self, connection, message, received_at):
         """Map one authenticated OpenBot InboundMessage into the waiting checkpoint."""
@@ -546,9 +616,28 @@ class Conversation:
         native_match = event['reply_to'] is not None and effect and effect.get('native_id') == event['reply_to']
         reference_match = ('response_reference' in event and effect and
                            event['response_reference'] == effect.get('response_reference'))
+        unverified_quote = (effect and effect['status'] == 'uncertain' and
+                            'native_id' not in effect and bool(event['reply_to']))
+        if (not state['interrupted'] and effect and 'prepared_output' in effect and
+                state['stage'] == 'tutor-question' and 'claimed_at' in effect and
+                effect['status'] in ('uncertain', 'queued', 'delivered') and
+                (native_match or reference_match or unverified_quote) and message_id != event['reply_to']):
+            self._authorize(state, 'messaging', state['plan'])
+            pending = effect.get('early_response')
+            require(pending is None or digest({k: v for k, v in pending.items() if k != 'received_at'})
+                    == checksum, 'E_INBOUND_CONFLICT')
+            if pending is not None:
+                return receipt
+            effect['early_response'] = deepcopy(event)
+            return self._save(state, receipt)
         require(not state['interrupted'] and effect and effect['status'] == 'waiting' and
                 (native_match or reference_match) and message_id != event['reply_to'],
                 'E_OUTSTANDING_QUESTION')
+        pending = effect.get('early_response')
+        require(pending is None or digest({k: v for k, v in pending.items() if k != 'received_at'})
+                == checksum, 'E_INBOUND_CONFLICT')
+        if pending is not None:
+            event = deepcopy(pending)  # Keep the first authenticated receive observation.
         stage, scope = MESSAGES[state['stage']]
         self._authorize(state, scope, state['plan'])
         self._authorize(state, 'messaging', state['plan'])
@@ -556,9 +645,13 @@ class Conversation:
         self._budget(state, observed_at)
         interval(effect['observed_at'], observed_at)
         if event['received_at'] is not None:
-            interval(effect['observed_at'], event['received_at'])
             interval(event['received_at'], observed_at)
-        state['waiting'].append([effect['observed_at'], event['received_at']])
+        wait_start = effect['observed_at']
+        if (wait_start is not None and event['received_at'] is not None and
+                instant(event['received_at']) < instant(wait_start)):
+            require('prepared_output' in effect, 'E_CLOCK_ORDER')
+            wait_start = None  # Receipt observation is later than ingress; duration is unknown.
+        state['waiting'].append([wait_start, event['received_at']])
         state['inbound'][message_id] = checksum
         response = dict(event, processing_observed_at=observed_at,
                         checkpoint=effect['checkpoint_to_send'], binding=state['binding'],
@@ -627,9 +720,11 @@ class Conversation:
                     result['insufficient'] in ('sources', 'coverage'), 'E_CURRICULUM_ROUTE')
             next_stage = 'explore' if result['insufficient'] == 'sources' else 'curriculum'
         elif stage == 'tutor':
+            state['tutor_output_prepared'] = result['status'] in ('prepared-question', 'prepared-message')
             state['active_unknown'] |= not effect.get('active_measured', False)
             next_stage = {'active': 'tutor', 'visible': 'tutor-message',
                           'waiting-for-response': 'tutor-question',
+                          'prepared-question': 'tutor-question', 'prepared-message': 'tutor-message',
                           'completed': 'generate'}[result['status']]
         else:
             next_stage = NEXT[stage]

@@ -92,6 +92,9 @@ class NativeBoundary:
         else:
             effect = self.dispatch(prepared)
         self.observe('delivered', native_id)
+        if 'prepared_output' in effect:
+            self.a00 = Conversation(self.a00.root, 'a05-tutor', self.now)
+            self.receipt = self.a00.finalize_tutor_delivery(self.route, self.receipt, consumer)
         return effect
 
     def inbound(self, event):
@@ -242,12 +245,23 @@ print(session.recover(state['checkpoint'])['status'])
             timing = self.timing(*(int(measured[key]) for key in tutor.TIMES))
             content = dict(activity=0, kind=kind, text='Fixture ' + kind,
                            knowledge=prepared['packet']['activities'][0]['knowledge'], observations=[])
-            ref = s.tutor_turn(ref, dict(packet_sha256=prepared['packet_sha256'], turn=content), timing, kind)
+            response = dict(packet_sha256=prepared['packet_sha256'], turn=content)
+            if kind in tutor.EXPOSURE:
+                before = ref
+                state = native.a00.restore(native.route, native.receipt)
+                output = s.prepare_output(ref, response, timing, state['session_id'])
+                self.assertEqual(before, ref)
+                self.assertFalse(any(t['text'] == content['text'] for t in s.recover(ref)['turns']))
+                s = tutor.Session(s.delivery, s.execution, s.current_execution, s.external_response)
+                self.assertEqual(response, s.recover_output(output)['response'])
+            else:
+                ref = s.tutor_turn(ref, response, timing, kind)
             if kind == 'completion':
                 native.complete(s.report(ref), status='completed')
             elif kind == 'participation_request':
-                native.complete(ref, status='waiting-for-response')
+                native.complete(output, status='prepared-question')
                 native.message(s, 'prompt-1', lose_ack=True)
+                ref = native.a00.restore(native.route, native.receipt)['effect']['finalized_checkpoint']
                 with self.assertRaisesRegex(Rejected, 'RECONCILE_FIRST'):
                     native.a00.prepare_task(native.route, native.receipt, 'tutor', effect['packet']['input'])
                 with self.assertRaisesRegex(Rejected, 'EXTERNAL_SUBMISSION'):
@@ -273,9 +287,11 @@ print(session.recover(state['checkpoint'])['status'])
                                  slot['event']['timing']['waiting_seconds'])
                 ref = s.learner_turn(ref)
             else:
-                native.complete(ref, status='visible' if kind == 'feedback' else 'active')
+                native.complete(output if kind == 'feedback' else ref,
+                                status='prepared-message' if kind == 'feedback' else 'active')
                 if kind == 'feedback':
                     native.message(s, 'feedback-1')
+                    ref = native.a00.restore(native.route, native.receipt)['handoff']
         done = s.report(ref)
         self.assertEqual('completed', done['status'])
         report = json.loads(publication.read_published(s.delivery.root, done['report']['artifact_path']))
@@ -284,6 +300,170 @@ print(session.recover(state['checkpoint'])['status'])
                               unclassified_seconds=3), report['time'])
         self.assertEqual(2, len(report['exposure']))
         return s.delivery.root, done['report']
+
+    def prepared_message(self, kind='participation_request', timing=None):
+        plan = self.plan('adjust', True)
+        slot = {}
+        specialist = self.session(plan, slot)
+        native = NativeBoundary(self.root(), self.f.registry, specialist, plan)
+        checkpoint = specialist.start()
+        packet = specialist.prepare(checkpoint)
+        native.task('tutor', packet, specialist.delivery.root)
+        native.receipt = native.a00.tutoring_started(native.route, native.receipt, native.now())
+        native.tick()
+        content = dict(activity=0, kind=kind, text='Durably prepared question',
+                       knowledge=packet['packet']['activities'][0]['knowledge'], observations=[])
+        state = native.a00.restore(native.route, native.receipt)
+        output = specialist.prepare_output(checkpoint, dict(packet_sha256=packet['packet_sha256'],
+            turn=content), timing or self.timing(1, None, None), state['session_id'])
+        self.assertEqual([], specialist.recover(checkpoint)['turns'])
+        native.complete(output, status='prepared-question' if kind == 'participation_request'
+                        else 'prepared-message')
+        native.receipt = native.a00.prepare_message(native.route, native.receipt, specialist)
+        return native, specialist, slot, checkpoint, output
+
+    def test_prepared_output_restart_delivery_finalization_and_early_response(self):
+        native, specialist, slot, checkpoint, output = self.prepared_message()
+        recovered = tutor.Session(specialist.delivery, specialist.execution,
+                                  specialist.current_execution, specialist.external_response)
+        self.assertEqual(output, recovered.prepare_output(checkpoint,
+            recovered.recover_output(output)['response'], self.timing(1, None, None),
+            native.a00.restore(native.route, native.receipt)['session_id']))
+        with self.assertRaisesRegex(Rejected, 'NATIVE_RECEIPT'):
+            native.a00.observe(native.route, native.receipt, 'uncertain', None, None)
+        effect = native.dispatch(native.receipt)
+        early = native.external('early', 'actual-outbound', 'Early external answer')
+        native.receipt = native.a00.inbound(native.route, native.receipt, early)
+        first = native.receipt
+        self.assertEqual(first, native.a00.inbound(native.route, first, early))
+        with self.assertRaisesRegex(Rejected, 'INBOUND_CONFLICT'):
+            native.a00.inbound(native.route, first, dict(early, text='changed'))
+        self.assertEqual([], specialist.recover(checkpoint)['turns'])
+        with self.assertRaisesRegex(Rejected, 'TUTOR_DELIVERY'):
+            native.a00.finalize_tutor_delivery(native.route, native.receipt, recovered)
+        native.tick()
+        native.observe('queued', 'actual-outbound')
+        queued_at = native.now()
+        native.observe('delivered', 'actual-outbound')
+        self.assertEqual(native.receipt, native.a00.observe(native.route, native.receipt,
+                         'queued', 'actual-outbound', queued_at))
+        delivered_at = native.now()
+        self.assertEqual(native.receipt, native.a00.observe(native.route, native.receipt,
+                         'delivered', 'actual-outbound', delivered_at))
+        with self.assertRaisesRegex(Rejected, 'NATIVE_RECEIPT'):
+            native.a00.observe(native.route, native.receipt, 'delivered', 'conflicting', delivered_at)
+        # A fresh process recovers prepared semantics after delivery, publishes A05,
+        # then crashes before A00 records finalization. No semantic operation runs.
+        restart = dict(registry=self.f.registry, execution=specialist.execution,
+                       delivery=specialist.delivery.trusted_delivery(), prepared=output,
+                       native_id='actual-outbound', timing=native.a00.restore(
+                           native.route, native.receipt)['effect']['delivery_timing'])
+        (specialist.delivery.root / 'reconcile-restart.json').write_bytes(encode(restart))
+        program = '''
+import json, sys
+from pathlib import Path
+from contracts.learning_plan.execution_custody import Received
+from contracts.tutoring.continuous import Session
+root = Path(sys.argv[1])
+state = json.loads((root / 'reconcile-restart.json').read_bytes())
+delivery = state['delivery']
+received = Received(root, lambda: state['registry'], delivery['recipient_principal'],
+                    delivery['target_root_id'], lambda: delivery)
+session = Session(received, state['execution'], lambda: state['execution'], None)
+assert session.recover_output(state['prepared'])['kind'] == 'prepared-tutor-output'
+print(json.dumps(session.finalize_output(state['prepared'], state['native_id'], state['timing'])))
+'''
+        process = subprocess.run([sys.executable, '-B', '-c', program, str(specialist.delivery.root)],
+                                 capture_output=True, text=True, timeout=60, check=True)
+        published = json.loads(process.stdout)
+        native.a00 = Conversation(native.a00.root, 'a05-tutor', native.now)
+        state = native.a00.restore(native.route, native.receipt)
+        self.assertEqual('delivered', state['effect']['status'])
+        native.receipt = native.a00.finalize_tutor_delivery(native.route, native.receipt, recovered)
+        slot['event'] = native.a00.tutor_response(native.route, native.receipt, published)
+        self.assertEqual('early', slot['event']['event_id'])
+        self.assertIsNone(slot['event']['timing']['waiting_seconds'])
+        self.assertIsNone(recovered.recover(published)['turns'][-1]['active_seconds'])
+        self.assertEqual(2, recovered.recover(published)['turns'][-1]['elapsed_seconds'])
+        answered = recovered.learner_turn(published)
+        self.assertEqual('Early external answer', recovered.recover(answered)['turns'][-1]['text'])
+
+    def test_message_dispatch_and_finalization_require_current_authority_and_budget(self):
+        native, specialist, slot, checkpoint, output = self.prepared_message('explanation')
+        registry, receipt = native.a00.registry()
+        grants = deepcopy(registry['grants'])
+        next(g for g in grants if g['scope'] == 'messaging')['state'] = 'revoked'
+        changed = native.a00.revise_registry(receipt, registry['identity'], registry['participants'], grants)
+        with self.assertRaisesRegex(Rejected, 'INACTIVE'):
+            native.dispatch(native.receipt)
+        native.a00.revise_registry(changed, registry['identity'], registry['participants'], registry['grants'])
+        native.dispatch(native.receipt)
+        native.observe('delivered', 'actual-explanation')
+        registry, receipt = native.a00.registry()
+        grants = deepcopy(registry['grants'])
+        next(g for g in grants if g['scope'] == 'tutoring')['state'] = 'revoked'
+        changed = native.a00.revise_registry(receipt, registry['identity'], registry['participants'], grants)
+        with self.assertRaisesRegex(Rejected, 'INACTIVE'):
+            native.a00.finalize_tutor_delivery(native.route, native.receipt, specialist)
+        native.a00.revise_registry(changed, registry['identity'], registry['participants'], registry['grants'])
+        slot.pop('execution')
+        with self.assertRaisesRegex(Rejected, 'REVOKED'):
+            native.a00.finalize_tutor_delivery(native.route, native.receipt, specialist)
+        slot['execution'] = specialist.execution
+        native.tick(120)
+        with self.assertRaisesRegex(Rejected, 'TIME_LIMIT'):
+            native.a00.finalize_tutor_delivery(native.route, native.receipt, specialist)
+        self.assertEqual([], specialist.recover(checkpoint)['turns'])
+        self.assertEqual('prepared-tutor-output', specialist.recover_output(output)['kind'])
+
+    def test_unmatched_early_quote_is_preserved_without_consuming_question(self):
+        native, specialist, _, _, _ = self.prepared_message()
+        native.dispatch(native.receipt)
+        early = native.external('unmatched', 'unrelated-outbound', 'Unmatched early answer')
+        native.receipt = native.a00.inbound(native.route, native.receipt, early)
+        native.observe('delivered', 'actual-outbound')
+        native.receipt = native.a00.finalize_tutor_delivery(native.route, native.receipt, specialist)
+        state = native.a00.restore(native.route, native.receipt)
+        self.assertEqual('waiting', state['effect']['status'])
+        self.assertEqual(early, state['effect']['unmatched_response'])
+        self.assertEqual({}, state['inbound'])
+        correct = native.external('correct', 'actual-outbound', 'Correctly correlated answer')
+        handoff = native.inbound(correct)
+        self.assertEqual('Correctly correlated answer', handoff['text'])
+
+    def test_unknown_preparation_times_are_preserved_and_effects_require_known_budget(self):
+        unknown = self.timing(None, None, None)
+        native, specialist, _, checkpoint, output = self.prepared_message(timing=unknown)
+        self.assertEqual(unknown, specialist.recover_output(output)['timing'])
+        native.a00.clock = lambda: None
+        with self.assertRaisesRegex(Rejected, 'TIME_LIMIT'):
+            native.dispatch(native.receipt)
+        self.assertEqual([], specialist.recover(checkpoint)['turns'])
+        native.a00.clock = native.now
+        native.dispatch(native.receipt)
+        native.observe('delivered', 'actual-outbound')
+        native.receipt = native.a00.finalize_tutor_delivery(native.route, native.receipt, specialist)
+        self.assertEqual(unknown, specialist.recover_output(output)['timing'])
+
+    def test_expired_budget_prevents_message_dispatch(self):
+        native, specialist, _, checkpoint, _ = self.prepared_message()
+        native.tick(120)
+        with self.assertRaisesRegex(Rejected, 'TIME_LIMIT'):
+            native.dispatch(native.receipt)
+        self.assertEqual([], specialist.recover(checkpoint)['turns'])
+
+    def test_prepared_output_cannot_change_packet_session_or_predecessor(self):
+        native, specialist, _, checkpoint, output = self.prepared_message()
+        value = specialist.recover_output(output)
+        with self.assertRaisesRegex(Rejected, 'PACKET'):
+            specialist.prepare_output(checkpoint, dict(value['response'], packet_sha256='0'*64),
+                                      value['timing'], value['conversation_session_id'])
+        changed = deepcopy(value['response'])
+        changed['turn']['text'] = 'A regenerated question'
+        with self.assertRaisesRegex(Rejected, 'PUBLICATION_COLLISION'):
+            specialist.prepare_output(checkpoint, changed, value['timing'], value['conversation_session_id'])
+        with self.assertRaisesRegex(Rejected, 'PUBLICATION_COLLISION'):
+            specialist.prepare_output(checkpoint, value['response'], value['timing'], 'other-session')
 
     def test_deferred_plan_is_inert(self):
         with self.assertRaisesRegex(Rejected, 'E_SESSION_NO_INTERVENTION'):

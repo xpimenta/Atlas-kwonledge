@@ -106,7 +106,7 @@ class Session:
         completed = {t['activity'] for t in record['turns'] if t['kind'] == 'activity_completed'}
         return [i for i in range(len(activities)) if i not in completed]
 
-    def transition(self, reference, prior, turn, activities):
+    def transition(self, reference, prior, turn, activities, preparing=False):
         common = {k: v for k, v in turn.items() if k not in ('active_seconds', 'waiting_seconds', 'event_id')}
         kind = turn['kind']
         resuming = kind == 'resumption'
@@ -120,8 +120,9 @@ class Session:
         else:
             require(prior['status'] in ('active', 'waiting-for-response'), 'E_SESSION_CLOSED')
             require(kind == 'interruption' or waiting == (kind == 'learner_response'), 'E_SESSION_WAITING')
-        require(isinstance(turn['event_id'], str) and turn['event_id'] and
-                all(t['event_id'] != turn['event_id'] for t in prior['turns']), 'E_SESSION_EVENT')
+        require((preparing and turn['event_id'] is None) or
+                (isinstance(turn['event_id'], str) and turn['event_id'] and
+                 all(t['event_id'] != turn['event_id'] for t in prior['turns'])), 'E_SESSION_EVENT')
         pending = self.remaining(prior, activities)
         index = pending[0] if pending else len(activities) - 1
         require(turn['activity'] == index and (pending or kind in ('completion', 'interruption', 'resumption')),
@@ -141,11 +142,12 @@ class Session:
             require(value is None or (type(value) is int and value >= (known[-1] if known else 0)),
                     'E_SESSION_TIME')
         elapsed, active, wait = (turn[k] for k in TIMES)
-        require(elapsed is not None or kind == 'interruption', 'E_SESSION_TIME_UNKNOWN')
+        require(elapsed is not None or kind == 'interruption' or preparing, 'E_SESSION_TIME_UNKNOWN')
         require(None in (elapsed, active, wait) or active + wait <= elapsed, 'E_SESSION_TIME_TOTAL')
         if kind != 'interruption':
             limit = self.execution['minutes'] * 60
-            require(elapsed <= limit and (elapsed < limit or kind == 'completion'), 'E_SESSION_TIME_EXCEEDED')
+            require((preparing and elapsed is None) or
+                    (elapsed <= limit and (elapsed < limit or kind == 'completion')), 'E_SESSION_TIME_EXCEEDED')
             last = {key: next((t[key] for t in reversed(prior['turns']) if t[key] is not None), None)
                     for key in TIMES}
             if resuming and active is not None and prior['turns'][-1]['active_seconds'] is not None:
@@ -199,6 +201,50 @@ class Session:
                 response['packet_sha256'] == prepared['packet_sha256'], 'E_SESSION_PACKET')
         Draft202012Validator(prepared['packet']['output_schema']).validate(response['turn'])
         return self._record(reference, response['turn'], timing, delivered_event_id)
+
+    def _validate_output(self, value):
+        from jsonschema import Draft202012Validator
+        require(value['execution'] == self.execution and
+                isinstance(value['conversation_session_id'], str) and value['conversation_session_id'],
+                'E_SESSION_OUTPUT_OWNER')
+        prepared = self.prepare(value['predecessor'])
+        require('packet' in prepared and value['response']['packet_sha256'] == prepared['packet_sha256']
+                and value['input_sha256'] == sha(encode(prepared))
+                and set(value['response']) == {'packet_sha256', 'turn'}, 'E_SESSION_PACKET')
+        content = value['response']['turn']
+        Draft202012Validator(prepared['packet']['output_schema']).validate(content)
+        require(content['kind'] in EXPOSURE, 'E_SESSION_OUTPUT_KIND')
+        require(set(value['timing']) == {*TIMES, 'time_source'}, 'E_SESSION_TIME_FIELDS')
+        context = self.verify()
+        # Validate progression without asserting or publishing a delivery event.
+        self.transition(value['predecessor'], self._recover(value['predecessor'], context),
+                        {**content, **value['timing'], 'event_id': None}, context[1], preparing=True)
+        return value
+
+    def prepare_output(self, reference, response, timing, conversation_session_id):
+        """Durable A05 semantics; no exposure, delivery or waiting checkpoint yet."""
+        prepared = self.prepare(reference)
+        value = dict(kind='prepared-tutor-output', execution=self.execution, predecessor=reference,
+                     conversation_session_id=conversation_session_id, input_sha256=sha(encode(prepared)),
+                     response=deepcopy(response), timing=deepcopy(timing))
+        self.guard('learner.process', lambda: self._validate_output(value))
+        # One semantic output per predecessor; retries recover the same bytes.
+        return self.persist(reference['artifact_path'] + '.prepared.json', value)
+
+    def recover_output(self, reference):
+        data = self.guard('context.read', lambda: publication.read_published(
+            self.delivery.root, reference['artifact_path']))
+        require(sha(data) == reference['artifact_sha256'], 'E_SESSION_DIGEST')
+        value = decode(data, publication.MAX_BYTES)
+        require(value['kind'] == 'prepared-tutor-output' and reference['artifact_path'] ==
+                value['predecessor']['artifact_path'] + '.prepared.json', 'E_SESSION_PATH')
+        return self.guard('learner.process', lambda: self._validate_output(value))
+
+    def finalize_output(self, reference, delivered_event_id, timing):
+        """Trusted delivery adapter supplies actual evidence after dispatch; replay is immutable."""
+        value = self.recover_output(reference)
+        return self._record(value['predecessor'], value['response']['turn'],
+                            timing, delivered_event_id)
 
     def learner_turn(self, reference):
         context = self.verify()

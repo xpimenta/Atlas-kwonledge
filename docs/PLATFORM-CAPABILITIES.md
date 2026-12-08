@@ -172,3 +172,12 @@ confirmação do envio e retoma do checkpoint por evento autenticado. A consulta
 upstream estabelece a forma do evento interno e as limitações de confirmação,
 enquanto a Action 122 verifica os contratos apenas offline.
 [Investigação e limites](A122-MVP-LEARNING-ORCHESTRATION.md)
+
+## Action 125 — evidência parcial reportada na Action 126
+
+Fonte: brief do utilizador, 2026-12-08; ambiente runtime reportado, versão/provider
+não fornecidos, sem inspeção independente dos artefactos. A execução parou antes
+da primeira pergunta ao aprendiz. A dependência circular A00/A05 foi confirmada
+na ordem dos contratos e corrigida offline; não há nova evidência de entrega
+nativa, aprendizagem ou recuperação no runtime. Artefactos e interrupção 125
+preservados. [Correção, limites e avaliação de reutilização](A126-TUTOR-DELIVERY-RECONCILIATION.md).

@@ -57,3 +57,13 @@ preserves its goal-indexed checkpoint for `restore_goal`. `start` and `resume`
 reject a second active session for the same learner across registered goal
 assignments. Assignment IDs cannot be reused across learner/goal bindings. One
 serialized trusted writer remains required.
+
+Action 126 separates A05 prepared semantics from A00 outbound effects and A05
+checkpoint publication. `prepared-question` / `prepared-message` task results
+reference durable A05 output; `prepare_message` verifies this against the exact
+original task packet. After `dispatch` and authenticated `observe('delivered')`,
+`finalize_tutor_delivery` publishes/verifies the A05 checkpoint before waiting or
+advancing. Restart replays finalization, never semantics or uncertain sends.
+Early correlated ingress is buffered durably and released only after verification.
+Duplicate receipts are idempotent; conflicting evidence fails closed. Native
+receipt authenticity remains the trusted serialized adapter's responsibility.
